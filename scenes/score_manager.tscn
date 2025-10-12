@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3 uid="uid://llxtdhvncu10"]
+
+[ext_resource type="Script" uid="uid://c4fhb5edybbyo" path="res://scripts/score_manager.gd" id="1_sgrrx"]
+
+[node name="ScoreManager" type="Node"]
+script = ExtResource("1_sgrrx")
+
+[node name="DamageLabel" type="Label" parent="."]
+offset_left = 1088.0
+offset_right = 1152.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 32
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ShieldLabel" type="Label" parent="."]
+offset_left = 1216.0
+offset_right = 1280.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 32
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1

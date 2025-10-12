@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://0m5k7w5dm82x"]
+
+[ext_resource type="Script" uid="uid://bniyxcvtckcls" path="res://scripts/slot_interaction_manager.gd" id="1_qeh3d"]
+
+[node name="SlotInteractionManager" type="Node"]
+script = ExtResource("1_qeh3d")

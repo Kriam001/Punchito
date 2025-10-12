@@ -1,0 +1,68 @@
+[gd_scene load_steps=11 format=3 uid="uid://65paumbbyyuw"]
+
+[ext_resource type="Script" uid="uid://w64c3jc0m352" path="res://scripts/combat_ui.gd" id="1_md4h7"]
+[ext_resource type="PackedScene" uid="uid://dxft7gcxfcfgk" path="res://scenes/hand_zone.tscn" id="2_34x8n"]
+[ext_resource type="PackedScene" uid="uid://llxtdhvncu10" path="res://scenes/score_manager.tscn" id="2_dfq64"]
+[ext_resource type="PackedScene" uid="uid://cxniv7i4v2k34" path="res://scenes/card_interaction_manager.tscn" id="2_f0ldj"]
+[ext_resource type="PackedScene" uid="uid://2hxvq05y0dn5" path="res://scenes/deck.tscn" id="2_gnqkr"]
+[ext_resource type="PackedScene" uid="uid://bnow3sx41ulv5" path="res://scenes/slot_manager.tscn" id="2_hmfy1"]
+[ext_resource type="PackedScene" uid="uid://0m5k7w5dm82x" path="res://scenes/slot_interaction_manager.tscn" id="2_kandu"]
+[ext_resource type="PackedScene" uid="uid://087sbiqw7yit" path="res://scenes/card_manager.tscn" id="2_y36ax"]
+[ext_resource type="PackedScene" uid="uid://cuvtfmnrh7yaa" path="res://scenes/slot.tscn" id="3_l7ixj"]
+[ext_resource type="PackedScene" uid="uid://ce43awqv7lrhs" path="res://scenes/command_zone.tscn" id="6_f0ldj"]
+
+[node name="CombatUI" type="CanvasLayer"]
+script = ExtResource("1_md4h7")
+
+[node name="ScoreManager" parent="." instance=ExtResource("2_dfq64")]
+
+[node name="SlotManager" parent="." instance=ExtResource("2_hmfy1")]
+SlotScene = ExtResource("3_l7ixj")
+
+[node name="SlotInteractionManager" parent="." instance=ExtResource("2_kandu")]
+
+[node name="CardManager" parent="." instance=ExtResource("2_y36ax")]
+
+[node name="CardInteractionManager" parent="." instance=ExtResource("2_f0ldj")]
+
+[node name="Deck" parent="." instance=ExtResource("2_gnqkr")]
+
+[node name="HandZone" parent="." instance=ExtResource("2_34x8n")]
+
+[node name="CommandZone" parent="." instance=ExtResource("6_f0ldj")]
+
+[node name="DrawCardButton" type="Button" parent="."]
+offset_right = 128.0
+offset_bottom = 64.0
+text = "Draw a card"
+
+[node name="ShuffleDeckButton" type="Button" parent="."]
+offset_left = 128.0
+offset_right = 256.0
+offset_bottom = 64.0
+text = "Shuffle deck"
+
+[node name="CheckZIndexButton" type="Button" parent="."]
+offset_left = 256.0
+offset_right = 384.0
+offset_bottom = 64.0
+text = "Check z_index"
+
+[node name="AddSlotButton" type="Button" parent="."]
+offset_left = 384.0
+offset_right = 512.0
+offset_bottom = 64.0
+text = "Add Slot"
+
+[node name="Button" type="Button" parent="."]
+offset_left = 512.0
+offset_right = 640.0
+offset_bottom = 64.0
+text = "Damage and shield"
+autowrap_mode = 2
+
+[connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
+[connection signal="pressed" from="CheckZIndexButton" to="HandZone" method="_on_check_z_index_pressed"]
+[connection signal="pressed" from="AddSlotButton" to="." method="_on_add_slot_button_pressed"]
+[connection signal="pressed" from="Button" to="ScoreManager" method="_on_button_pressed"]

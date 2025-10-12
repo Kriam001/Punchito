@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3 uid="uid://cuvtfmnrh7yaa"]
+
+[ext_resource type="Script" uid="uid://84qb8t2c2ihd" path="res://scripts/slot.gd" id="1_4v6ba"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r1i75"]
+size = Vector2(192, 256)
+
+[node name="SlotZone" type="Node2D"]
+script = ExtResource("1_4v6ba")
+metadata/_edit_group_ = true
+
+[node name="SlotBackground" type="ColorRect" parent="."]
+offset_right = 192.0
+offset_bottom = 256.0
+mouse_filter = 2
+color = Color(1, 0.53999996, 0.53999996, 1)
+
+[node name="SlotBackground2" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 184.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.88853776, 0.58689255, 0.7559646, 1)
+
+[node name="SlotZoneArea" type="Area2D" parent="." groups=["SlotZone"]]
+collision_layer = 4
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SlotZoneArea"]
+position = Vector2(96, 128)
+shape = SubResource("RectangleShape2D_r1i75")

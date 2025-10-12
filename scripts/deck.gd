@@ -1,0 +1,38 @@
+extends Node
+class_name Deck
+
+var card_manager: CardManager
+var hand_zone: HandZone
+var cards_in_deck: Array[Card]
+
+func _ready() -> void:
+	card_manager = get_parent().get_node("CardManager")
+	hand_zone = get_parent().get_node("HandZone")
+	create_deck()
+
+func create_deck():
+	cards_in_deck.clear()
+	for i in range(5):
+		var attack_card = card_manager.create_attack_card()
+		cards_in_deck.append(attack_card)
+	for i in range(5):
+		var defense_card = card_manager.create_defense_card()
+		cards_in_deck.append(defense_card)
+	print("Mazo creado con %s cartas" % cards_in_deck.size())
+	
+func shuffle_deck():
+	if cards_in_deck:
+		cards_in_deck.shuffle()
+		print("Mazo barajado")
+	else:
+		print("Mazo vacio. No se puede barajar")
+
+func draw_card():
+	if cards_in_deck.is_empty():
+		print("El mazo está vacío!")
+		return
+	if hand_zone.get_cards_in_hand().size() >= GlobalVariables.max_hand_cards:
+		print("Mano llena!")
+		return
+	var card_instance = cards_in_deck.pop_front()  # roba la primera carta
+	hand_zone.add_card_to_hand(card_instance)

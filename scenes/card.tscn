@@ -1,0 +1,95 @@
+[gd_scene load_steps=6 format=3 uid="uid://gtf2m7w6ufvs"]
+
+[ext_resource type="Script" uid="uid://b8ta3rr0hwr4k" path="res://scripts/cards/card.gd" id="1_d81rb"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_ktuci"]
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_kg30u"]
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d81rb"]
+size = Vector2(160, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6u4wf"]
+size = Vector2(16, 32)
+
+[node name="Card" type="Node2D"]
+script = ExtResource("1_d81rb")
+
+[node name="CardBackground" type="ColorRect" parent="."]
+offset_right = 160.0
+offset_bottom = 240.0
+mouse_filter = 2
+color = Color(0.26070094, 0.00011955678, 0.8706561, 1)
+
+[node name="CardNameBox" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 152.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.6627451, 1, 1, 1)
+
+[node name="CardNameLabel" type="Label" parent="CardNameBox"]
+layout_mode = 0
+offset_right = 144.0
+offset_bottom = 32.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "AAAAA"
+label_settings = SubResource("LabelSettings_ktuci")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CardArtBox" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 152.0
+offset_bottom = 160.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.4, 0.76862746, 1, 1)
+
+[node name="CardImage" type="Sprite2D" parent="CardArtBox"]
+
+[node name="CardEffectBox" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = 160.0
+offset_right = 152.0
+offset_bottom = 232.0
+mouse_filter = 2
+
+[node name="CardEffectLabel" type="Label" parent="CardEffectBox"]
+layout_mode = 0
+offset_right = 144.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "BBBBB"
+label_settings = SubResource("LabelSettings_kg30u")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CardSelectionArea" type="Area2D" parent="."]
+modulate = Color(1, 0.99016666, 0.99, 1)
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CardSelectionArea"]
+position = Vector2(80, 120)
+shape = SubResource("RectangleShape2D_d81rb")
+
+[node name="CardPlayableArea" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CardPlayableArea"]
+position = Vector2(80, 120)
+shape = SubResource("RectangleShape2D_6u4wf")
+
+[connection signal="input_event" from="CardSelectionArea" to="." method="_on_area_2d_input_event"]
+[connection signal="mouse_entered" from="CardSelectionArea" to="." method="_on_area_2d_mouse_entered"]
+[connection signal="mouse_exited" from="CardSelectionArea" to="." method="_on_area_2d_mouse_exited"]
+[connection signal="area_entered" from="CardPlayableArea" to="." method="_on_card_playable_area_area_entered"]
+[connection signal="area_exited" from="CardPlayableArea" to="." method="_on_card_playable_area_area_exited"]
