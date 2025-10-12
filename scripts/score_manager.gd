@@ -40,5 +40,5 @@ func reset_score() -> void:
 
 
 func _on_button_pressed() -> void:
-	add_damage(100)
-	add_shield(100)
+	add_damage(10)
+	add_shield(10)
