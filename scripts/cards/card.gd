@@ -106,7 +106,7 @@ func stop_drag() -> void:
 func _on_card_playable_area_area_entered(area: Area2D) -> void:
 	if area.is_in_group("SlotZone"):
 		release_zone = area
-		self.highlight2()
+		highlight2()
 		print("PRUEBA HIGHLIGHT SLOT")
 	elif area.is_in_group("HandZone"):
 		release_zone = area
@@ -118,5 +118,5 @@ func _on_card_playable_area_area_exited(area: Area2D) -> void:
 	if release_zone == area:
 		print(release_zone)
 		print("PRUEBA SALIR")
-		self.highlight()
+		highlight()
 		release_zone = default_release_zone
