@@ -21,7 +21,6 @@ script = ExtResource("1_d81rb")
 offset_right = 160.0
 offset_bottom = 240.0
 mouse_filter = 2
-color = Color(0.26070094, 0.00011955678, 0.8706561, 1)
 
 [node name="CardNameBox" type="ColorRect" parent="."]
 offset_left = 8.0
@@ -60,6 +59,7 @@ offset_top = 160.0
 offset_right = 152.0
 offset_bottom = 232.0
 mouse_filter = 2
+color = Color(0.21040156, 0.4660973, 0.79382926, 1)
 
 [node name="CardEffectLabel" type="Label" parent="CardEffectBox"]
 layout_mode = 0

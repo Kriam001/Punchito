@@ -72,7 +72,10 @@ func _on_card_unhovered(card: Card) -> void:
 	
 func _on_card_drag_started(card: Card) -> void:
 	selected_card = card
-	card.highlight()
+	if card.release_zone.is_in_group("SlotZone"):
+		card.highlight2()
+	else:
+		card.highlight()
 	hand_zone.update_hand_positions()
 	
 	
@@ -80,9 +83,7 @@ func _on_card_drag_ended(card: Card) -> void:
 	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
 		var slot: Slot = card.release_zone.get_parent()
 		var slot_index: int = command_zone.get_slot_index(slot)
-		#hand_zone.erase_card_from_hand(card)
-		#hand_zone.remove_card_from_hand(card)
-		#slot.call_deferred("add_child", card)
+
 		card.reparent(slot)
 		
 		var slot_global_pos: Vector2 = slot.global_position
@@ -92,10 +93,11 @@ func _on_card_drag_ended(card: Card) -> void:
 		card.global_position = slot_global_pos + (slot_size / 2) - (card_size / 2)
 		card.z_index = 100
 		card.current_slot = slot
-		#print(card.global_position)
+
 		print("Carta jugada: ", card.card_name, " -> Colocada en slot indice: ", slot_index)
 		
 	elif card.release_zone and card.release_zone.is_in_group("HandZone"):
+		card.reparent(hand_zone)
 		print("Devuelta a la mano")
 	else:
 		card.reparent(hand_zone)

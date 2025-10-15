@@ -10,8 +10,8 @@ var card_interaction_manager: CardInteractionManager
 
 var is_dragging: bool = false
 var drag_offset: Vector2 = Vector2.ZERO
-#var release_zone: String = "hand_zone"
 var release_zone: Area2D = null
+var default_release_zone: Area2D = null
 var current_slot: Slot = null
 
 @export var card_name: String = "Carta Genérica"
@@ -27,6 +27,9 @@ var current_slot: Slot = null
 
 func _ready() -> void:
 	card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
+	release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
+	default_release_zone = release_zone
+	print("FJHASGJHA")
 	update_card_display()
 	
 
@@ -51,9 +54,16 @@ func get_card_position() -> Vector2:
 	
 	
 func highlight():
-	if is_dragging:
-		return
+	print("Highlight")
+	#if is_dragging:
+		#return
 	card_background.set_modulate(Color(1, 0.5, 0.1, 1))
+
+func highlight2():
+	print("Highlight2")
+	#if is_dragging:
+		#return
+	card_background.set_modulate(Color(0.4, 0.8, 0.0, 1.0))
 	
 
 func unhighlight():
@@ -96,12 +106,17 @@ func stop_drag() -> void:
 func _on_card_playable_area_area_entered(area: Area2D) -> void:
 	if area.is_in_group("SlotZone"):
 		release_zone = area
+		self.highlight2()
+		print("PRUEBA HIGHLIGHT SLOT")
 	elif area.is_in_group("HandZone"):
 		release_zone = area
 	else:
-		release_zone = null
+		release_zone = default_release_zone
 
 
 func _on_card_playable_area_area_exited(area: Area2D) -> void:
 	if release_zone == area:
-		release_zone = null
+		print(release_zone)
+		print("PRUEBA SALIR")
+		self.highlight()
+		release_zone = default_release_zone
