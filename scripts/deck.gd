@@ -36,3 +36,9 @@ func draw_card():
 		return
 	var card_instance = cards_in_deck.pop_front()  # roba la primera carta
 	hand_zone.add_card_to_hand(card_instance)
+	
+
+func draw_cards(amount: int) -> void:
+	for i in range(amount):
+		draw_card()
+	print("Se han intentado robar %s cartas" %amount)

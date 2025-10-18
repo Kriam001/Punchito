@@ -4,6 +4,8 @@ class_name ScoreManager
 @onready var damage_label: Label = $DamageLabel
 @onready var shield_label: Label = $ShieldLabel
 
+signal end_player_turn()
+
 var command_zone: CommandZone
 
 var punch_bonus: int = 0
@@ -67,4 +69,6 @@ func process_single_command(card: Card) -> void:
 
 
 func _on_process_commands_button_pressed() -> void:
-	process_all_commands()
+	await process_all_commands()
+	end_player_turn.emit()
+	
