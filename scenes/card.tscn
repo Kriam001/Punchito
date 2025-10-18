@@ -17,20 +17,25 @@ size = Vector2(16, 32)
 [node name="Card" type="Node2D"]
 script = ExtResource("1_d81rb")
 
-[node name="CardBackground" type="ColorRect" parent="."]
-offset_right = 160.0
-offset_bottom = 240.0
+[node name="CardRoot" type="Node2D" parent="."]
+position = Vector2(80, 120)
+
+[node name="CardBackground" type="ColorRect" parent="CardRoot"]
+offset_left = -80.0
+offset_top = -120.0
+offset_right = 80.0
+offset_bottom = 120.0
 mouse_filter = 2
 
-[node name="CardNameBox" type="ColorRect" parent="."]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 152.0
-offset_bottom = 40.0
+[node name="CardNameBox" type="ColorRect" parent="CardRoot"]
+offset_left = -72.0
+offset_top = -112.0
+offset_right = 72.0
+offset_bottom = -80.0
 mouse_filter = 2
 color = Color(0.6627451, 1, 1, 1)
 
-[node name="CardNameLabel" type="Label" parent="CardNameBox"]
+[node name="CardNameLabel" type="Label" parent="CardRoot/CardNameBox"]
 layout_mode = 0
 offset_right = 144.0
 offset_bottom = 32.0
@@ -41,27 +46,27 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="CardArtBox" type="ColorRect" parent="."]
-offset_left = 8.0
-offset_top = 40.0
-offset_right = 152.0
-offset_bottom = 160.0
+[node name="CardArtBox" type="ColorRect" parent="CardRoot"]
+offset_left = -72.0
+offset_top = -80.0
+offset_right = 72.0
+offset_bottom = 40.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.4, 0.76862746, 1, 1)
 
-[node name="CardImage" type="Sprite2D" parent="CardArtBox"]
+[node name="CardImage" type="Sprite2D" parent="CardRoot/CardArtBox"]
 
-[node name="CardEffectBox" type="ColorRect" parent="."]
-offset_left = 8.0
-offset_top = 160.0
-offset_right = 152.0
-offset_bottom = 232.0
+[node name="CardEffectBox" type="ColorRect" parent="CardRoot"]
+offset_left = -72.0
+offset_top = 40.0
+offset_right = 72.0
+offset_bottom = 112.0
 mouse_filter = 2
 color = Color(0.21040156, 0.4660973, 0.79382926, 1)
 
-[node name="CardEffectLabel" type="Label" parent="CardEffectBox"]
+[node name="CardEffectLabel" type="Label" parent="CardRoot/CardEffectBox"]
 layout_mode = 0
 offset_right = 144.0
 offset_bottom = 72.0
@@ -72,24 +77,22 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="CardSelectionArea" type="Area2D" parent="."]
+[node name="CardSelectionArea" type="Area2D" parent="CardRoot"]
 modulate = Color(1, 0.99016666, 0.99, 1)
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CardSelectionArea"]
-position = Vector2(80, 120)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CardRoot/CardSelectionArea"]
 shape = SubResource("RectangleShape2D_d81rb")
 
-[node name="CardPlayableArea" type="Area2D" parent="."]
+[node name="CardPlayableArea" type="Area2D" parent="CardRoot"]
 collision_layer = 2
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CardPlayableArea"]
-position = Vector2(80, 120)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CardRoot/CardPlayableArea"]
 shape = SubResource("RectangleShape2D_6u4wf")
 
-[connection signal="input_event" from="CardSelectionArea" to="." method="_on_area_2d_input_event"]
-[connection signal="mouse_entered" from="CardSelectionArea" to="." method="_on_area_2d_mouse_entered"]
-[connection signal="mouse_exited" from="CardSelectionArea" to="." method="_on_area_2d_mouse_exited"]
-[connection signal="area_entered" from="CardPlayableArea" to="." method="_on_card_playable_area_area_entered"]
-[connection signal="area_exited" from="CardPlayableArea" to="." method="_on_card_playable_area_area_exited"]
+[connection signal="input_event" from="CardRoot/CardSelectionArea" to="." method="_on_area_2d_input_event"]
+[connection signal="mouse_entered" from="CardRoot/CardSelectionArea" to="." method="_on_area_2d_mouse_entered"]
+[connection signal="mouse_exited" from="CardRoot/CardSelectionArea" to="." method="_on_area_2d_mouse_exited"]
+[connection signal="area_entered" from="CardRoot/CardPlayableArea" to="." method="_on_card_playable_area_area_entered"]
+[connection signal="area_exited" from="CardRoot/CardPlayableArea" to="." method="_on_card_playable_area_area_exited"]

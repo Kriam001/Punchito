@@ -1,6 +1,7 @@
 extends Node2D
 class_name Card
 
+#Signals
 signal card_hovered(card: Card)
 signal card_unhovered(card: Card)
 signal card_drag_started(card: Card)
@@ -8,12 +9,14 @@ signal card_drag_ended(card: Card)
 
 var card_interaction_manager: CardInteractionManager
 
+#Card logic values
 var is_dragging: bool = false
 var drag_offset: Vector2 = Vector2.ZERO
 var release_zone: Area2D = null
 var default_release_zone: Area2D = null
 var current_slot: Slot = null
 
+#Card visual and combat values
 @export var card_name: String = "Carta Genérica"
 @export var effect_text: String = "Hace algo especial"
 @export var punch_bonus: int = 0
@@ -21,15 +24,22 @@ var current_slot: Slot = null
 @export var uppercut_bonus: int = 0
 @export var shield_bonus: int = 0
 
-@onready var card_background: ColorRect = $CardBackground
-@onready var name_label: Label = $CardNameBox/CardNameLabel
-@onready var effect_label: Label = $CardEffectBox/CardEffectLabel
-@onready var playable_area: Area2D = $CardPlayableArea
+#Card animation times
+var up_time: float = 0.2
+var down_time: float = 0.2
+var total_animation_time: float
+
+@onready var card_root: Node2D = $CardRoot
+@onready var card_background: ColorRect = $CardRoot/CardBackground
+@onready var name_label: Label = $CardRoot/CardNameBox/CardNameLabel
+@onready var effect_label: Label = $CardRoot/CardEffectBox/CardEffectLabel
+@onready var playable_area: Area2D = $CardRoot/CardPlayableArea
 
 func _ready() -> void:
 	card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
 	release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
 	default_release_zone = release_zone
+	total_animation_time = up_time + down_time
 	update_card_display()
 	
 
@@ -56,6 +66,7 @@ func get_card_position() -> Vector2:
 func highlight():
 	card_background.set_modulate(Color(1, 0.5, 0.1, 1))
 
+
 func highlight2():
 	card_background.set_modulate(Color(0.4, 0.8, 0.0, 1.0))
 	
@@ -64,6 +75,17 @@ func unhighlight():
 	if is_dragging:
 		return
 	card_background.set_modulate(Color(1, 1, 1, 1))
+
+
+func pulse_card() -> Tween:
+	var tween: Tween = create_tween()
+	
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(card_root, "scale", Vector2(1.2, 1.2), up_time)
+	tween.tween_property(card_root, "scale", Vector2(1.0, 1.0), down_time)
+	
+	return tween
 
 
 func _on_area_2d_mouse_entered() -> void:

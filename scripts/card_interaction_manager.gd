@@ -94,7 +94,7 @@ func _on_card_drag_ended(card: Card) -> void:
 		card.z_index = 100
 		card.current_slot = slot
 		slot.command_card = card
-
+		
 		print("Carta jugada: ", card.card_name, " -> Colocada en slot indice: ", slot_index)
 		
 	elif card.release_zone and card.release_zone.is_in_group("HandZone"):

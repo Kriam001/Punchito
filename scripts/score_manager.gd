@@ -54,10 +54,16 @@ func _on_button_pressed() -> void:
 func process_all_commands() -> void:
 	var command_cards: Array[Card] = command_zone.get_command_cards_in_slots()
 	for card in command_cards:
-		process_single_command(card)
+		await process_single_command(card)
+
 
 func process_single_command(card: Card) -> void:
-	print("Nombre de la carta: ", card.card_name)
+	var tween: Tween = card.pulse_card()
+	await tween.finished
+	
+	print("Carta comando jugada: ", card.card_name)
+	add_damage(card.punch_bonus)
+	add_shield(card.shield_bonus)
 
 
 func _on_process_commands_button_pressed() -> void:
