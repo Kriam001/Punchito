@@ -29,6 +29,16 @@ func get_slots_in_command_zone() -> Array[Slot]:
 	return slots
 
 
+func get_command_cards_in_slots() -> Array[Card]:
+	var command_cards: Array[Card] = []
+	var slots: Array[Slot] = get_slots_in_command_zone()
+	for slot in slots:
+		if slot.get_command_card():
+			var command_card: Card = slot.get_command_card()
+			command_cards.append(command_card)
+	return command_cards
+
+
 func get_slot_index(slot: Slot) -> int:
 	var slots = get_slots_in_command_zone()
 	for i in range(slots.size()):

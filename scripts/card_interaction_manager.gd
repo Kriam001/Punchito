@@ -93,6 +93,7 @@ func _on_card_drag_ended(card: Card) -> void:
 		card.global_position = slot_global_pos + (slot_size / 2) - (card_size / 2)
 		card.z_index = 100
 		card.current_slot = slot
+		slot.command_card = card
 
 		print("Carta jugada: ", card.card_name, " -> Colocada en slot indice: ", slot_index)
 		

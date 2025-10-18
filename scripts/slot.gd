@@ -1,7 +1,7 @@
 extends Node2D
 class_name Slot
 
-var command_card: Card
+var command_card: Card = null
 
 @onready var slot_background: ColorRect = $SlotBackground
 
@@ -23,5 +23,8 @@ func get_slot_position() -> Vector2:
 	return slot_background.global_position
 
 
-func set_command_card(card) -> void:
-	command_card = card
+func get_command_card() -> Card:
+	if command_card:
+		return command_card
+	else:
+		return null

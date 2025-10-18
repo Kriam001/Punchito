@@ -19,6 +19,7 @@ var current_slot: Slot = null
 @export var punch_bonus: int = 0
 @export var force_bonus: int = 0
 @export var uppercut_bonus: int = 0
+@export var shield_bonus: int = 0
 
 @onready var card_background: ColorRect = $CardBackground
 @onready var name_label: Label = $CardNameBox/CardNameLabel
@@ -29,7 +30,6 @@ func _ready() -> void:
 	card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
 	release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
 	default_release_zone = release_zone
-	print("FJHASGJHA")
 	update_card_display()
 	
 
@@ -54,15 +54,9 @@ func get_card_position() -> Vector2:
 	
 	
 func highlight():
-	print("Highlight")
-	#if is_dragging:
-		#return
 	card_background.set_modulate(Color(1, 0.5, 0.1, 1))
 
 func highlight2():
-	print("Highlight2")
-	#if is_dragging:
-		#return
 	card_background.set_modulate(Color(0.4, 0.8, 0.0, 1.0))
 	
 
@@ -107,7 +101,6 @@ func _on_card_playable_area_area_entered(area: Area2D) -> void:
 	if area.is_in_group("SlotZone"):
 		release_zone = area
 		highlight2()
-		print("PRUEBA HIGHLIGHT SLOT")
 	elif area.is_in_group("HandZone"):
 		release_zone = area
 	else:
@@ -116,7 +109,5 @@ func _on_card_playable_area_area_entered(area: Area2D) -> void:
 
 func _on_card_playable_area_area_exited(area: Area2D) -> void:
 	if release_zone == area:
-		print(release_zone)
-		print("PRUEBA SALIR")
 		highlight()
 		release_zone = default_release_zone

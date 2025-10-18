@@ -54,15 +54,24 @@ offset_right = 512.0
 offset_bottom = 64.0
 text = "Add Slot"
 
-[node name="Button" type="Button" parent="."]
+[node name="DamageAndShieldButton" type="Button" parent="."]
 offset_left = 512.0
 offset_right = 640.0
 offset_bottom = 64.0
 text = "Damage and shield"
 autowrap_mode = 2
 
+[node name="ProcessCommandsButton" type="Button" parent="."]
+offset_left = 1216.0
+offset_top = 192.0
+offset_right = 1280.0
+offset_bottom = 320.0
+text = "Process Commands"
+autowrap_mode = 1
+
 [connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
 [connection signal="pressed" from="CheckZIndexButton" to="HandZone" method="_on_check_z_index_pressed"]
 [connection signal="pressed" from="AddSlotButton" to="." method="_on_add_slot_button_pressed"]
-[connection signal="pressed" from="Button" to="ScoreManager" method="_on_button_pressed"]
+[connection signal="pressed" from="DamageAndShieldButton" to="ScoreManager" method="_on_button_pressed"]
+[connection signal="pressed" from="ProcessCommandsButton" to="ScoreManager" method="_on_process_commands_button_pressed"]
