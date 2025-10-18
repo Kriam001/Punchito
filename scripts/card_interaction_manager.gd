@@ -72,6 +72,8 @@ func _on_card_unhovered(card: Card) -> void:
 	
 func _on_card_drag_started(card: Card) -> void:
 	selected_card = card
+	if card.current_slot:
+		card.current_slot.command_card = null
 	if card.release_zone.is_in_group("SlotZone"):
 		card.highlight2()
 	else:

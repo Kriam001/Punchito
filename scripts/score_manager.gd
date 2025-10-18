@@ -7,6 +7,7 @@ class_name ScoreManager
 signal end_player_turn()
 
 var command_zone: CommandZone
+var deck: Deck
 
 var punch_bonus: int = 0
 var force_bonus: int = 0
@@ -18,6 +19,7 @@ var shield_bonus: int = 0
 func _ready() -> void:
 	update_score()
 	command_zone = get_parent().get_node("CommandZone")
+	deck = get_parent().get_node("Deck")
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -57,6 +59,7 @@ func process_all_commands() -> void:
 	var command_cards: Array[Card] = command_zone.get_command_cards_in_slots()
 	for card in command_cards:
 		await process_single_command(card)
+	command_zone.discard_command_cards()
 
 
 func process_single_command(card: Card) -> void:

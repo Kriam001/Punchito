@@ -4,6 +4,7 @@ class_name Deck
 var card_manager: CardManager
 var hand_zone: HandZone
 var cards_in_deck: Array[Card]
+var cards_in_discard_pile: Array[Card]
 
 func _ready() -> void:
 	card_manager = get_parent().get_node("CardManager")

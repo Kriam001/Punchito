@@ -4,6 +4,7 @@ class_name CommandZone
 signal slot_added_to_command_zone(slot: Slot)
 
 var card_interaction_manager: CardInteractionManager
+var deck: Deck
 
 @onready var max_command_zone_width: float = $CommandZoneRect.size.x
 @onready var background: ColorRect = $CommandZoneRect
@@ -16,6 +17,7 @@ var screen_margin: float = 20.0
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	card_interaction_manager = get_parent().get_node("CardInteractionManager")
+	deck = get_parent().get_node("Deck")
 	max_command_zone_width = max_command_zone_width - 2 * screen_margin
 	command_zone_y = background.position.y + command_zone_y_offset
 	update_command_zone_positions()
@@ -92,6 +94,19 @@ func add_slot_to_command_zone(slot: Slot) -> void:
 	add_child(slot)
 	slot_added_to_command_zone.emit(slot)
 	update_command_zone_positions()
+
+
+func discard_command_cards() -> void:
+	var slots = get_slots_in_command_zone()
+	for slot in slots:
+		var command_card = slot.get_command_card()
+		if command_card:
+			slot.remove_child(command_card)
+			slot.command_card = null
+			deck.cards_in_discard_pile.append(command_card)
+	print("Se han descartado los comandos en los slots")
+	print(deck.cards_in_discard_pile)
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
