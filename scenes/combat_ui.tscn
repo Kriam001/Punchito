@@ -18,9 +18,10 @@
 script = ExtResource("1_md4h7")
 
 [node name="Player" parent="." instance=ExtResource("2_gjjrp")]
-position = Vector2(328, 184)
+position = Vector2(320, 184)
 
 [node name="Enemy" parent="." instance=ExtResource("3_3cm6f")]
+position = Vector2(880, 176)
 
 [node name="CombatManager" parent="." instance=ExtResource("2_nsqbh")]
 
@@ -86,16 +87,32 @@ offset_bottom = 64.0
 text = "Start Combat"
 
 [node name="DoPlayerDamageButton" type="Button" parent="."]
-offset_left = 640.0
-offset_right = 768.0
-offset_bottom = 64.0
+offset_left = 64.0
+offset_top = 128.0
+offset_right = 192.0
+offset_bottom = 192.0
 text = "Damage player"
 
 [node name="PlayerAttackAnimationButton" type="Button" parent="."]
-offset_left = 768.0
-offset_right = 911.0
-offset_bottom = 64.0
+offset_left = 48.0
+offset_top = 192.0
+offset_right = 191.0
+offset_bottom = 256.0
 text = "Attack Animation"
+
+[node name="DoEnemyDamageButton" type="Button" parent="."]
+offset_left = 1024.0
+offset_top = 128.0
+offset_right = 1153.0
+offset_bottom = 192.0
+text = "Damage enemy"
+
+[node name="EnemyAttackAnimationButton" type="Button" parent="."]
+offset_left = 1024.0
+offset_top = 192.0
+offset_right = 1152.0
+offset_bottom = 256.0
+text = "Enemy attack"
 
 [connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
@@ -106,3 +123,5 @@ text = "Attack Animation"
 [connection signal="pressed" from="StartCombatButton" to="CombatManager" method="_on_start_combat_button_pressed"]
 [connection signal="pressed" from="DoPlayerDamageButton" to="Player" method="_on_do_player_damage_button_pressed"]
 [connection signal="pressed" from="PlayerAttackAnimationButton" to="Player" method="_on_player_attack_animation_button_pressed"]
+[connection signal="pressed" from="DoEnemyDamageButton" to="Enemy" method="_on_do_enemy_damage_button_pressed"]
+[connection signal="pressed" from="EnemyAttackAnimationButton" to="Enemy" method="_on_enemy_attack_animation_button_pressed"]

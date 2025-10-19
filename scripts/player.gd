@@ -16,7 +16,7 @@ var tween: Tween
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	player_original_position = global_position
-	set_initial_health()
+	set_player_initial_health()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -24,7 +24,7 @@ func _process(delta: float) -> void:
 	pass
 
 
-func set_initial_health():
+func set_player_initial_health():
 	player_current_hp = player_initial_hp
 	player_health_bar.max_value = player_initial_hp
 	player_health_bar.value = player_current_hp
@@ -44,13 +44,8 @@ func set_initial_health():
 func player_take_damage(amount: int) -> void:
 	player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
 	player_health_bar.value = player_current_hp
-	
 	player_shake_animation()
 
-
-func _on_do_player_damage_button_pressed() -> void:
-	player_take_damage(3)
-	
 
 func player_shake_animation():
 	if tween and tween.is_running():
@@ -79,7 +74,7 @@ func player_attack_animation() -> void:
 	var shake_strength := 10.0
 	var tilt_angle := deg_to_rad(8)  # giro hacia la derecha (usar -8 si miras al otro lado)
 
-	# 1️⃣ Avanza hacia adelante
+	# 1️⃣ Avanza hacia la derecha (jugador)
 	tween.tween_property(self, "position:x", player_original_position.x + attack_distance, attack_speed)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
@@ -104,6 +99,10 @@ func player_attack_animation() -> void:
 	tween.tween_property(self, "position:x", player_original_position.x, attack_speed * 1.5)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		
+
+func _on_do_player_damage_button_pressed() -> void:
+	player_take_damage(3)		
+
 
 func _on_player_attack_animation_button_pressed() -> void:
 	player_attack_animation()
