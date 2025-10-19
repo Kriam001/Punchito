@@ -1,19 +1,26 @@
-[gd_scene load_steps=12 format=3 uid="uid://65paumbbyyuw"]
+[gd_scene load_steps=14 format=3 uid="uid://65paumbbyyuw"]
 
 [ext_resource type="Script" uid="uid://w64c3jc0m352" path="res://scripts/combat_ui.gd" id="1_md4h7"]
 [ext_resource type="PackedScene" uid="uid://dxft7gcxfcfgk" path="res://scenes/hand_zone.tscn" id="2_34x8n"]
 [ext_resource type="PackedScene" uid="uid://llxtdhvncu10" path="res://scenes/score_manager.tscn" id="2_dfq64"]
 [ext_resource type="PackedScene" uid="uid://cxniv7i4v2k34" path="res://scenes/card_interaction_manager.tscn" id="2_f0ldj"]
+[ext_resource type="PackedScene" uid="uid://cdoa33mimyfnd" path="res://scenes/player.tscn" id="2_gjjrp"]
 [ext_resource type="PackedScene" uid="uid://2hxvq05y0dn5" path="res://scenes/deck.tscn" id="2_gnqkr"]
 [ext_resource type="PackedScene" uid="uid://bnow3sx41ulv5" path="res://scenes/slot_manager.tscn" id="2_hmfy1"]
 [ext_resource type="PackedScene" uid="uid://0m5k7w5dm82x" path="res://scenes/slot_interaction_manager.tscn" id="2_kandu"]
 [ext_resource type="PackedScene" uid="uid://u0wci8fmr84x" path="res://scenes/combat_manager.tscn" id="2_nsqbh"]
 [ext_resource type="PackedScene" uid="uid://087sbiqw7yit" path="res://scenes/card_manager.tscn" id="2_y36ax"]
+[ext_resource type="PackedScene" uid="uid://bpga47wopiian" path="res://scenes/enemy.tscn" id="3_3cm6f"]
 [ext_resource type="PackedScene" uid="uid://cuvtfmnrh7yaa" path="res://scenes/slot.tscn" id="3_l7ixj"]
 [ext_resource type="PackedScene" uid="uid://ce43awqv7lrhs" path="res://scenes/command_zone.tscn" id="6_f0ldj"]
 
 [node name="CombatUI" type="CanvasLayer"]
 script = ExtResource("1_md4h7")
+
+[node name="Player" parent="." instance=ExtResource("2_gjjrp")]
+position = Vector2(328, 184)
+
+[node name="Enemy" parent="." instance=ExtResource("3_3cm6f")]
 
 [node name="CombatManager" parent="." instance=ExtResource("2_nsqbh")]
 
@@ -46,37 +53,43 @@ offset_bottom = 64.0
 text = "Shuffle deck"
 
 [node name="CheckZIndexButton" type="Button" parent="."]
-offset_left = 256.0
-offset_right = 384.0
-offset_bottom = 64.0
+offset_top = 64.0
+offset_right = 128.0
+offset_bottom = 128.0
 text = "Check z_index"
 
 [node name="AddSlotButton" type="Button" parent="."]
-offset_left = 384.0
-offset_right = 512.0
+offset_left = 256.0
+offset_right = 384.0
 offset_bottom = 64.0
 text = "Add Slot"
 
 [node name="DamageAndShieldButton" type="Button" parent="."]
-offset_left = 512.0
-offset_right = 640.0
+offset_left = 384.0
+offset_right = 512.0
 offset_bottom = 64.0
 text = "Damage and shield"
 autowrap_mode = 2
 
 [node name="ProcessCommandsButton" type="Button" parent="."]
 offset_left = 1216.0
-offset_top = 192.0
+offset_top = 352.0
 offset_right = 1280.0
-offset_bottom = 320.0
+offset_bottom = 480.0
 text = "Process Commands"
 autowrap_mode = 1
 
 [node name="StartCombatButton" type="Button" parent="."]
+offset_left = 512.0
+offset_right = 640.0
+offset_bottom = 64.0
+text = "Start Combat"
+
+[node name="DoPlayerDamageButton" type="Button" parent="."]
 offset_left = 640.0
 offset_right = 768.0
 offset_bottom = 64.0
-text = "Start Combat"
+text = "Damage player"
 
 [connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
@@ -85,3 +98,4 @@ text = "Start Combat"
 [connection signal="pressed" from="DamageAndShieldButton" to="ScoreManager" method="_on_button_pressed"]
 [connection signal="pressed" from="ProcessCommandsButton" to="ScoreManager" method="_on_process_commands_button_pressed"]
 [connection signal="pressed" from="StartCombatButton" to="CombatManager" method="_on_start_combat_button_pressed"]
+[connection signal="pressed" from="DoPlayerDamageButton" to="Player" method="_on_do_player_damage_button_pressed"]

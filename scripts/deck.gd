@@ -5,10 +5,12 @@ var card_manager: CardManager
 var hand_zone: HandZone
 var cards_in_deck: Array[Card]
 var cards_in_discard_pile: Array[Card]
+var player: Player
 
 func _ready() -> void:
 	card_manager = get_parent().get_node("CardManager")
 	hand_zone = get_parent().get_node("HandZone")
+	player = get_parent().get_node("Player")
 	create_deck()
 
 func create_deck():
@@ -32,7 +34,7 @@ func draw_card():
 	if cards_in_deck.is_empty():
 		print("El mazo está vacío!")
 		return
-	if hand_zone.get_cards_in_hand().size() >= GlobalVariables.max_hand_cards:
+	if hand_zone.get_cards_in_hand().size() >= player.player_max_hand_cards:
 		print("Mano llena!")
 		return
 	var card_instance = cards_in_deck.pop_front()  # roba la primera carta

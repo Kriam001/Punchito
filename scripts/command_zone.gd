@@ -5,6 +5,7 @@ signal slot_added_to_command_zone(slot: Slot)
 
 var card_interaction_manager: CardInteractionManager
 var deck: Deck
+var player: Player
 
 @onready var max_command_zone_width: float = $CommandZoneRect.size.x
 @onready var background: ColorRect = $CommandZoneRect
@@ -18,6 +19,7 @@ var screen_margin: float = 20.0
 func _ready() -> void:
 	card_interaction_manager = get_parent().get_node("CardInteractionManager")
 	deck = get_parent().get_node("Deck")
+	player = get_parent().get_node("Player")
 	max_command_zone_width = max_command_zone_width - 2 * screen_margin
 	command_zone_y = background.position.y + command_zone_y_offset
 	update_command_zone_positions()
@@ -88,7 +90,7 @@ func update_command_zone_positions() -> void:
 
 
 func add_slot_to_command_zone(slot: Slot) -> void:
-	if get_slots_in_command_zone().size() >= GlobalVariables.max_slots:
+	if get_slots_in_command_zone().size() >= player.player_max_slots:
 		print("Maximos slots permitidos!")
 		return
 	add_child(slot)
