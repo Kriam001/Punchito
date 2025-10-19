@@ -15,6 +15,8 @@ var drag_offset: Vector2 = Vector2.ZERO
 var release_zone: Area2D = null
 var default_release_zone: Area2D = null
 var current_slot: Slot = null
+var card_being_showed: bool = false
+var tween: Tween = null
 
 #Card visual and combat values
 @export var card_name: String = "Carta Genérica"
@@ -34,6 +36,8 @@ var total_animation_time: float
 @onready var name_label: Label = $CardRoot/CardNameBox/CardNameLabel
 @onready var effect_label: Label = $CardRoot/CardEffectBox/CardEffectLabel
 @onready var playable_area: Area2D = $CardRoot/CardPlayableArea
+@onready var initial_position_before_showing_card: Vector2
+
 
 func _ready() -> void:
 	card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
@@ -41,8 +45,8 @@ func _ready() -> void:
 	default_release_zone = release_zone
 	total_animation_time = up_time + down_time
 	update_card_display()
-	
 
+	
 func _process(delta: float) -> void:
 	if not is_inside_tree():
 		return
@@ -77,8 +81,57 @@ func unhighlight():
 	card_background.set_modulate(Color(1, 1, 1, 1))
 
 
+func is_card_in_hand() -> bool:
+	if get_parent() is HandZone:
+		return true
+	else:
+		return false
+
+
+func show_card_in_hand() -> void:
+	card_being_showed = true
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	z_index = 999
+	
+	print("Posicion despues de moverse hacia arriba:")
+	print(get_card_position())
+	
+	#Makes the card bigger to see
+	#tween.tween_property(card_root, "scale", Vector2(1.5, 1.5), 0.2)
+	#tween.set_trans(Tween.TRANS_SINE)
+	#tween.set_ease(Tween.EASE_OUT)
+	
+	#Lifts the card a bit
+	var viewport_rect: Rect2 = get_viewport().get_visible_rect() 
+	var overflow_bottom: float = (get_card_position().y + get_card_size().y) - viewport_rect.end.y
+	var target_final_pos = initial_position_before_showing_card - Vector2(0, overflow_bottom * 1.1)
+	tween.tween_property(self, "global_position", target_final_pos, 0.2)
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_OUT)
+	
+
+func hide_showed_card_in_hand() -> void:
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	
+	#Goes back to the original position before showing it
+	tween.tween_property(self, "global_position", initial_position_before_showing_card, 0.2)
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN)
+	
+	#Goes back to the original scale before showing it
+	#tween.tween_property(card_root, "scale", Vector2(1.0, 1.0), 0.2)
+	#tween.set_trans(Tween.TRANS_SINE)
+	#tween.set_ease(Tween.EASE_IN)
+	
+	card_being_showed = false
+
+
 func pulse_card() -> Tween:
-	var tween: Tween = create_tween()
+	tween = create_tween()
 	
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)

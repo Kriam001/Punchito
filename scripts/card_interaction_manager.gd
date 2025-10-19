@@ -5,6 +5,7 @@ var preselected_card: Card = null
 var selected_card: Card = null
 var dragged_card: Card = null
 var hovered_cards: Array[Card] = []
+var is_a_card_being_dragged: bool = false
 
 var hand_zone: HandZone
 var command_zone: CommandZone
@@ -61,6 +62,8 @@ func _on_card_hovered(card: Card) -> void:
 	hovered_cards.append(card)
 	var top_card = get_top_card(hovered_cards)
 	preselect_card(top_card)
+	if card.is_card_in_hand() and not card.card_being_showed and not is_a_card_being_dragged:
+		card.show_card_in_hand()
 
 
 func _on_card_unhovered(card: Card) -> void:
@@ -68,10 +71,13 @@ func _on_card_unhovered(card: Card) -> void:
 	card.unhighlight()
 	var top_card = get_top_card(hovered_cards)
 	preselect_card(top_card)
+	if card.is_card_in_hand() and card.card_being_showed:
+		card.hide_showed_card_in_hand()
 	
 	
 func _on_card_drag_started(card: Card) -> void:
 	selected_card = card
+	is_a_card_being_dragged = true
 	if card.current_slot:
 		card.current_slot.command_card = null
 	if card.release_zone.is_in_group("SlotZone"):
@@ -107,4 +113,5 @@ func _on_card_drag_ended(card: Card) -> void:
 		print("Zona desconocida o fuera de zona")
 	selected_card = null
 	card.unhighlight()
+	is_a_card_being_dragged = false
 	hand_zone.update_hand_positions()

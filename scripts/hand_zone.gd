@@ -84,6 +84,7 @@ func update_hand_positions() -> void:
 			card.position = Vector2(current_x, hand_y)
 			card.z_index = i
 			current_x += spacing
+			card.initial_position_before_showing_card = card.get_card_position()
 
 	
 func add_card_to_hand(card: Card) -> void:
