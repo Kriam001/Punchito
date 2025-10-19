@@ -111,6 +111,8 @@ func player_generic_attack_animation() -> void:
 	tween.tween_property(self, "position:x", player_original_position.x, attack_speed * 1.5)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		
+	await tween.finished
+		
 
 func _on_do_player_damage_button_pressed() -> void:
 	player_take_damage(3)		

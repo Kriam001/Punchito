@@ -84,7 +84,7 @@ func enemy_generic_attack_animation() -> void:
 	tween.tween_property(self, "rotation", tilt_angle, impact_speed)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		
-	#Aqui se tiene que disparar la animacion del enemigo al recibir daño
+	#Aqui se tiene que disparar la animacion del jugador al recibir daño
 	tween.tween_callback(func():
 		if player:
 			player.player_take_damage(enemy_attack) #Este daño deberia depender del ataque

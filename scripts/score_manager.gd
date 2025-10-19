@@ -8,6 +8,7 @@ signal end_player_turn()
 
 var command_zone: CommandZone
 var deck: Deck
+var player: Player
 
 var punch_bonus: int = 0
 var force_bonus: int = 0
@@ -20,6 +21,7 @@ func _ready() -> void:
 	update_score()
 	command_zone = get_parent().get_node("CommandZone")
 	deck = get_parent().get_node("Deck")
+	player = get_parent().get_node("Player")
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -67,8 +69,11 @@ func process_single_command(card: Card) -> void:
 	await tween.finished
 	
 	print("Carta comando jugada: ", card.card_name)
-	add_damage(card.punch_bonus)
-	add_shield(card.shield_bonus)
+	#add_damage(card.punch_bonus)
+	#add_shield(card.shield_bonus)
+	
+	if card.punch_bonus != 0:
+		await player.player_generic_attack_animation()
 
 
 func _on_process_commands_button_pressed() -> void:
