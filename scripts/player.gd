@@ -4,8 +4,11 @@ class_name Player
 #Player logic parameters
 var player_initial_hp: int = 30
 var player_current_hp: int
+var player_current_shield: int
+
 var player_max_hand_cards: int = 20
 var player_max_slots: int = 5
+
 
 #Player animation parameters
 var player_original_position: Vector2
@@ -19,6 +22,7 @@ func _ready() -> void:
 	player_original_position = global_position
 	enemy = get_parent().get_node("Enemy")
 	set_player_initial_health()
+	player_current_shield = 0
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -65,7 +69,7 @@ func player_shake_animation():
 	tween.tween_property(self, "position", player_original_position, shake_speed)
 
 
-func player_attack_animation() -> void:
+func player_generic_attack_animation() -> void:
 	if tween and tween.is_running():
 		tween.kill()
 
@@ -113,4 +117,4 @@ func _on_do_player_damage_button_pressed() -> void:
 
 
 func _on_player_attack_animation_button_pressed() -> void:
-	player_attack_animation()
+	player_generic_attack_animation()

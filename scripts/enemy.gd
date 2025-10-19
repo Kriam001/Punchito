@@ -12,10 +12,12 @@ var enemy_original_position: Vector2
 var tween: Tween
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
+@onready var player: Player
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	enemy_original_position = global_position
+	player = get_parent().get_node("Player")
 	set_enemy_initial_health()
 
 
@@ -63,7 +65,7 @@ func enemy_shake_animation():
 	tween.tween_property(self, "position", enemy_original_position, shake_speed)
 
 
-func enemy_attack_animation() -> void:
+func enemy_generic_attack_animation() -> void:
 	if tween and tween.is_running():
 		tween.kill()
 
@@ -81,6 +83,12 @@ func enemy_attack_animation() -> void:
 	# 2️⃣ Giro al impactar (tilt) -- ocurre justo después de haber avanzado
 	tween.tween_property(self, "rotation", tilt_angle, impact_speed)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		
+	#Aqui se tiene que disparar la animacion del enemigo al recibir daño
+	tween.tween_callback(func():
+		if player:
+			player.player_take_damage(enemy_attack) #Este daño deberia depender del ataque
+	)
 
 	# 3️⃣ Pequeño temblor/impacto relativo mientras está adelantado
 	#    Usamos .as_relative() para aplicar offsets respecto a la posición actual (adelantada).
@@ -105,4 +113,4 @@ func _on_do_enemy_damage_button_pressed() -> void:
 
 
 func _on_enemy_attack_animation_button_pressed() -> void:
-	enemy_attack_animation()
+	enemy_generic_attack_animation()
