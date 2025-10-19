@@ -91,6 +91,12 @@ offset_right = 768.0
 offset_bottom = 64.0
 text = "Damage player"
 
+[node name="PlayerAttackAnimationButton" type="Button" parent="."]
+offset_left = 768.0
+offset_right = 911.0
+offset_bottom = 64.0
+text = "Attack Animation"
+
 [connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
 [connection signal="pressed" from="CheckZIndexButton" to="HandZone" method="_on_check_z_index_pressed"]
@@ -99,3 +105,4 @@ text = "Damage player"
 [connection signal="pressed" from="ProcessCommandsButton" to="ScoreManager" method="_on_process_commands_button_pressed"]
 [connection signal="pressed" from="StartCombatButton" to="CombatManager" method="_on_start_combat_button_pressed"]
 [connection signal="pressed" from="DoPlayerDamageButton" to="Player" method="_on_do_player_damage_button_pressed"]
+[connection signal="pressed" from="PlayerAttackAnimationButton" to="Player" method="_on_player_attack_animation_button_pressed"]
