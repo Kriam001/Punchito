@@ -12,7 +12,7 @@ texture = ExtResource("2_md0e3")
 
 [node name="EnemyProgressBar" type="ProgressBar" parent="."]
 offset_left = -86.0
-offset_top = -107.0
+offset_top = -88.0
 offset_right = 88.0
 offset_bottom = -80.0
 show_percentage = false

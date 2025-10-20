@@ -5,7 +5,7 @@ class_name Enemy
 var enemy_name: String = "Enemigo genérico"
 var enemy_initial_hp: int = 20
 var enemy_current_hp: int
-var enemy_attack: int = 5
+var enemy_attack: int = 10
 
 #Enemy animation parameters
 var enemy_original_position: Vector2
@@ -65,6 +65,7 @@ func enemy_shake_animation():
 	tween.tween_property(self, "position", enemy_original_position, shake_speed)
 
 
+#This has to change for every enemy action type (!)
 func enemy_generic_attack_animation() -> void:
 	if tween and tween.is_running():
 		tween.kill()
@@ -106,6 +107,8 @@ func enemy_generic_attack_animation() -> void:
 	# 5️⃣ Retrocede a la posición original
 	tween.tween_property(self, "position:x", enemy_original_position.x, attack_speed * 1.5)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		
+	await tween.finished
 
 
 func _on_do_enemy_damage_button_pressed() -> void:

@@ -5,10 +5,12 @@ class_name ScoreManager
 @onready var shield_label: Label = $ShieldLabel
 
 signal end_player_turn()
+signal end_enemy_turn()
 
 var command_zone: CommandZone
 var deck: Deck
 var player: Player
+var enemy: Enemy
 
 var punch_bonus: int = 0
 var force_bonus: int = 0
@@ -22,6 +24,7 @@ func _ready() -> void:
 	command_zone = get_parent().get_node("CommandZone")
 	deck = get_parent().get_node("Deck")
 	player = get_parent().get_node("Player")
+	enemy = get_parent().get_node("Enemy")
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -57,7 +60,7 @@ func _on_button_pressed() -> void:
 	
 
 #Real functional functions
-func process_all_commands() -> void:
+func process_all_player_commands() -> void:
 	var command_cards: Array[Card] = command_zone.get_command_cards_in_slots()
 	for card in command_cards:
 		await process_single_command(card)
@@ -76,7 +79,13 @@ func process_single_command(card: Card) -> void:
 		await player.player_generic_attack_animation()
 
 
+func process_all_enemy_commands() -> void:
+	#For now this just only does a single attack animation
+	await enemy.enemy_generic_attack_animation()
+	end_enemy_turn.emit()
+	
+
 func _on_process_commands_button_pressed() -> void:
-	await process_all_commands()
+	await process_all_player_commands()
 	end_player_turn.emit()
 	

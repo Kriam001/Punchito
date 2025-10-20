@@ -69,6 +69,7 @@ func player_shake_animation():
 	tween.tween_property(self, "position", player_original_position, shake_speed)
 
 
+#This has to change for every player action type (!)
 func player_generic_attack_animation() -> void:
 	if tween and tween.is_running():
 		tween.kill()

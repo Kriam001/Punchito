@@ -12,7 +12,7 @@ texture = ExtResource("2_g2els")
 
 [node name="PlayerHealthBar" type="ProgressBar" parent="."]
 offset_left = -72.0
-offset_top = -112.0
+offset_top = -80.0
 offset_right = 72.0
 offset_bottom = -72.0
 show_percentage = false
