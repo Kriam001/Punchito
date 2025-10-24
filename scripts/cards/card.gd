@@ -17,14 +17,15 @@ var default_release_zone: Area2D = null
 var current_slot: Slot = null
 var card_being_showed: bool = false
 var tween: Tween = null
+var card_z_index_before_showing: int
 
 #Card visual and combat values
-@export var card_name: String = "Carta Genérica"
-@export var effect_text: String = "Hace algo especial"
-@export var punch_bonus: int = 0
-@export var force_bonus: int = 0
-@export var uppercut_bonus: int = 0
-@export var shield_bonus: int = 0
+var card_name: String = "Carta Genérica"
+var effect_text: String = "Hace algo especial"
+var punch_bonus: int = 0
+var force_bonus: int = 0
+var uppercut_bonus: int = 0
+var shield_bonus: int = 0
 
 #Card animation times
 var up_time: float = 0.2
@@ -45,6 +46,7 @@ func _ready() -> void:
 	default_release_zone = release_zone
 	total_animation_time = up_time + down_time
 	update_card_display()
+	card_z_index_before_showing = z_index
 
 	
 func _process(delta: float) -> void:
@@ -127,6 +129,8 @@ func hide_showed_card_in_hand() -> void:
 	#tween.set_trans(Tween.TRANS_SINE)
 	#tween.set_ease(Tween.EASE_IN)
 	
+	await tween.finished
+	z_index = card_z_index_before_showing
 	card_being_showed = false
 
 
