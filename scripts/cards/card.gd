@@ -46,7 +46,8 @@ func _ready() -> void:
 	default_release_zone = release_zone
 	total_animation_time = up_time + down_time
 	update_card_display()
-	card_z_index_before_showing = z_index
+	#card_z_index_before_showing = z_index
+	print(card_z_index_before_showing)
 
 	
 func _process(delta: float) -> void:
@@ -100,10 +101,6 @@ func show_card_in_hand() -> void:
 	print("Posicion despues de moverse hacia arriba:")
 	print(get_card_position())
 	
-	#Makes the card bigger to see
-	#tween.tween_property(card_root, "scale", Vector2(1.5, 1.5), 0.2)
-	#tween.set_trans(Tween.TRANS_SINE)
-	#tween.set_ease(Tween.EASE_OUT)
 	
 	#Lifts the card a bit
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect() 
@@ -112,6 +109,9 @@ func show_card_in_hand() -> void:
 	tween.tween_property(self, "global_position", target_final_pos, 0.2)
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_OUT)
+	
+	#await tween.finished
+	#z_index = 999
 	
 
 func hide_showed_card_in_hand() -> void:
@@ -129,7 +129,7 @@ func hide_showed_card_in_hand() -> void:
 	#tween.set_trans(Tween.TRANS_SINE)
 	#tween.set_ease(Tween.EASE_IN)
 	
-	await tween.finished
+	#await tween.finished
 	z_index = card_z_index_before_showing
 	card_being_showed = false
 
@@ -172,7 +172,7 @@ func stop_drag() -> void:
 	if not is_dragging:
 		return
 	is_dragging = false
-	z_index = 0
+	#z_index = 0
 	card_drag_ended.emit(self)
 
 

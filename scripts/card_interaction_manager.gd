@@ -40,11 +40,23 @@ func get_top_card(cards: Array[Card]) -> Card:
 
 
 func preselect_card(card: Card) -> void:
+	print("Preselect card: ", card)
 	preselected_card = card
+	
+	#Esto es importante para que espere un frame completo hasta que todos los eventos de
+	#_on_card_hovered() se hayan llevado a cabo y solo haga los cambios visuales una vez
+	#que la carta correcta haya sido preseleccionada
+	await get_tree().process_frame
+	#if card != preselected_card:
+		#return
 	if preselected_card:
 		for c in hovered_cards:
 			if c == preselected_card:
-				c.highlight()
+				c.highlight() 
+				if c.is_card_in_hand() and not c.card_being_showed and not is_a_card_being_dragged:
+					print("Z_index antes ", preselected_card.z_index)
+					c.show_card_in_hand()
+					print("Z_index despues ", preselected_card.z_index)
 			else:
 				c.unhighlight()
 				
@@ -61,9 +73,12 @@ func _on_card_added_to_hand(card: Card) -> void:
 func _on_card_hovered(card: Card) -> void:
 	hovered_cards.append(card)
 	var top_card = get_top_card(hovered_cards)
+	print("Hovered cards: ", hovered_cards)
+	print("Hovered cards z_index: ")
+	for c in hovered_cards:
+		print(c.z_index)
 	preselect_card(top_card)
-	if card.is_card_in_hand() and not card.card_being_showed and not is_a_card_being_dragged:
-		card.show_card_in_hand()
+	print("Top card z_index ", top_card.z_index)
 
 
 func _on_card_unhovered(card: Card) -> void:

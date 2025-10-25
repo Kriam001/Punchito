@@ -82,7 +82,8 @@ func update_hand_positions() -> void:
 		var card = cards[i]
 		if card != card_interaction_manager.selected_card:
 			card.position = Vector2(current_x, hand_y)
-			card.z_index = i
+			card.z_index = i + 1
+			card.card_z_index_before_showing = card.z_index
 			current_x += spacing
 			card.initial_position_before_showing_card = card.get_card_position()
 
