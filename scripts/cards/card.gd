@@ -47,7 +47,6 @@ func _ready() -> void:
 	total_animation_time = up_time + down_time
 	update_card_display()
 	#card_z_index_before_showing = z_index
-	print(card_z_index_before_showing)
 
 	
 func _process(delta: float) -> void:
@@ -97,10 +96,6 @@ func show_card_in_hand() -> void:
 		tween.kill()
 	tween = create_tween()
 	z_index = 999
-	
-	print("Posicion despues de moverse hacia arriba:")
-	print(get_card_position())
-	
 	
 	#Lifts the card a bit
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect() 

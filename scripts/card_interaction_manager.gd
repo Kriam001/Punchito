@@ -40,7 +40,6 @@ func get_top_card(cards: Array[Card]) -> Card:
 
 
 func preselect_card(card: Card) -> void:
-	print("Preselect card: ", card)
 	preselected_card = card
 	
 	#Esto es importante para que espere un frame completo hasta que todos los eventos de
@@ -54,9 +53,7 @@ func preselect_card(card: Card) -> void:
 			if c == preselected_card:
 				c.highlight() 
 				if c.is_card_in_hand() and not c.card_being_showed and not is_a_card_being_dragged:
-					print("Z_index antes ", preselected_card.z_index)
 					c.show_card_in_hand()
-					print("Z_index despues ", preselected_card.z_index)
 			else:
 				c.unhighlight()
 				
@@ -73,12 +70,7 @@ func _on_card_added_to_hand(card: Card) -> void:
 func _on_card_hovered(card: Card) -> void:
 	hovered_cards.append(card)
 	var top_card = get_top_card(hovered_cards)
-	print("Hovered cards: ", hovered_cards)
-	print("Hovered cards z_index: ")
-	for c in hovered_cards:
-		print(c.z_index)
 	preselect_card(top_card)
-	print("Top card z_index ", top_card.z_index)
 
 
 func _on_card_unhovered(card: Card) -> void:
@@ -122,10 +114,8 @@ func _on_card_drag_ended(card: Card) -> void:
 		
 	elif card.release_zone and card.release_zone.is_in_group("HandZone"):
 		card.reparent(hand_zone)
-		print("Devuelta a la mano")
 	else:
 		card.reparent(hand_zone)
-		print("Zona desconocida o fuera de zona")
 	selected_card = null
 	card.unhighlight()
 	is_a_card_being_dragged = false
