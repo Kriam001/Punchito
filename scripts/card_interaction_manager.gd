@@ -86,7 +86,7 @@ func _on_card_unhovered(card: Card) -> void:
 	card.unhighlight()
 	var top_card = get_top_card(hovered_cards)
 	preselect_card(top_card)
-	if card.is_card_in_hand() and card.card_being_showed:
+	if card.is_card_in_hand() and card.card_being_showed and not is_a_card_being_dragged:
 		card.hide_showed_card_in_hand()
 	
 	
