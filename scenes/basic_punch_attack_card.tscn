@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3 uid="uid://b106kf60jsho6"]
+
+[ext_resource type="PackedScene" uid="uid://gtf2m7w6ufvs" path="res://scenes/card.tscn" id="1_2533w"]
+
+[sub_resource type="GDScript" id="GDScript_2533w"]
+script/source = "extends Card
+class_name BasicPunchAttackCard
+
+func _init():
+	card_name = \"Puñetazo basico\"
+	effect_text = \"Da 3 puñetazos\"
+	punch_bonus = 3
+	card_type = Types.CardType.ARM
+
+func special_effect():
+	print(\"Habilidad especial de puñetazo!\")
+	print(\"Es de tipo: \", card_type)
+"
+
+[node name="Card" instance=ExtResource("1_2533w")]
+script = SubResource("GDScript_2533w")
