@@ -18,6 +18,7 @@ var current_slot: Slot = null
 var card_being_showed: bool = false
 var tween: Tween = null
 var card_z_index_before_showing: int
+var card_type: Types.CardType = Types.CardType.NOTHING
 
 #Card visual and combat values
 var card_name: String = "Carta Genérica"

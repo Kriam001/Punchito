@@ -36,8 +36,10 @@ func combat_loop() -> void:
 		#Waits for player to execute the commands by pressing the button
 		await wait_for_player_end_turn()
 		
+		
 		#Small delay between player and enemy turns
 		await get_tree().create_timer(0.5).timeout
+		
 		
 		#Now starts enemy's turn
 		start_enemy_turn()
