@@ -1,6 +1,6 @@
 extends Node
 
-enum CardType {
+enum CardSlotType {
 	ARM,
 	LEG,
 	HEAD,

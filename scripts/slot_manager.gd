@@ -13,6 +13,7 @@ func _process(delta: float) -> void:
 	pass
 	
 
-func create_slot() -> Slot:
+func create_slot(type: Types.CardSlotType) -> Slot:
 	var slot = SlotScene.instantiate()
+	slot.slot_type = type
 	return slot

@@ -8,13 +8,17 @@ class_name BasicPunchAttackCard
 
 func _init():
 	card_name = \"Puñetazo basico\"
-	effect_text = \"Da 3 puñetazos\"
-	punch_bonus = 3
-	card_type = Types.CardType.ARM
+	effect_text = \"Da 5 puñetazos\"
+	punch_bonus = 5
+	card_type = Types.CardSlotType.ARM
 
-func special_effect():
-	print(\"Habilidad especial de puñetazo!\")
+func card_special_effect(player: Player, enemy: Enemy):
+	if has_bonus():
+		punch_bonus += 3
+		print(\"WOMBO COMBO\")
+	print(\"Habilidad especial de puñetazo del jugador \", player.name, \" al enemigo \", enemy.name)
 	print(\"Es de tipo: \", card_type)
+	print(\"Hace un daño de: \", punch_bonus)
 "
 
 [node name="Card" instance=ExtResource("1_2533w")]

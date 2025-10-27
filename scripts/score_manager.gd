@@ -77,7 +77,7 @@ func process_single_command(card: Card) -> void:
 	
 	if card.punch_bonus != 0:
 		print("PRUEBA DE LLAMAR AL EFECTO DE LA CARTA")
-		card.special_effect()
+		card.card_special_effect(player, enemy)
 		await player.player_generic_attack_animation()
 
 

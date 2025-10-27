@@ -8,6 +8,8 @@ signal card_drag_started(card: Card)
 signal card_drag_ended(card: Card)
 
 var card_interaction_manager: CardInteractionManager
+var player: Player
+var enemy: Enemy
 
 #Card logic values
 var is_dragging: bool = false
@@ -18,7 +20,7 @@ var current_slot: Slot = null
 var card_being_showed: bool = false
 var tween: Tween = null
 var card_z_index_before_showing: int
-var card_type: Types.CardType = Types.CardType.NOTHING
+var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
 #Card visual and combat values
 var card_name: String = "Carta Genérica"
@@ -44,6 +46,8 @@ var total_animation_time: float
 func _ready() -> void:
 	card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
 	release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
+	player = get_tree().current_scene.get_node("Player")
+	enemy = get_tree().current_scene.get_node("Enemy")
 	default_release_zone = release_zone
 	total_animation_time = up_time + down_time
 	update_card_display()
@@ -56,6 +60,15 @@ func _process(delta: float) -> void:
 	if is_dragging:
 		global_position = get_global_mouse_position() - drag_offset
 	
+
+#Virtual effect that is overwritten by every card subclass
+func card_special_effect(player: Player, enemy: Enemy) -> void:
+	pass
+	
+
+func has_bonus() -> bool:
+	return card_type == current_slot.slot_type
+
 	
 func update_card_display():
 	name_label.text = card_name

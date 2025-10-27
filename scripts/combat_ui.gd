@@ -13,5 +13,7 @@ func _on_shuffle_deck_button_pressed() -> void:
 
 
 func _on_add_slot_button_pressed() -> void:
-	var slot = slot_manager.create_slot()
+	var random_type = randi_range(0, Types.CardSlotType.size() - 1)
+	var slot = slot_manager.create_slot(random_type)
+	#var slot = slot_manager.create_slot(Types.CardSlotType.ARM)
 	command_zone.add_slot_to_command_zone(slot)
