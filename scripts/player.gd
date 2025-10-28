@@ -5,6 +5,7 @@ class_name Player
 var player_initial_hp: int = 30
 var player_current_hp: int
 var player_current_shield: int
+var player_max_shield: int = player_initial_hp
 
 var player_max_hand_cards: int = 20
 var player_max_slots: int = 5
@@ -15,6 +16,7 @@ var player_original_position: Vector2
 var tween: Tween
 
 @onready var player_health_bar: ProgressBar = $PlayerHealthBar
+@onready var player_shield_bar: ProgressBar = $PlayerShieldBar
 @onready var enemy: Enemy
 
 # Called when the node enters the scene tree for the first time.
@@ -22,7 +24,7 @@ func _ready() -> void:
 	player_original_position = global_position
 	enemy = get_parent().get_node("Enemy")
 	set_player_initial_health()
-	player_current_shield = 0
+	set_player_initial_shield()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -46,11 +48,54 @@ func set_player_initial_health():
 	fill_style.bg_color = Color(0.8, 0.1, 0.1)
 	player_health_bar.add_theme_stylebox_override("fill", fill_style)
 	
+	
+func set_player_initial_shield() -> void:
+	player_current_shield = 10  # Comienza sin escudo
+	player_shield_bar.max_value = player_max_shield  # Puedes cambiarlo después si quieres límite
+	player_shield_bar.value = player_current_shield
+
+	# === ESTILO DE FONDO: TRANSPARENTE ===
+	var bg_style = StyleBoxFlat.new()
+	bg_style.bg_color = Color(0, 0, 0, 0)  # Totalmente transparente
+	player_shield_bar.add_theme_stylebox_override("background", bg_style)
+
+	# === ESTILO DE RELLENO: AZUL CLARO ===
+	var fill_style = StyleBoxFlat.new()
+	fill_style.bg_color = Color(0.3, 0.7, 1.0)  # Azul claro (ajusta si quieres más claro)
+	fill_style.border_color = Color(0.1, 0.5, 0.9)  # Borde más oscuro
+	player_shield_bar.add_theme_stylebox_override("fill", fill_style)
+	
 
 func player_take_damage(amount: int) -> void:
-	player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
+	if amount <= 0:
+		return
+		
+	if player_current_shield > 0:
+		var shield_damage = min(amount, player_current_shield)
+		player_current_shield -= shield_damage
+		amount -= shield_damage
+		update_player_shield_display()
+		#Aqui se podria añadir una animacion de escudo rompiendose
+	
+	#Daño sobrante despues de haber absorbido algo el escudo
+	if amount > 0:
+		player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
+		update_player_hp_display()
+		player_shake_animation()
+	
+	
+func player_add_shield(amount: int) -> void:
+	player_current_shield += amount
+	if player_current_shield > player_max_shield:
+		player_current_shield = player_max_shield
+	update_player_shield_display()
+
+
+func update_player_hp_display() -> void:
 	player_health_bar.value = player_current_hp
-	player_shake_animation()
+
+func update_player_shield_display() -> void:
+	player_shield_bar.value = player_current_shield
 
 
 func player_shake_animation():
