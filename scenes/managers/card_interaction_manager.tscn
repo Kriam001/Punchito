@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cxniv7i4v2k34"]
 
-[ext_resource type="Script" uid="uid://c56c8x7oyy45h" path="res://scripts/card_interaction_manager.gd" id="1_gnf4x"]
+[ext_resource type="Script" uid="uid://c56c8x7oyy45h" path="res://scripts/managers/card_interaction_manager.gd" id="1_gnf4x"]
 
 [node name="CardInteractionManager" type="Node"]
 script = ExtResource("1_gnf4x")
