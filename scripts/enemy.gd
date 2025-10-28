@@ -46,7 +46,7 @@ func set_enemy_initial_health():
 func enemy_take_damage(amount: int) -> void:
 	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 	enemy_health_bar.value = enemy_current_hp
-	enemy_shake_animation()
+	await enemy_shake_animation()
 
 
 func enemy_shake_animation():
@@ -63,6 +63,8 @@ func enemy_shake_animation():
 	tween.tween_property(self, "position:x", enemy_original_position.x - shake_strength, shake_speed)
 	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength / 2, shake_speed)
 	tween.tween_property(self, "position", enemy_original_position, shake_speed)
+	
+	await tween.finished
 
 
 #This has to change for every enemy action type (!)

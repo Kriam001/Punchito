@@ -9,14 +9,14 @@ class_name BasicPunchAttackCard
 var punch_animation: PunchAnimation = PunchAnimation.new()
 
 func _init():
-	card_name = \"Puñetazo basico\"
-	effect_text = \"Da 5 puñetazos\"
-	punch_bonus = 5
+	card_name = \"Puñetazo fuerte\"
+	effect_text = \"Da un puñetazo\"
+	punch_bonus = 6
 	card_type = Types.CardSlotType.ARM
 
 func card_special_effect(player: Player, enemy: Enemy):
 	if has_bonus():
-		punch_bonus += 3
+		punch_bonus += 2
 		print(\"WOMBO COMBO\")
 	print(\"Habilidad especial de puñetazo del jugador \", player.name, \" al enemigo \", enemy.name)
 	print(\"Es de tipo: \", card_type)

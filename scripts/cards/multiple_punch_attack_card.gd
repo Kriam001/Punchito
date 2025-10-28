@@ -1,0 +1,33 @@
+extends Card
+class_name MultiplePunchAttackCard
+
+var punch_animation: PunchAnimation = PunchAnimation.new()
+
+func _init():
+	card_name = "Puñetazo multiple"
+	effect_text = "Da una rafaga de puñetazos"
+	punch_bonus = 3
+	card_type = Types.CardSlotType.ARM
+
+func card_special_effect(player: Player, enemy: Enemy):
+	if has_bonus():
+		punch_bonus += 1
+		print("WOMBO COMBO MULTIPLE")
+	print("Habilidad especial de puñetazo del jugador ", player.name, " al enemigo ", enemy.name)
+	print("Es de tipo: ", card_type)
+	print("Hace un daño de: ", punch_bonus, " dos veces")
+	
+	var damage: int = punch_bonus
+	var punch_number = 2
+
+	var params: Dictionary = {
+		"damage": damage,
+		"punch_number": punch_number,
+		"attack_distance": 100.0,
+		"attack_speed": 0.12,
+		"impact_speed": 0.06,
+		"shake_strength": 10.0,
+		"tilt_angle": 8.0
+	}
+
+	await punch_animation.play(player, enemy, params)
