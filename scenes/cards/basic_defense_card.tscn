@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3 uid="uid://cr7x0f4sxnbxs"]
+
+[ext_resource type="PackedScene" uid="uid://gtf2m7w6ufvs" path="res://scenes/cards/card.tscn" id="1_u45vn"]
+[ext_resource type="Script" uid="uid://bscirx2jaboi7" path="res://scripts/cards/basic_defend_card.gd" id="2_ayxmf"]
+
+[node name="Card" instance=ExtResource("1_u45vn")]
+script = ExtResource("2_ayxmf")

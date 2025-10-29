@@ -5,7 +5,7 @@ class_name Enemy
 var enemy_name: String = "Enemigo genérico"
 var enemy_initial_hp: int = 20
 var enemy_current_hp: int
-var enemy_attack: int = 10
+var enemy_attack: int = 12
 
 #Enemy animation parameters
 var enemy_original_position: Vector2

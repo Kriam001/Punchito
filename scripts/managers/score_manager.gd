@@ -72,13 +72,8 @@ func process_single_command(card: Card) -> void:
 	await tween.finished
 	
 	print("Carta comando jugada: ", card.card_name)
-	#add_damage(card.punch_bonus)
-	#add_shield(card.shield_bonus)
-	
-	if card.punch_bonus != 0:
-		print("PRUEBA DE LLAMAR AL EFECTO DE LA CARTA")
-		await card.card_special_effect(player, enemy)
-		#await player.player_generic_attack_animation()
+	print("PRUEBA DE LLAMAR AL EFECTO DE LA CARTA")
+	await card.card_special_effect(player, enemy)
 
 
 func process_all_enemy_commands() -> void:
