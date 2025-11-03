@@ -24,6 +24,9 @@ func create_deck():
 	for i in range(2):
 		var defense_card = card_manager.create_basic_defense_card()
 		cards_in_deck.append(defense_card)
+	for i in range(2):
+		var powered_kick = card_manager.create_powered_kick_card()
+		cards_in_deck.append(powered_kick)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	
 func shuffle_deck():

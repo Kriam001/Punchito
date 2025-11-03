@@ -30,6 +30,20 @@ var force_bonus: int = 0
 var uppercut_bonus: int = 0
 var shield_bonus: int = 0
 
+# Context from previous executed card during a command sequence.
+# This value is set by ScoreManager before executing the card so cards
+# can inspect what was played right before them.
+var previous_executed_card: Card = null
+
+func set_previous_executed_card(prev: Card) -> void:
+	previous_executed_card = prev
+
+func clear_previous_executed_card() -> void:
+	previous_executed_card = null
+
+func previous_was_type(t: Types.CardSlotType) -> bool:
+	return previous_executed_card != null and previous_executed_card.card_type == t
+
 #Card animation times
 var up_time: float = 0.2
 var down_time: float = 0.2

@@ -62,8 +62,12 @@ func _on_button_pressed() -> void:
 #Real functional functions
 func process_all_player_commands() -> void:
 	var command_cards: Array[Card] = command_zone.get_command_cards_in_slots()
+	var previous_card: Card = null
 	for card in command_cards:
+		# Provide context about the previously executed card to each card
+		card.set_previous_executed_card(previous_card)
 		await process_single_command(card)
+		previous_card = card
 	command_zone.discard_command_cards()
 
 
