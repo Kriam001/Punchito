@@ -72,5 +72,20 @@ func wait_for_enemy_end_turn() -> void:
 
 
 func _on_start_combat_button_pressed() -> void:
+	# Create default slots for the combat (HEAD, LEG, ARM) and clear any existing ones
+	var slot_manager = get_parent().get_node("SlotManager")
+	var command_zone = get_parent().get_node("CommandZone")
+
+	# Remove existing slots in the command zone
+	var existing_slots = command_zone.get_slots_in_command_zone()
+	for s in existing_slots:
+		s.queue_free()
+
+	# Desired order: HEAD, LEG, ARM
+	var slot_order = [Types.CardSlotType.HEAD, Types.CardSlotType.LEG, Types.CardSlotType.ARM]
+	for t in slot_order:
+		var slot = slot_manager.create_slot(t)
+		command_zone.add_slot_to_command_zone(slot)
+
 	deck.shuffle_deck()
 	combat_loop()

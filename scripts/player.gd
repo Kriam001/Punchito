@@ -18,6 +18,7 @@ var tween: Tween
 @onready var player_health_bar: ProgressBar = $PlayerHealthBar
 @onready var player_shield_bar: ProgressBar = $PlayerShieldBar
 @onready var enemy: Enemy
+@onready var player_sprite: Sprite2D = $PlayerSprite
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -81,7 +82,14 @@ func player_take_damage(amount: int) -> void:
 	if amount > 0:
 		player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
 		update_player_hp_display()
+		# Visual feedback: flash red and shake
+		flash_damage()
 		player_shake_animation()
+	
+	# If amount was 0 but shield was reduced, still show a small flash
+	elif amount == 0:
+		# Non-blocking flash for shield-only hits
+		flash_damage()
 	
 	
 func player_add_shield(amount: int) -> void:
@@ -113,6 +121,17 @@ func player_shake_animation():
 	tween.tween_property(self, "position:x", player_original_position.x + shake_strength / 2, shake_speed)
 	tween.tween_property(self, "position", player_original_position, shake_speed)
 		
+
+func flash_damage():
+	# Creates a short red flash on the sprite to indicate damage.
+	# Returns a yieldable state so callers can `await` it if needed.
+	var t = create_tween()
+	var original = player_sprite.modulate
+	# Quick red tint then back
+	t.tween_property(player_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), 0.08)
+	t.tween_property(player_sprite, "modulate", original, 0.14)
+
+	return t.finished
 
 func _on_do_player_damage_button_pressed() -> void:
 	player_take_damage(3)

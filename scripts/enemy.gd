@@ -13,6 +13,7 @@ var tween: Tween
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var player: Player
+@onready var enemy_sprite: Sprite2D = $EnemySprite
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -46,6 +47,8 @@ func set_enemy_initial_health():
 func enemy_take_damage(amount: int) -> void:
 	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 	enemy_health_bar.value = enemy_current_hp
+	# Visual feedback: flash red and shake
+	flash_damage()
 	await enemy_shake_animation()
 
 
@@ -65,6 +68,16 @@ func enemy_shake_animation():
 	tween.tween_property(self, "position", enemy_original_position, shake_speed)
 	
 	await tween.finished
+
+
+func flash_damage():
+	# Short red tint on enemy sprite when damaged
+	var t = create_tween()
+	var original = enemy_sprite.modulate
+	t.tween_property(enemy_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), 0.08)
+	t.tween_property(enemy_sprite, "modulate", original, 0.14)
+
+	return t.finished
 
 
 #This has to change for every enemy action type (!)

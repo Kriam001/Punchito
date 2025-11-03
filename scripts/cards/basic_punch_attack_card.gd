@@ -1,1 +1,33 @@
-extends "res://scripts/cards/card.gd"
+extends Card
+class_name BasicPunchAttackCard
+
+var punch_animation: PunchAnimation = PunchAnimation.new()
+
+func _init():
+	card_name = "Puñetazo fuerte"
+	effect_text = "Da un puñetazo"
+	punch_bonus = 6
+	card_type = Types.CardSlotType.ARM
+
+func card_special_effect(player: Player, enemy: Enemy):
+	# Calculate effective punch for this execution without mutating the base value
+	var effective_punch: int = punch_bonus
+	if has_bonus():
+		effective_punch += 2
+		print("WOMBO COMBO")
+	print("Habilidad especial de puñetazo del jugador ", player.name, " al enemigo ", enemy.name)
+	print("Es de tipo: ", card_type)
+	print("Hace un daño de: ", effective_punch)
+	
+	var damage: int = effective_punch
+
+	var params: Dictionary = {
+		"damage": damage,
+		"attack_distance": 100.0,
+		"attack_speed": 0.12,
+		"impact_speed": 0.06,
+		"shake_strength": 10.0,
+		"tilt_angle": 8.0
+	}
+
+	await punch_animation.play(player, enemy, params)

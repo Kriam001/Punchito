@@ -10,14 +10,16 @@ func _init():
 	card_type = Types.CardSlotType.ARM
 
 func card_special_effect(player: Player, enemy: Enemy):
+	# Calculate effective punch for this execution without mutating the base value
+	var effective_punch: int = punch_bonus
 	if has_bonus():
-		punch_bonus += 1
+		effective_punch += 1
 		print("WOMBO COMBO MULTIPLE")
 	print("Habilidad especial de puñetazo del jugador ", player.name, " al enemigo ", enemy.name)
 	print("Es de tipo: ", card_type)
-	print("Hace un daño de: ", punch_bonus, " dos veces")
+	print("Hace un daño de: ", effective_punch, " dos veces")
 	
-	var damage: int = punch_bonus
+	var damage: int = effective_punch
 	var punch_number = 2
 
 	var params: Dictionary = {
