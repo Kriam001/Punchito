@@ -1,5 +1,6 @@
 extends Card
 class_name PoweredKickCard
+var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 
 func _init():
     card_name = "Patada potenciada"
@@ -20,7 +21,13 @@ func card_special_effect(player: Player, enemy: Enemy):
         damage += extra_on_prev_arm
 
     print("Patada potenciada ejecutada. Base:", base_damage, " Total:", damage)
+    # Prepare parameters for the animation and execute it (the animation applies the damage)
+    var params: Dictionary = {
+        "damage": damage,
+        "attack_distance": 120.0,
+        "attack_speed": 0.12,
+        "impact_speed": 0.12,
+        "tilt_angle": 0.3
+    }
 
-    # Apply damage to enemy
-    if enemy:
-        enemy.enemy_take_damage(damage)
+    await kick_animation.play(player, enemy, params)
