@@ -5,6 +5,7 @@ class_name CardManager
 @export var multiple_punch_attack_card: PackedScene
 @export var basic_defense_card: PackedScene
 @export var powered_kick_card: PackedScene
+@export var evasive_kick_card: PackedScene
 var all_cards: Array[Card]
 
 # Called when the node enters the scene tree for the first time.
@@ -14,8 +15,9 @@ func _ready() -> void:
 	
 func create_cards():
 	all_cards.append(create_basic_punch_attack_card())
-	#all_cards.append(create_defense_card())
+	all_cards.append(create_basic_defense_card())
 	all_cards.append(create_powered_kick_card())
+	all_cards.append(create_evasive_kick_card())
 
 
 func create_basic_punch_attack_card():
@@ -37,5 +39,13 @@ func create_powered_kick_card():
 	var scene: PackedScene = powered_kick_card
 	if scene == null:
 		scene = load("res://scenes/cards/powered_kick_card.tscn")
+	var card = scene.instantiate()
+	return card
+
+
+func create_evasive_kick_card():
+	var scene: PackedScene = evasive_kick_card
+	if scene == null:
+		scene = load("res://scenes/cards/evasive_kick_card.tscn")
 	var card = scene.instantiate()
 	return card

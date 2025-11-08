@@ -6,12 +6,15 @@ var enemy_name: String = "Enemigo genérico"
 var enemy_initial_hp: int = 20
 var enemy_current_hp: int
 var enemy_attack: int = 12
+var pending_death: bool = false
 
 #Enemy animation parameters
 var enemy_original_position: Vector2
 var tween: Tween
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
+@onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
+const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 @onready var player: Player
 @onready var enemy_sprite: Sprite2D = $EnemySprite
 
@@ -31,7 +34,8 @@ func set_enemy_initial_health():
 	enemy_current_hp = enemy_initial_hp
 	enemy_health_bar.max_value = enemy_initial_hp
 	enemy_health_bar.value = enemy_current_hp
-	
+	# Update numeric label (use helper)
+	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
 	#This is for testing purposes
 	# Fondo gris
 	var bg_style = StyleBoxFlat.new()
@@ -47,19 +51,24 @@ func set_enemy_initial_health():
 func enemy_take_damage(amount: int) -> void:
 	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 	enemy_health_bar.value = enemy_current_hp
+	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
 	# Visual feedback: flash red and shake
 	flash_damage()
 	await enemy_shake_animation()
 
+	# Check death — mark pending but do NOT die immediately. The CombatManager will finalize after the player's sequence ends.
+	if enemy_current_hp == 0:
+		pending_death = true
+
 
 func enemy_shake_animation():
 	if tween and tween.is_running():
-		tween.kill()  # por si ya se estaba sacudiendo
+		tween.kill() # por si ya se estaba sacudiendo
 	
 	tween = create_tween()
 	
-	var shake_strength: float = 10.0  # cuánto se mueve
-	var shake_speed: float = 0.05     # duración de cada sacudida
+	var shake_strength: float = 10.0 # cuánto se mueve
+	var shake_speed: float = 0.05 # duración de cada sacudida
 	
 	# Movimientos rápidos izquierda/derecha y vuelta al centro
 	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength, shake_speed)
@@ -80,6 +89,38 @@ func flash_damage():
 	return t.finished
 
 
+func is_pending_death() -> bool:
+	return pending_death
+
+
+func is_dead() -> bool:
+	return enemy_current_hp <= 0
+
+
+func enemy_die() -> void:
+	if tween and tween.is_running():
+		tween.kill()
+
+	var duration: float = 0.4
+	tween = create_tween()
+	tween.set_parallel(true) # ¡TODOS LOS TWEENS CORREN AL MISMO TIEMPO!
+
+	# Fade sprite
+	tween.tween_property(enemy_sprite, "modulate:a", 0.0, duration)
+	
+	# Fade barra y label
+	if enemy_health_bar:
+		tween.tween_property(enemy_health_bar, "modulate:a", 0.0, duration)
+	if enemy_health_label:
+		tween.tween_property(enemy_health_label, "modulate:a", 0.0, duration)
+
+	# Sink
+	tween.tween_property(self, "position:y", 20.0, duration).as_relative()
+
+	await tween.finished
+	queue_free()
+
+
 #This has to change for every enemy action type (!)
 func enemy_generic_attack_animation() -> void:
 	if tween and tween.is_running():
@@ -90,37 +131,37 @@ func enemy_generic_attack_animation() -> void:
 	var attack_speed := 0.12
 	var impact_speed := 0.06
 	var shake_strength := 10.0
-	var tilt_angle := deg_to_rad(-8)  # giro hacia la izquierda por ser enemigo (usar -8 si miras al otro lado)
+	var tilt_angle := deg_to_rad(-8) # giro hacia la izquierda por ser enemigo (usar -8 si miras al otro lado)
 
 	# 1️⃣ Avanza hacia la izquierda (enemigo)
-	tween.tween_property(self, "position:x", enemy_original_position.x + attack_distance, attack_speed)\
+	tween.tween_property(self, "position:x", enemy_original_position.x + attack_distance, attack_speed) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	# 2️⃣ Giro al impactar (tilt) -- ocurre justo después de haber avanzado
-	tween.tween_property(self, "rotation", tilt_angle, impact_speed)\
+	tween.tween_property(self, "rotation", tilt_angle, impact_speed) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		
 	#Aqui se tiene que disparar la animacion del jugador al recibir daño
 	tween.tween_callback(func():
 		if player:
-			player.player_take_damage(enemy_attack) #Este daño deberia depender del ataque
+			player.player_take_damage(enemy_attack) # Este daño deberia depender del ataque
 	)
 
 	# 3️⃣ Pequeño temblor/impacto relativo mientras está adelantado
 	#    Usamos .as_relative() para aplicar offsets respecto a la posición actual (adelantada).
-	tween.tween_property(self, "position:x", -shake_strength, impact_speed).as_relative()\
+	tween.tween_property(self, "position:x", -shake_strength, impact_speed).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "position:x", shake_strength * 2, impact_speed).as_relative()\
+	tween.tween_property(self, "position:x", shake_strength * 2, impact_speed).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "position:x", -shake_strength, impact_speed).as_relative()\
+	tween.tween_property(self, "position:x", -shake_strength, impact_speed).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	# 4️⃣ Vuelve la rotación a 0 antes de retroceder
-	tween.tween_property(self, "rotation", 0.0, impact_speed)\
+	tween.tween_property(self, "rotation", 0.0, impact_speed) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 	# 5️⃣ Retrocede a la posición original
-	tween.tween_property(self, "position:x", enemy_original_position.x, attack_speed * 1.5)\
+	tween.tween_property(self, "position:x", enemy_original_position.x, attack_speed * 1.5) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		
 	await tween.finished

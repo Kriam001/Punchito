@@ -2,6 +2,9 @@ extends Node
 
 var is_player_turn: bool = false
 var is_enemy_turn: bool = false
+var combat_active: bool = false
+
+signal combat_ended(result)
 
 @onready var deck: Deck
 @onready var score_manager: ScoreManager
@@ -29,7 +32,8 @@ func _on_enemy_end_turn() -> void:
 
 
 func combat_loop() -> void:
-	while true:
+	# Main combat loop runs mientras `combat_active` sea true. `end_combat()` lo pondrá a false.
+	while combat_active:
 		#Player's turn start
 		start_player_turn()
 		
@@ -38,16 +42,40 @@ func combat_loop() -> void:
 		
 		
 		#Small delay between player and enemy turns
-		await get_tree().create_timer(0.5).timeout
-		
-		
-		#Now starts enemy's turn
+		# If the enemy was killed during the player's sequence, make the delay 0 so death finalizes immediately
+		var enemy_node = null
+		if get_parent() and get_parent().has_node("Enemy"):
+			enemy_node = get_parent().get_node("Enemy")
+		var delay_time := 0.5
+		if enemy_node and enemy_node.has_method("is_pending_death") and enemy_node.is_pending_death():
+			delay_time = 0.0
+		await get_tree().create_timer(delay_time).timeout
+
+		# If combat ended while the player was resolving (enemy died etc.), stop this iteration
+		if not combat_active:
+			break
+
+		# After the player's sequence finishes, if the enemy has pending_death (HP reached 0 during the player's actions)
+		# finalize the enemy death now before starting the enemy turn.
+		if enemy_node:
+			# Prefer an explicit pending flag, fallback to hp check
+			var should_finalize_death := false
+			if enemy_node.has_method("is_pending_death"):
+				should_finalize_death = enemy_node.is_pending_death()
+			elif enemy_node.has_method("is_dead"):
+				should_finalize_death = enemy_node.is_dead()
+			if should_finalize_death:
+				# finalize death and end combat
+				await enemy_node.enemy_die()
+				end_combat("victory")
+				break
+
+		# Start enemy turn only if combat still active and enemy valid
 		start_enemy_turn()
-		
 		#Now waits for the enemy to perform their attack
 		await wait_for_enemy_end_turn()
 		
-
+		
 func start_player_turn() -> void:
 	print("Comienza el turno del jugador.")
 	is_player_turn = true
@@ -88,4 +116,14 @@ func _on_start_combat_button_pressed() -> void:
 		command_zone.add_slot_to_command_zone(slot)
 
 	deck.shuffle_deck()
-	combat_loop()
+	# Mark combat active and start the loop
+	if not combat_active:
+		combat_active = true
+		combat_loop()
+
+
+func end_combat(result: String = "victory") -> void:
+	# Stop the combat loop and emit a signal for other systems
+	print("Combat ended:", result)
+	combat_active = false
+	emit_signal("combat_ended", result)

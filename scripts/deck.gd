@@ -27,6 +27,9 @@ func create_deck():
 	for i in range(2):
 		var powered_kick = card_manager.create_powered_kick_card()
 		cards_in_deck.append(powered_kick)
+	for i in range(2):
+		var evasive_kick = card_manager.create_evasive_kick_card()
+		cards_in_deck.append(evasive_kick)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	
 func shuffle_deck():
@@ -43,11 +46,11 @@ func draw_card():
 	if hand_zone.get_cards_in_hand().size() >= player.player_max_hand_cards:
 		print("Mano llena!")
 		return
-	var card_instance = cards_in_deck.pop_front()  # roba la primera carta
+	var card_instance = cards_in_deck.pop_front() # roba la primera carta
 	hand_zone.add_card_to_hand(card_instance)
 	
 
 func draw_cards(amount: int) -> void:
 	for i in range(amount):
 		draw_card()
-	print("Se han intentado robar %s cartas" %amount)
+	print("Se han intentado robar %s cartas"%amount)

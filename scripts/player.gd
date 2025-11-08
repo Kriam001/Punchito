@@ -17,8 +17,11 @@ var tween: Tween
 
 @onready var player_health_bar: ProgressBar = $PlayerHealthBar
 @onready var player_shield_bar: ProgressBar = $PlayerShieldBar
+@onready var player_health_label: Label = $PlayerHealthBar/PlayerHealthLabel
+@onready var player_shield_label: Label = $PlayerShieldBar/PlayerShieldLabel
 @onready var enemy: Enemy
 @onready var player_sprite: Sprite2D = $PlayerSprite
+const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -37,6 +40,8 @@ func set_player_initial_health():
 	player_current_hp = player_initial_hp
 	player_health_bar.max_value = player_initial_hp
 	player_health_bar.value = player_current_hp
+	# Update numeric label (use helper)
+	UI_HELPER.update_bar_label(player_health_label, player_current_hp, player_initial_hp)
 	
 	#This is for testing purposes
 	# Fondo gris
@@ -51,19 +56,21 @@ func set_player_initial_health():
 	
 	
 func set_player_initial_shield() -> void:
-	player_current_shield = 10  # Comienza sin escudo
-	player_shield_bar.max_value = player_max_shield  # Puedes cambiarlo después si quieres límite
+	player_current_shield = 0 # Comienza sin escudo
+	player_shield_bar.max_value = player_max_shield # Puedes cambiarlo después si quieres límite
 	player_shield_bar.value = player_current_shield
+	# Update numeric label (use helper, hide when zero)
+	UI_HELPER.update_bar_label(player_shield_label, player_current_shield, player_max_shield, true)
 
 	# === ESTILO DE FONDO: TRANSPARENTE ===
 	var bg_style = StyleBoxFlat.new()
-	bg_style.bg_color = Color(0, 0, 0, 0)  # Totalmente transparente
+	bg_style.bg_color = Color(0, 0, 0, 0) # Totalmente transparente
 	player_shield_bar.add_theme_stylebox_override("background", bg_style)
 
 	# === ESTILO DE RELLENO: AZUL CLARO ===
 	var fill_style = StyleBoxFlat.new()
-	fill_style.bg_color = Color(0.3, 0.7, 1.0)  # Azul claro (ajusta si quieres más claro)
-	fill_style.border_color = Color(0.1, 0.5, 0.9)  # Borde más oscuro
+	fill_style.bg_color = Color(0.3, 0.7, 1.0) # Azul claro (ajusta si quieres más claro)
+	fill_style.border_color = Color(0.1, 0.5, 0.9) # Borde más oscuro
 	player_shield_bar.add_theme_stylebox_override("fill", fill_style)
 	
 
@@ -101,19 +108,21 @@ func player_add_shield(amount: int) -> void:
 
 func update_player_hp_display() -> void:
 	player_health_bar.value = player_current_hp
+	UI_HELPER.update_bar_label(player_health_label, player_current_hp, player_initial_hp)
 
 func update_player_shield_display() -> void:
 	player_shield_bar.value = player_current_shield
+	UI_HELPER.update_bar_label(player_shield_label, player_current_shield, player_max_shield, true)
 
 
 func player_shake_animation():
 	if tween and tween.is_running():
-		tween.kill()  # por si ya se estaba sacudiendo
+		tween.kill() # por si ya se estaba sacudiendo
 	
 	tween = create_tween()
 	
-	var shake_strength: float = 10.0  # cuánto se mueve
-	var shake_speed: float = 0.05     # duración de cada sacudida
+	var shake_strength: float = 10.0 # cuánto se mueve
+	var shake_speed: float = 0.05 # duración de cada sacudida
 	
 	# Movimientos rápidos izquierda/derecha y vuelta al centro
 	tween.tween_property(self, "position:x", player_original_position.x + shake_strength, shake_speed)
