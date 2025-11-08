@@ -16,8 +16,8 @@ func card_special_effect(player: Player, enemy: Enemy):
 
     # If the card matched the slot (has bonus), both damage and shield become 5
     if has_bonus():
-        base_damage = 5
-        base_shield = 5
+        base_damage = 4
+        base_shield = 4
 
     var damage := base_damage
 

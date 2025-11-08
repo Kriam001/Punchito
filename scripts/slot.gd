@@ -3,22 +3,109 @@ class_name Slot
 
 var command_card: Card = null
 var slot_type: Types.CardSlotType = Types.CardSlotType.NOTHING
+var upgrades: Array = [] # List of SlotUpgrade enum ints identifying current slot upgrades/buffs
+var slot_tween: Tween = null
 
-@onready var slot_type_label: Label = $SlotTypeLabel
-@onready var slot_background: ColorRect = $SlotBackground
+
+@onready var slot_root: Node2D = $SlotRoot
+@onready var slot_type_label: Label = $SlotRoot/SlotTypeLabel
+@onready var slot_background: ColorRect = $SlotRoot/SlotBackground
+@onready var upgrades_container: VBoxContainer = $SlotRoot/UpgradesContainer
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	update_slot_display()
 
+	# Ensure upgrades UI reflects current (initially empty) state
+	update_upgrades_display()
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	pass
 	
 
 func update_slot_display() -> void:
 	slot_type_label.text = Types.CardSlotType.keys()[slot_type]
+
+
+func update_upgrades_display() -> void:
+	# Clear existing UI children
+	for child in upgrades_container.get_children():
+		child.queue_free()
+
+	# Add a label per upgrade (simple textual badges)
+	for upg in upgrades:
+		# upg is an int from Types.SlotUpgrade
+		var center := CenterContainer.new()
+		var label := Label.new()
+		var text := ""
+		var color := Color(1, 1, 1)
+		match upg:
+			Types.SlotUpgrade.POWERED:
+				text = "Potenciado"
+				color = Color(0.6, 1.0, 0.6)
+			Types.SlotUpgrade.BURNED:
+				text = "Quemado"
+				color = Color(1.0, 0.6, 0.4)
+			_:
+				text = str(upg)
+		label.text = text
+		label.modulate = color
+		center.add_child(label)
+		upgrades_container.add_child(center)
+
+
+func add_upgrade(upgrade: int) -> void:
+	# Adds an upgrade (enum int) to this slot and updates the UI
+	upgrades.append(upgrade)
+	update_upgrades_display()
+	# Play a small pulse to indicate the slot received an upgrade
+	await play_pulse_animation()
+
+
+func play_pulse_animation() -> void:
+	# Small scale + color pulse similar to card pulse
+	if slot_tween and slot_tween.is_running():
+		slot_tween.kill()
+
+	slot_tween = create_tween()
+	slot_tween.set_trans(Tween.TRANS_SINE)
+	slot_tween.set_ease(Tween.EASE_IN_OUT)
+
+
+	# Slight brighten applied to the SlotRoot so the whole slot pulses
+	var original_modulate := slot_root.modulate
+	var bright := Color(original_modulate.r * 1.1, original_modulate.g * 1.1, original_modulate.b * 1.1, original_modulate.a)
+
+	# Small scale pulse on the SlotRoot
+	var original_scale := slot_root.scale
+	slot_tween.tween_property(slot_root, "modulate", bright, 0.08)
+	slot_tween.tween_property(slot_root, "scale", original_scale * 1.05, 0.08)
+
+	slot_tween.tween_property(slot_root, "modulate", original_modulate, 0.14)
+	slot_tween.tween_property(slot_root, "scale", original_scale, 0.14)
+
+	await slot_tween.finished
+
+
+func remove_upgrade(upgrade: int) -> bool:
+	# Removes the first matching upgrade (enum int). Returns true if removed.
+	for i in range(upgrades.size()):
+		if upgrades[i] == upgrade:
+			upgrades.remove_at(i)
+			update_upgrades_display()
+			return true
+	return false
+
+
+func clear_upgrades() -> void:
+	upgrades.clear()
+	update_upgrades_display()
+
+
+func has_upgrade(upgrade: int) -> bool:
+	return upgrade in upgrades
 	
 
 func get_slot_size() -> Vector2:
@@ -26,7 +113,7 @@ func get_slot_size() -> Vector2:
 
 
 func get_slot_position() -> Vector2:
-	return slot_background.global_position
+	return slot_root.global_position
 
 
 func get_command_card() -> Card:

@@ -30,6 +30,9 @@ func create_deck():
 	for i in range(2):
 		var evasive_kick = card_manager.create_evasive_kick_card()
 		cards_in_deck.append(evasive_kick)
+	for i in range(10):
+		var head_shield = card_manager.create_head_shield_card()
+		cards_in_deck.append(head_shield)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	
 func shuffle_deck():

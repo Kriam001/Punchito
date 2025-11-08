@@ -8,31 +8,45 @@ size = Vector2(192, 256)
 [node name="SlotZone" type="Node2D"]
 script = ExtResource("1_4v6ba")
 
-[node name="SlotBackground" type="ColorRect" parent="."]
-offset_right = 192.0
-offset_bottom = 256.0
+[node name="SlotRoot" type="Node2D" parent="."]
+position = Vector2(96, 128)
+
+[node name="SlotBackground" type="ColorRect" parent="SlotRoot"]
+offset_left = -96.0
+offset_top = -128.0
+offset_right = 96.0
+offset_bottom = 128.0
 mouse_filter = 2
 color = Color(1, 0.53999996, 0.53999996, 1)
 
-[node name="SlotBackground2" type="ColorRect" parent="."]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 184.0
-offset_bottom = 248.0
+[node name="SlotBackground2" type="ColorRect" parent="SlotRoot"]
+offset_left = -88.0
+offset_top = -120.0
+offset_right = 88.0
+offset_bottom = 120.0
 mouse_filter = 2
 color = Color(0.88853776, 0.58689255, 0.7559646, 1)
 
-[node name="SlotTypeLabel" type="Label" parent="."]
-offset_right = 192.0
-offset_bottom = 256.0
+[node name="SlotTypeLabel" type="Label" parent="SlotRoot"]
+offset_left = -96.0
+offset_top = -128.0
+offset_right = 96.0
+offset_bottom = 128.0
 text = "AAA"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SlotZoneArea" type="Area2D" parent="." groups=["SlotZone"]]
+[node name="UpgradesContainer" type="VBoxContainer" parent="SlotRoot"]
+offset_left = -96.0
+offset_top = -128.0
+offset_right = 96.0
+offset_bottom = 128.0
+
+[node name="SlotZoneArea" type="Area2D" parent="SlotRoot" groups=["SlotZone"]]
+position = Vector2(-96, -128)
 collision_layer = 4
 collision_mask = 3
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SlotZoneArea"]
+[node name="SlotZoneArea#CollisionShape2D" type="CollisionShape2D" parent="SlotRoot/SlotZoneArea"]
 position = Vector2(96, 128)
 shape = SubResource("RectangleShape2D_r1i75")

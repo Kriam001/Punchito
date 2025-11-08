@@ -7,3 +7,8 @@ enum CardSlotType {
 	ACCESORY,
 	NOTHING
 }
+
+enum SlotUpgrade {
+    POWERED,
+    BURNED
+}

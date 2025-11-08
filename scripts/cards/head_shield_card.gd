@@ -1,0 +1,20 @@
+extends Card
+class_name HeadShieldCard
+
+var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").new()
+
+func _init():
+    card_name = "Protección de Cabeza"
+    effect_text = "Otorga 3 de escudo. Si tiene bonus de ranura, potencia el slot."
+    card_type = Types.CardSlotType.HEAD
+
+func card_special_effect(player: Player, enemy: Enemy):
+    var shield_amount := 3
+
+    # Play shield animation which also applies the shield to the player
+    await shield_animation.play(player, shield_amount)
+
+    # If the card matched the slot, add the 'POWERED' upgrade to the slot
+    if has_bonus() and current_slot:
+        print("HeadShieldCard: Slot matched, adding SlotUpgrade.POWERED upgrade.")
+        await current_slot.add_upgrade(Types.SlotUpgrade.POWERED)

@@ -6,6 +6,7 @@ class_name CardManager
 @export var basic_defense_card: PackedScene
 @export var powered_kick_card: PackedScene
 @export var evasive_kick_card: PackedScene
+@export var head_shield_card: PackedScene
 var all_cards: Array[Card]
 
 # Called when the node enters the scene tree for the first time.
@@ -18,6 +19,8 @@ func create_cards():
 	all_cards.append(create_basic_defense_card())
 	all_cards.append(create_powered_kick_card())
 	all_cards.append(create_evasive_kick_card())
+
+	# Note: head_shield_card not added to default all_cards; use create_head_shield_card() when needed
 
 
 func create_basic_punch_attack_card():
@@ -47,5 +50,13 @@ func create_evasive_kick_card():
 	var scene: PackedScene = evasive_kick_card
 	if scene == null:
 		scene = load("res://scenes/cards/evasive_kick_card.tscn")
+	var card = scene.instantiate()
+	return card
+
+
+func create_head_shield_card():
+	var scene: PackedScene = head_shield_card
+	if scene == null:
+		scene = load("res://scenes/cards/head_shield_card.tscn")
 	var card = scene.instantiate()
 	return card

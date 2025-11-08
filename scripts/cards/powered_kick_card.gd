@@ -13,8 +13,8 @@ func card_special_effect(player: Player, enemy: Enemy):
     var base_damage := 2
     var extra_on_prev_arm := 2
     if has_bonus():
-        base_damage = 4
-        extra_on_prev_arm = 4
+        base_damage = 3
+        extra_on_prev_arm = 3
 
     var damage := base_damage
     if previous_was_type(Types.CardSlotType.ARM):

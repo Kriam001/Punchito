@@ -96,7 +96,7 @@ func _on_card_drag_started(card: Card) -> void:
 	
 func _on_card_drag_ended(card: Card) -> void:
 	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
-		var slot: Slot = card.release_zone.get_parent()
+		var slot: Slot = card.release_zone.get_parent().get_parent()
 		var slot_index: int = command_zone.get_slot_index(slot)
 
 		card.reparent(slot)
