@@ -11,10 +11,10 @@ func _init():
 func card_special_effect(player: Player, enemy: Enemy):
     var shield_amount := 3
 
-    # Play shield animation which also applies the shield to the player
-    await shield_animation.play(player, shield_amount)
-
     # If the card matched the slot, add the 'POWERED' upgrade to the slot
     if has_bonus() and current_slot:
         print("HeadShieldCard: Slot matched, adding SlotUpgrade.POWERED upgrade.")
         await current_slot.add_upgrade(Types.SlotUpgrade.POWERED)
+
+    # Play shield animation which also applies the shield to the player
+    await shield_animation.play(player, shield_amount)

@@ -80,11 +80,11 @@ func play_pulse_animation() -> void:
 
 	# Small scale pulse on the SlotRoot
 	var original_scale := slot_root.scale
-	slot_tween.tween_property(slot_root, "modulate", bright, 0.08)
-	slot_tween.tween_property(slot_root, "scale", original_scale * 1.05, 0.08)
+	slot_tween.tween_property(slot_root, "modulate", bright, 0.1)
+	slot_tween.tween_property(slot_root, "scale", original_scale * 1.1, 0.1)
 
-	slot_tween.tween_property(slot_root, "modulate", original_modulate, 0.14)
-	slot_tween.tween_property(slot_root, "scale", original_scale, 0.14)
+	slot_tween.tween_property(slot_root, "modulate", original_modulate, 0.1)
+	slot_tween.tween_property(slot_root, "scale", original_scale, 0.1)
 
 	await slot_tween.finished
 

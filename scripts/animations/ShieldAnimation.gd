@@ -22,12 +22,12 @@ func play(player: Player, amount: int) -> void:
 	
 	# === VOLVER A NORMAL + REBOTE ===
 	# 3. Vuelve al normal
-	tween.tween_property(player, "modulate", original_modulate, 0.25)
-	tween.tween_property(player, "scale", original_scale, 0.25)
+	tween.tween_property(player, "modulate", original_modulate, 0.2)
+	tween.tween_property(player, "scale", original_scale, 0.2)
 
 	# 4. REBOTE FINAL (pequeño "boing")
-	tween.tween_property(player, "scale", original_scale * 0.95, 0.08)  # Se encoge un poco
-	tween.tween_property(player, "scale", original_scale, 0.08)        # Vuelve al 100%
+	tween.tween_property(player, "scale", original_scale * 0.95, 0.1) # Se encoge un poco
+	tween.tween_property(player, "scale", original_scale, 0.1) # Vuelve al 100%
 
 	# === ESPERAR A QUE TERMINE TODO ===
 	await tween.finished
