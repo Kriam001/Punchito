@@ -5,16 +5,16 @@ var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 func _init():
     card_name = "Patada potenciada"
     effect_text = "Patada con bonus si la carta anterior era ARM"
-    punch_bonus = 3
+    punch_bonus = 2
     card_type = Types.CardSlotType.LEG
 
 func card_special_effect(player: Player, enemy: Enemy):
     # Determine base and extra depending on whether the card got the slot bonus
-    var base_damage := 3
-    var extra_on_prev_arm := 3
+    var base_damage := 2
+    var extra_on_prev_arm := 2
     if has_bonus():
-        base_damage = 5
-        extra_on_prev_arm = 5
+        base_damage = 4
+        extra_on_prev_arm = 4
 
     var damage := base_damage
     if previous_was_type(Types.CardSlotType.ARM):
