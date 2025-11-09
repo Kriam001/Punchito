@@ -26,6 +26,7 @@ offset_top = -120.0
 offset_right = 80.0
 offset_bottom = 120.0
 mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="CardNameBox" type="ColorRect" parent="CardRoot"]
 offset_left = -72.0

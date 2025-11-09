@@ -55,6 +55,9 @@ var total_animation_time: float
 @onready var effect_label: Label = $CardRoot/CardEffectBox/CardEffectLabel
 @onready var playable_area: Area2D = $CardRoot/CardPlayableArea
 @onready var initial_position_before_showing_card: Vector2
+@onready var card_name_box: ColorRect = $CardRoot/CardNameBox
+@onready var card_art_box: ColorRect = $CardRoot/CardArtBox
+@onready var card_effect_box: ColorRect = $CardRoot/CardEffectBox
 
 
 func _ready() -> void:
@@ -68,7 +71,7 @@ func _ready() -> void:
 	#card_z_index_before_showing = z_index
 
 	
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not is_inside_tree():
 		return
 	if is_dragging:
@@ -76,7 +79,7 @@ func _process(delta: float) -> void:
 	
 
 #Virtual effect that is overwritten by every card subclass
-func card_special_effect(player: Player, enemy: Enemy) -> void:
+func card_special_effect(_player: Player, _enemy: Enemy) -> void:
 	pass
 	
 
@@ -87,6 +90,41 @@ func has_bonus() -> bool:
 func update_card_display():
 	name_label.text = card_name
 	effect_label.text = effect_text
+
+	# Color the card background according to its card_type to match slot palettes
+	var main_color: Color
+	match card_type:
+		Types.CardSlotType.ARM:
+			main_color = Color(1.0, 0.6, 0.1, 1.0)
+		Types.CardSlotType.LEG:
+			main_color = Color(0.4, 0.95, 0.8, 1.0)
+		Types.CardSlotType.HEAD:
+			main_color = Color(0.2, 0.4, 0.9, 1.0)
+		Types.CardSlotType.ACCESORY:
+			main_color = Color(1.0, 0.2, 0.2, 1.0)
+		Types.CardSlotType.NOTHING:
+			main_color = Color(0.85, 0.85, 0.85, 1.0)
+		_:
+			main_color = Color(1, 1, 1, 1)
+
+	# Make card colors a bit lighter than slot colors so they don't match exactly.
+	# We take the slot main_color and lerp it toward white.
+	var card_color := Color(lerp(main_color.r, 1.0, 0.25), lerp(main_color.g, 1.0, 0.25), lerp(main_color.b, 1.0, 0.25), main_color.a)
+
+	# Apply color to the name/art/effect boxes (keep CardBackground unchanged)
+	if card_name_box:
+		card_name_box.color = card_color
+	if card_art_box:
+		# slightly desaturate for art area based on the lighter card color
+		card_art_box.color = Color(card_color.r * 0.85, card_color.g * 0.9, card_color.b * 0.98, card_color.a)
+	if card_effect_box:
+		card_effect_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
+
+	# adjust label color for contrast against the (lighter) card boxes
+	var lum := 0.299 * card_color.r + 0.587 * card_color.g + 0.114 * card_color.b
+	var label_color = Color(1, 1, 1, 1) if lum < 0.5 else Color(0, 0, 0, 1)
+	name_label.modulate = label_color
+	effect_label.modulate = label_color
 	
 	
 func get_card_size() -> Vector2:
@@ -98,17 +136,23 @@ func get_card_position() -> Vector2:
 	
 	
 func highlight():
-	card_background.set_modulate(Color(1, 0.5, 0.1, 1))
+	# When hovered, set the CardBackground to orange (replace black)
+	if card_background:
+		card_background.color = Color(1, 0.5, 0.1, 1)
 
 
 func highlight2():
-	card_background.set_modulate(Color(0.4, 0.8, 0.0, 1.0))
+	# When entering a SlotZone, set the CardBackground to green
+	if card_background:
+		card_background.color = Color(0.4, 0.8, 0.0, 1.0)
 	
 
 func unhighlight():
 	if is_dragging:
 		return
-	card_background.set_modulate(Color(1, 1, 1, 1))
+	# Restore card background to black
+	if card_background:
+		card_background.color = Color(0, 0, 0, 1)
 
 
 func is_card_in_hand() -> bool:
@@ -126,7 +170,7 @@ func show_card_in_hand() -> void:
 	z_index = 999
 	
 	#Lifts the card a bit
-	var viewport_rect: Rect2 = get_viewport().get_visible_rect() 
+	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var overflow_bottom: float = (get_card_position().y + get_card_size().y) - viewport_rect.end.y
 	var target_final_pos = initial_position_before_showing_card - Vector2(0, overflow_bottom * 1.1)
 	tween.tween_property(self, "global_position", target_final_pos, 0.2)
@@ -176,14 +220,14 @@ func _on_area_2d_mouse_exited() -> void:
 	card_unhovered.emit(self)
 
 
-func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) -> void:
+func _on_area_2d_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	if event.is_action_pressed("left_click") && self == card_interaction_manager.preselected_card:
 		start_drag(event.position)
 	elif event.is_action_released("left_click"):
 		stop_drag()
 
 
-func start_drag(mouse_pos: Vector2) -> void:
+func start_drag(_mouse_pos: Vector2) -> void:
 	is_dragging = true
 	#drag_offset = mouse_pos - global_position
 	drag_offset = get_card_size() / 2

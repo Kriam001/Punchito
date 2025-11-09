@@ -15,22 +15,24 @@ func _ready() -> void:
 
 func create_deck():
 	cards_in_deck.clear()
-	for i in range(2):
+	for i in range(3):
 		var attack_card = card_manager.create_basic_punch_attack_card()
 		cards_in_deck.append(attack_card)
+	"""
 	for i in range(1):
 		var multiple_attack_card = card_manager.create_multiple_punch_attack_card()
 		cards_in_deck.append(multiple_attack_card)
-	for i in range(2):
+	"""
+	for i in range(3):
 		var defense_card = card_manager.create_basic_defense_card()
 		cards_in_deck.append(defense_card)
-	for i in range(2):
+	for i in range(3):
 		var powered_kick = card_manager.create_powered_kick_card()
 		cards_in_deck.append(powered_kick)
-	for i in range(2):
+	for i in range(3):
 		var evasive_kick = card_manager.create_evasive_kick_card()
 		cards_in_deck.append(evasive_kick)
-	for i in range(10):
+	for i in range(2):
 		var head_shield = card_manager.create_head_shield_card()
 		cards_in_deck.append(head_shield)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())

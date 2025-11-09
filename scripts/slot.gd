@@ -10,6 +10,7 @@ var slot_tween: Tween = null
 @onready var slot_root: Node2D = $SlotRoot
 @onready var slot_type_label: Label = $SlotRoot/SlotTypeLabel
 @onready var slot_background: ColorRect = $SlotRoot/SlotBackground
+@onready var slot_background2: ColorRect = $SlotRoot/SlotBackground2
 @onready var upgrades_container: VBoxContainer = $SlotRoot/UpgradesContainer
 
 # Called when the node enters the scene tree for the first time.
@@ -27,6 +28,37 @@ func _process(_delta: float) -> void:
 
 func update_slot_display() -> void:
 	slot_type_label.text = Types.CardSlotType.keys()[slot_type]
+
+	# Set colors according to slot type so cards and slots share a palette
+	var main_color: Color
+	match slot_type:
+		Types.CardSlotType.ARM:
+			main_color = Color(1.0, 0.6, 0.1, 1.0) # Orange
+		Types.CardSlotType.LEG:
+			main_color = Color(0.4, 0.95, 0.8, 1.0) # Light green/teal
+		Types.CardSlotType.HEAD:
+			main_color = Color(0.2, 0.4, 0.9, 1.0) # Darker blue
+		Types.CardSlotType.ACCESORY:
+			main_color = Color(1.0, 0.2, 0.2, 1.0) # Red
+		Types.CardSlotType.NOTHING:
+			main_color = Color(0.7, 0.7, 0.7, 1.0) # Gray
+		_:
+			main_color = Color(1, 1, 1, 1)
+
+	# Ensure SlotBackground is the darkest variant and SlotBackground2 is the lightest
+	# Compute a darker and a lighter variant of the main color and assign explicitly.
+	var dark_variant := Color(lerp(main_color.r, 0.0, 0.35), lerp(main_color.g, 0.0, 0.35), lerp(main_color.b, 0.0, 0.35), main_color.a)
+	var light_variant := Color(lerp(main_color.r, 1.0, 0.45), lerp(main_color.g, 1.0, 0.45), lerp(main_color.b, 1.0, 0.45), main_color.a)
+
+	# Apply colors if nodes exist
+	if slot_background:
+		slot_background.color = dark_variant
+	if slot_background2:
+		slot_background2.color = light_variant
+
+	# Use black for slot type labels per UI decision
+	if slot_type_label:
+		slot_type_label.modulate = Color(0, 0, 0, 1)
 
 
 func update_upgrades_display() -> void:
