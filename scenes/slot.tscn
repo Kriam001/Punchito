@@ -41,6 +41,7 @@ offset_left = -96.0
 offset_top = -128.0
 offset_right = 96.0
 offset_bottom = 128.0
+mouse_filter = 2
 
 [node name="SlotZoneArea" type="Area2D" parent="SlotRoot" groups=["SlotZone"]]
 position = Vector2(-96, -128)
