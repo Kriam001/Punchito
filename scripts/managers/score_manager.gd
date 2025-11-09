@@ -61,13 +61,31 @@ func _on_button_pressed() -> void:
 
 #Real functional functions
 func process_all_player_commands() -> void:
-	var command_cards: Array[Card] = command_zone.get_command_cards_in_slots()
+	var slots: Array[Slot] = command_zone.get_slots_in_command_zone()
 	var previous_card: Card = null
-	for card in command_cards:
+	for slot in slots:
+		var card: Card = slot.get_command_card()
+		if not card:
+			continue
+
+		# Remember whether the slot was powered BEFORE this card runs.
+		var had_powered_before: bool = slot.has_upgrade(Types.SlotUpgrade.POWERED)
+
 		# Provide context about the previously executed card to each card
 		card.set_previous_executed_card(previous_card)
+
+		# Execute once
 		await process_single_command(card)
+
+		# If the slot was powered before this execution, execute the card a second time and consume the upgrade
+		if had_powered_before:
+			# consume the upgrade (single-use)
+			slot.remove_upgrade(Types.SlotUpgrade.POWERED)
+			await process_single_command(card)
+
+		# After all executions for this slot, mark this card as the previous for the next slot
 		previous_card = card
+		
 	command_zone.discard_command_cards()
 
 
@@ -89,4 +107,3 @@ func process_all_enemy_commands() -> void:
 func _on_process_commands_button_pressed() -> void:
 	await process_all_player_commands()
 	end_player_turn.emit()
-	
