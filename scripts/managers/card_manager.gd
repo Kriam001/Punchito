@@ -5,6 +5,7 @@ class_name CardManager
 @export var multiple_punch_attack_card: PackedScene
 @export var basic_defense_card: PackedScene
 @export var powered_kick_card: PackedScene
+@export var scrap_shield_card: PackedScene
 @export var evasive_kick_card: PackedScene
 @export var head_shield_card: PackedScene
 var all_cards: Array[Card]
@@ -42,6 +43,14 @@ func create_powered_kick_card():
 	var scene: PackedScene = powered_kick_card
 	if scene == null:
 		scene = load("res://scenes/cards/powered_kick_card.tscn")
+	var card = scene.instantiate()
+	return card
+
+
+func create_scrap_shield_card():
+	var scene: PackedScene = scrap_shield_card
+	if scene == null:
+		scene = load("res://scenes/cards/scrap_shield_card.tscn")
 	var card = scene.instantiate()
 	return card
 

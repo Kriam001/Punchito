@@ -35,6 +35,9 @@ func create_deck():
 	for i in range(2):
 		var head_shield = card_manager.create_head_shield_card()
 		cards_in_deck.append(head_shield)
+	for i in range(3):
+		var scrap_shield = card_manager.create_scrap_shield_card()
+		cards_in_deck.append(scrap_shield)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	
 func shuffle_deck():
