@@ -91,6 +91,13 @@ func update_card_display():
 	name_label.text = card_name
 	effect_label.text = effect_text
 
+	# Adjust font sizes to fit text within the label boxes
+	# CardNameBox: 144px width × 32px height
+	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, 20)
+	
+	# CardEffectBox: 144px width × 72px height
+	adjust_font_for_label(effect_label, card_effect_box.size.x, card_effect_box.size.y, 20)
+
 	# Color the card background according to its card_type to match slot palettes
 	var main_color: Color
 	match card_type:
@@ -129,6 +136,51 @@ func update_card_display():
 	
 func get_card_size() -> Vector2:
 	return card_background.size
+
+
+func adjust_font_for_label(label: Label, max_width: float, max_height: float, max_font_size: int = 12) -> void:
+	"""
+	Adjusts the font size of a label so text fits within given dimensions.
+	Allows text to wrap to multiple lines and reduces font size until everything fits.
+	
+	Args:
+		label: The Label node to adjust
+		max_width: Maximum width in pixels
+		max_height: Maximum height in pixels
+		max_font_size: Starting/maximum font size
+	"""
+	var min_font_size = 4
+	var current_font_size = max_font_size
+	var padding_ratio = 0.95  # Leave 5% padding
+	
+	max_width *= padding_ratio
+	max_height *= padding_ratio
+	
+	# Try font sizes from largest to smallest until text fits
+	while current_font_size >= min_font_size:
+		# Set the font size override
+		label.add_theme_font_size_override("font_size", current_font_size)
+		
+		# Force recalculation of label size by resetting custom_minimum_size
+		label.custom_minimum_size = Vector2.ZERO
+		
+		# Get the actual size needed for the text at this font size
+		var text_size = label.get_minimum_size()
+		print("Font %d: size=(%f, %f), max=(%f, %f)" % [current_font_size, text_size.x, text_size.y, max_width, max_height])
+		
+		# Check if text fits within the constraints
+		if text_size.x <= max_width and text_size.y <= max_height:
+			print("✓ Text fits at font size: %d" % current_font_size)
+			return
+		
+		# Text doesn't fit, try a smaller font
+		current_font_size -= 1
+	
+	# Use minimum font size if nothing else fits
+	label.add_theme_font_size_override("font_size", min_font_size)
+	label.custom_minimum_size = Vector2.ZERO
+	print("⚠ Using minimum font size: %d" % min_font_size)
+
 
 
 func get_card_position() -> Vector2:

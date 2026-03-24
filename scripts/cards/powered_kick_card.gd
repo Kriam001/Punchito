@@ -31,3 +31,4 @@ func card_special_effect(player: Player, enemy: Enemy):
     }
 
     await kick_animation.play(player, enemy, params)
+    enemy.enemy_take_damage(damage)
