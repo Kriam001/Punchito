@@ -9,7 +9,7 @@ func _init():
     effect_text = "Patada que puede dar escudo si la anterior fue LEG"
     card_type = Types.CardSlotType.LEG
 
-func card_special_effect(player: Player, enemy: Enemy):
+func card_special_effect(_player: Player, _enemy: Enemy):
     # Base values
     var base_damage := 3
     var base_shield := 3
@@ -31,9 +31,9 @@ func card_special_effect(player: Player, enemy: Enemy):
     }
 
     # Play the kick animation which applies damage to the enemy
-    await kick_animation.play(player, enemy, params)
+    await kick_animation.play(_player, _enemy, params)
 
     # If the previous executed card was of type LEG, grant shield to the player
     if previous_was_type(Types.CardSlotType.LEG):
         # Use ShieldAnimation which will call player.player_add_shield(amount)
-        await shield_animation.play(player, base_shield)
+        await shield_animation.play(_player, base_shield)

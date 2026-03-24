@@ -9,14 +9,14 @@ func _init():
 	shield_bonus = 5
 	card_type = Types.CardSlotType.ARM
 	
-func card_special_effect(player: Player, enemy: Enemy):
+func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective shield for this execution without mutating the base value
 	var effective_shield: int = shield_bonus
 	if has_bonus():
 		effective_shield += 2
 		print("WOMBO COMBO")
-	print("Habilidad especial de defensa del jugador ", player.name)
+	print("Habilidad especial de defensa del jugador ", _player.name)
 	print("Es de tipo: ", card_type)
 	print("Hace un escudo de: ", effective_shield)
 
-	await shield_animation.play(player, effective_shield)
+	await shield_animation.play(_player, effective_shield)

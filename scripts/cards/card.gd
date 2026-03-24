@@ -80,7 +80,7 @@ func _process(_delta: float) -> void:
 
 #Virtual effect that is overwritten by every card subclass
 func card_special_effect(_player: Player, _enemy: Enemy) -> void:
-	pass
+	await get_tree().process_frame
 	
 
 func has_bonus() -> bool:

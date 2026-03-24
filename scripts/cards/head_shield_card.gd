@@ -8,7 +8,7 @@ func _init():
     effect_text = "Otorga 3 de escudo. Si tiene bonus de ranura, potencia el slot."
     card_type = Types.CardSlotType.HEAD
 
-func card_special_effect(player: Player, enemy: Enemy):
+func card_special_effect(_player: Player, _enemy: Enemy):
     var shield_amount := 3
 
     # If the card matched the slot, add the 'POWERED' upgrade to the slot
@@ -17,4 +17,4 @@ func card_special_effect(player: Player, enemy: Enemy):
         await current_slot.add_upgrade(Types.SlotUpgrade.POWERED)
 
     # Play shield animation which also applies the shield to the player
-    await shield_animation.play(player, shield_amount)
+    await shield_animation.play(_player, shield_amount)

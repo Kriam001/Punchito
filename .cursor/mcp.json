@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "godot": {
+      "command": "node",
+      "args": ["./node_modules/@coding-solo/godot-mcp/build/index.js"],
+      "env": {
+        "GODOT_PATH": "c:\\Users\\Juan\\Desktop\\Godot_v4.5-stable_win64.exe",
+        "DEBUG": "true"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "launch_editor",
+        "run_project",
+        "stop_project",
+        "get_debug_output",
+        "get_godot_version",
+        "list_projects"
+      ]
+    }
+  }
+}

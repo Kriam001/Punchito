@@ -8,7 +8,7 @@ func _init():
     punch_bonus = 2
     card_type = Types.CardSlotType.LEG
 
-func card_special_effect(player: Player, enemy: Enemy):
+func card_special_effect(_player: Player, _enemy: Enemy):
     # Determine base and extra depending on whether the card got the slot bonus
     var base_damage := 2
     var extra_on_prev_arm := 2
@@ -30,5 +30,4 @@ func card_special_effect(player: Player, enemy: Enemy):
         "tilt_angle": 0.3
     }
 
-    await kick_animation.play(player, enemy, params)
-    enemy.enemy_take_damage(damage)
+    await kick_animation.play(_player, _enemy, params)
