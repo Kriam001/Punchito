@@ -61,11 +61,15 @@ var total_animation_time: float
 
 
 func _ready() -> void:
-	card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
-	release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
-	player = get_tree().current_scene.get_node("Player")
-	enemy = get_tree().current_scene.get_node("Enemy")
-	default_release_zone = release_zone
+	if card_interaction_manager == null:
+		card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
+	if player == null:
+		player = get_tree().current_scene.get_node("Player")
+	if enemy == null:
+		enemy = get_tree().current_scene.get_node_or_null("Enemy")
+	if release_zone == null:
+		release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
+		default_release_zone = release_zone
 	total_animation_time = up_time + down_time
 	update_card_display()
 	#card_z_index_before_showing = z_index
@@ -84,7 +88,7 @@ func card_special_effect(_player: Player, _enemy: Enemy) -> void:
 	
 
 func has_bonus() -> bool:
-	return card_type == current_slot.slot_type
+	return current_slot != null and card_type == current_slot.slot_type
 
 	
 func update_card_display():
@@ -158,28 +162,16 @@ func adjust_font_for_label(label: Label, max_width: float, max_height: float, ma
 	
 	# Try font sizes from largest to smallest until text fits
 	while current_font_size >= min_font_size:
-		# Set the font size override
 		label.add_theme_font_size_override("font_size", current_font_size)
-		
-		# Force recalculation of label size by resetting custom_minimum_size
 		label.custom_minimum_size = Vector2.ZERO
-		
-		# Get the actual size needed for the text at this font size
 		var text_size = label.get_minimum_size()
-		print("Font %d: size=(%f, %f), max=(%f, %f)" % [current_font_size, text_size.x, text_size.y, max_width, max_height])
-		
-		# Check if text fits within the constraints
 		if text_size.x <= max_width and text_size.y <= max_height:
-			print("✓ Text fits at font size: %d" % current_font_size)
 			return
-		
-		# Text doesn't fit, try a smaller font
 		current_font_size -= 1
-	
+
 	# Use minimum font size if nothing else fits
 	label.add_theme_font_size_override("font_size", min_font_size)
 	label.custom_minimum_size = Vector2.ZERO
-	print("⚠ Using minimum font size: %d" % min_font_size)
 
 
 
@@ -237,9 +229,9 @@ func hide_showed_card_in_hand() -> void:
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()
-	
-	#Goes back to the original position before showing it
-	tween.tween_property(self, "global_position", initial_position_before_showing_card, 0.2)
+
+	#Goes back to the original Y position (X is handled by the spread system)
+	tween.tween_property(self, "global_position:y", initial_position_before_showing_card.y, 0.2)
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN)
 	

@@ -13,6 +13,10 @@ var max_spacing: float  = 200.0
 var hand_y: float
 var hand_y_offset: float = 20
 var screen_margin: float = 20.0
+var spread_amount: float = 40.0
+
+var _base_x_positions: Dictionary = {}
+var _spread_tweens: Array[Tween] = []
 
 
 func _ready() -> void:
@@ -48,6 +52,7 @@ func get_card_index(card: Card) -> int:
 
 
 func update_hand_positions() -> void:
+	_base_x_positions.clear()
 	var cards = get_undragged_cards_in_hand()
 	var card_count = cards.size()
 	var card_size
@@ -88,7 +93,50 @@ func update_hand_positions() -> void:
 			card.initial_position_before_showing_card = card.get_card_position()
 
 	
+func spread_cards_from(hovered_card: Card) -> void:
+	for t in _spread_tweens:
+		if t and t.is_running():
+			t.kill()
+	_spread_tweens.clear()
+
+	var cards = get_undragged_cards_in_hand()
+	var hovered_index = cards.find(hovered_card)
+	if hovered_index == -1:
+		return
+
+	for i in range(cards.size()):
+		var card = cards[i]
+		if card == hovered_card:
+			continue
+		if not _base_x_positions.has(card):
+			_base_x_positions[card] = card.position.x
+		var offset_x = -spread_amount if i < hovered_index else spread_amount
+		var t = create_tween()
+		t.set_trans(Tween.TRANS_SINE)
+		t.set_ease(Tween.EASE_OUT)
+		t.tween_property(card, "position:x", _base_x_positions[card] + offset_x, 0.15)
+		_spread_tweens.append(t)
+
+
+func restore_card_spread() -> void:
+	for t in _spread_tweens:
+		if t and t.is_running():
+			t.kill()
+	_spread_tweens.clear()
+
+	var cards = get_undragged_cards_in_hand()
+	for card in cards:
+		if not _base_x_positions.has(card):
+			continue
+		var t = create_tween()
+		t.set_trans(Tween.TRANS_SINE)
+		t.set_ease(Tween.EASE_IN)
+		t.tween_property(card, "position:x", _base_x_positions[card], 0.15)
+		_spread_tweens.append(t)
+
+
 func add_card_to_hand(card: Card) -> void:
+	card.unhighlight()
 	add_child(card)
 	card_added_to_hand.emit(card)
 	update_hand_positions()

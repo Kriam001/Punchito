@@ -54,6 +54,7 @@ func preselect_card(card: Card) -> void:
 				c.highlight() 
 				if c.is_card_in_hand() and not c.card_being_showed and not is_a_card_being_dragged:
 					c.show_card_in_hand()
+					hand_zone.spread_cards_from(c)
 			else:
 				c.unhighlight()
 				
@@ -61,10 +62,14 @@ func preselect_card(card: Card) -> void:
 func _on_card_added_to_hand(card: Card) -> void:
 	if card == null:
 		return
-	card.card_hovered.connect(_on_card_hovered)
-	card.card_unhovered.connect(_on_card_unhovered)
-	card.card_drag_started.connect(_on_card_drag_started)
-	card.card_drag_ended.connect(_on_card_drag_ended)
+	if not card.card_hovered.is_connected(_on_card_hovered):
+		card.card_hovered.connect(_on_card_hovered)
+	if not card.card_unhovered.is_connected(_on_card_unhovered):
+		card.card_unhovered.connect(_on_card_unhovered)
+	if not card.card_drag_started.is_connected(_on_card_drag_started):
+		card.card_drag_started.connect(_on_card_drag_started)
+	if not card.card_drag_ended.is_connected(_on_card_drag_ended):
+		card.card_drag_ended.connect(_on_card_drag_ended)
 
 
 func _on_card_hovered(card: Card) -> void:
@@ -80,6 +85,8 @@ func _on_card_unhovered(card: Card) -> void:
 	preselect_card(top_card)
 	if card.is_card_in_hand() and card.card_being_showed and not is_a_card_being_dragged:
 		card.hide_showed_card_in_hand()
+		if top_card == null:
+			hand_zone.restore_card_spread()
 	
 	
 func _on_card_drag_started(card: Card) -> void:

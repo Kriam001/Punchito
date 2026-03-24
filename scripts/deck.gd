@@ -47,18 +47,29 @@ func shuffle_deck():
 	else:
 		print("Mazo vacio. No se puede barajar")
 
-func draw_card():
+func reshuffle_discard_into_deck() -> void:
+	cards_in_deck.append_array(cards_in_discard_pile)
+	cards_in_discard_pile.clear()
+	cards_in_deck.shuffle()
+	print("Pila de descarte barajada de vuelta al mazo")
+
+
+func draw_card() -> bool:
 	if cards_in_deck.is_empty():
-		print("El mazo está vacío!")
-		return
+		if cards_in_discard_pile.is_empty():
+			print("El mazo y la pila de descarte están vacíos!")
+			return false
+		reshuffle_discard_into_deck()
 	if hand_zone.get_cards_in_hand().size() >= player.player_max_hand_cards:
 		print("Mano llena!")
-		return
-	var card_instance = cards_in_deck.pop_front() # roba la primera carta
+		return false
+	var card_instance = cards_in_deck.pop_front()
 	hand_zone.add_card_to_hand(card_instance)
-	
+	return true
+
 
 func draw_cards(amount: int) -> void:
 	for i in range(amount):
-		draw_card()
-	print("Se han intentado robar %s cartas"%amount)
+		if not draw_card():
+			break
+	print("Se han intentado robar %s cartas" % amount)
