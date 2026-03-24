@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bycorwx82n5w2" path="res://scripts/hand_zone.gd" id="1_w7qs5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w7qs5"]
-size = Vector2(1281, 273)
+size = Vector2(880, 273)
 
 [node name="HandZone" type="Node2D"]
 script = ExtResource("1_w7qs5")
@@ -15,8 +15,9 @@ position = Vector2(640, 744)
 shape = SubResource("RectangleShape2D_w7qs5")
 
 [node name="DummyBackground" type="ColorRect" parent="."]
+offset_left = 200.0
 offset_top = 608.0
-offset_right = 1280.0
+offset_right = 1080.0
 offset_bottom = 880.0
 mouse_filter = 2
 color = Color(0, 1, 1, 0.15686275)
