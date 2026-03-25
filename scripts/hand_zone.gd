@@ -130,7 +130,10 @@ func update_hand_positions(duration: float = 0.0) -> void:
 				t.set_trans(Tween.TRANS_SINE)
 				t.set_ease(Tween.EASE_OUT)
 				t.tween_property(c, "position", target_pos, duration)
-				t.tween_callback(func(): c.initial_position_before_showing_card = c.get_card_position())
+				t.tween_callback(func():
+					c.initial_position_before_showing_card = c.get_card_position()
+					c.unhighlight()
+				)
 				_spread_tweens.append(t)
 			else:
 				card.position = target_pos
