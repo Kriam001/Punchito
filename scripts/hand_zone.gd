@@ -18,6 +18,7 @@ var spread_margin: float = 15.0
 var _base_x_positions: Dictionary = {}
 var _spread_tweens: Array[Tween] = []
 var _drag_insert_index: int = -1
+var _last_valid_insert_index: int = -1
 var _pre_drag_child_index: int = -1
 
 
@@ -39,6 +40,7 @@ func _process(_delta: float) -> void:
 			var new_index := _compute_insert_index(dragged)
 			if new_index != _drag_insert_index:
 				_drag_insert_index = new_index
+				_last_valid_insert_index = new_index
 				_apply_drag_spread()
 		else:
 			if _drag_insert_index != -1:
@@ -77,6 +79,7 @@ func get_card_index(card: Card) -> int:
 func update_hand_positions(duration: float = 0.0) -> void:
 	_base_x_positions.clear()
 	_drag_insert_index = -1
+	_last_valid_insert_index = -1
 	for t in _spread_tweens:
 		if t and t.is_running():
 			t.kill()
@@ -235,12 +238,16 @@ func reinsert_card_in_hand(card: Card) -> void:
 		if c != card:
 			other_cards.append(c)
 
-	var fallback_idx: int = other_cards.size()
-	if _pre_drag_child_index >= 0:
+	var fallback_idx: int
+	if _last_valid_insert_index >= 0:
+		fallback_idx = _last_valid_insert_index
+	elif _pre_drag_child_index >= 0:
 		fallback_idx = 0
 		for c in other_cards:
 			if get_children().find(c) < _pre_drag_child_index:
 				fallback_idx += 1
+	else:
+		fallback_idx = other_cards.size()
 	var insert_idx: int = clamp(
 		_drag_insert_index if _drag_insert_index >= 0 else fallback_idx,
 		0, other_cards.size()
@@ -257,6 +264,7 @@ func reinsert_card_in_hand(card: Card) -> void:
 		move_child(card, get_child_count() - 1)
 
 	_drag_insert_index = -1
+	_last_valid_insert_index = -1
 	_pre_drag_child_index = -1
 	_base_x_positions.clear()
 
