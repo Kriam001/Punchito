@@ -44,7 +44,7 @@ autowrap_mode = 2
 offset_left = -72.0
 offset_top = -80.0
 offset_right = 72.0
-offset_bottom = 40.0
+offset_bottom = 8.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
@@ -54,7 +54,7 @@ color = Color(0.4, 0.76862746, 1, 1)
 
 [node name="CardEffectBox" type="ColorRect" parent="CardRoot"]
 offset_left = -72.0
-offset_top = 40.0
+offset_top = 8.0
 offset_right = 72.0
 offset_bottom = 112.0
 mouse_filter = 2
@@ -63,7 +63,7 @@ color = Color(0.21040156, 0.4660973, 0.79382926, 1)
 [node name="CardEffectLabel" type="Label" parent="CardRoot/CardEffectBox"]
 layout_mode = 0
 offset_right = 144.0
-offset_bottom = 72.0
+offset_bottom = 104.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "BBBBB"
 horizontal_alignment = 1

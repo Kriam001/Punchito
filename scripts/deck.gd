@@ -61,7 +61,7 @@ func draw_card() -> bool:
 			return false
 		reshuffle_discard_into_deck()
 	if hand_zone.get_cards_in_hand().size() >= player.player_max_hand_cards:
-		print("Mano llena!")
+		print("Maximum hand size reached.")
 		return false
 	var card_instance = cards_in_deck.pop_front()
 	hand_zone.add_card_to_hand(card_instance)

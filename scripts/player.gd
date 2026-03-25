@@ -7,7 +7,7 @@ var player_current_hp: int
 var player_current_shield: int
 var player_max_shield: int = player_initial_hp
 
-var player_max_hand_cards: int = 20
+var player_max_hand_cards: int = 10
 var player_max_slots: int = 5
 
 
@@ -99,6 +99,11 @@ func player_take_damage(amount: int) -> void:
 		flash_damage()
 	
 	
+func reset_shield() -> void:
+	player_current_shield = 0
+	update_player_shield_display()
+
+
 func player_add_shield(amount: int) -> void:
 	player_current_shield += amount
 	if player_current_shield > player_max_shield:

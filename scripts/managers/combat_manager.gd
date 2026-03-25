@@ -79,7 +79,8 @@ func combat_loop() -> void:
 func start_player_turn() -> void:
 	print("Comienza el turno del jugador.")
 	is_player_turn = true
-	deck.draw_cards(3)
+	get_parent().get_node("Player").reset_shield()
+	deck.draw_cards(5)
 
 
 func start_enemy_turn() -> void:

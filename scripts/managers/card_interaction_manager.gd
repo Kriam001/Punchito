@@ -120,9 +120,17 @@ func _on_card_drag_ended(card: Card) -> void:
 		print("Carta jugada: ", card.card_name, " -> Colocada en slot indice: ", slot_index)
 		
 	elif card.release_zone and card.release_zone.is_in_group("HandZone"):
-		card.reparent(hand_zone)
+		if card.get_parent() == hand_zone:
+			hand_zone.reinsert_card_in_hand(card)
+		else:
+			card.reparent(hand_zone)
+		card.current_slot = null
 	else:
-		card.reparent(hand_zone)
+		if card.get_parent() == hand_zone:
+			hand_zone.reinsert_card_in_hand(card)
+		else:
+			card.reparent(hand_zone)
+		card.current_slot = null
 	selected_card = null
 	card.unhighlight()
 	is_a_card_being_dragged = false
