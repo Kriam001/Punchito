@@ -136,8 +136,9 @@ func _on_card_drag_ended(card: Card) -> void:
 	selected_card = null
 	card.unhighlight()
 	is_a_card_being_dragged = false
-	_hover_blocked = true
 	hand_zone.update_hand_positions(0.2)
-	await get_tree().create_timer(0.5).timeout
-	_hover_blocked = false
-	hovered_cards.clear()
+	if card.current_slot == null:
+		_hover_blocked = true
+		await get_tree().create_timer(0.5).timeout
+		_hover_blocked = false
+		hovered_cards.clear()
