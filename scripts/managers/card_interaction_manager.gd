@@ -97,6 +97,7 @@ func _on_card_unhovered(card: Card) -> void:
 func _on_card_drag_started(card: Card) -> void:
 	selected_card = card
 	is_a_card_being_dragged = true
+	hand_zone.save_pre_drag_index(card)
 	if card.current_slot:
 		card.current_slot.command_card = null
 	if card.release_zone.is_in_group("SlotZone"):
@@ -138,7 +139,10 @@ func _on_card_drag_ended(card: Card) -> void:
 	is_a_card_being_dragged = false
 	hand_zone.update_hand_positions(0.2)
 	if card.current_slot == null:
+		for c in hovered_cards:
+			c.unhighlight()
+		hovered_cards.clear()
+		preselected_card = null
 		_hover_blocked = true
 		await get_tree().create_timer(0.5).timeout
 		_hover_blocked = false
-		hovered_cards.clear()
