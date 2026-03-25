@@ -6,6 +6,7 @@ var selected_card: Card = null
 var dragged_card: Card = null
 var hovered_cards: Array[Card] = []
 var is_a_card_being_dragged: bool = false
+var _hover_blocked: bool = false
 
 var hand_zone: HandZone
 var command_zone: CommandZone
@@ -73,6 +74,8 @@ func _on_card_added_to_hand(card: Card) -> void:
 
 
 func _on_card_hovered(card: Card) -> void:
+	if _hover_blocked:
+		return
 	hovered_cards.append(card)
 	var top_card = get_top_card(hovered_cards)
 	preselect_card(top_card)
@@ -80,6 +83,8 @@ func _on_card_hovered(card: Card) -> void:
 
 func _on_card_unhovered(card: Card) -> void:
 	hovered_cards.erase(card)
+	if _hover_blocked:
+		return
 	card.unhighlight()
 	var top_card = get_top_card(hovered_cards)
 	preselect_card(top_card)
@@ -133,4 +138,8 @@ func _on_card_drag_ended(card: Card) -> void:
 	selected_card = null
 	card.unhighlight()
 	is_a_card_being_dragged = false
+	_hover_blocked = true
 	hand_zone.update_hand_positions(0.2)
+	await get_tree().create_timer(0.5).timeout
+	_hover_blocked = false
+	hovered_cards.clear()
