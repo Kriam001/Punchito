@@ -73,7 +73,7 @@ func get_card_index(card: Card) -> int:
 	return -1
 
 
-func update_hand_positions() -> void:
+func update_hand_positions(duration: float = 0.0) -> void:
 	_base_x_positions.clear()
 	_drag_insert_index = -1
 	for t in _spread_tweens:
@@ -113,11 +113,27 @@ func update_hand_positions() -> void:
 	for i in range(card_count):
 		var card = cards[i]
 		if card != card_interaction_manager.selected_card:
-			card.position = Vector2(current_x, hand_y)
+			var target_pos: Vector2 = Vector2(current_x, hand_y)
 			card.z_index = i + 1
 			card.card_z_index_before_showing = card.z_index
 			current_x += spacing
-			card.initial_position_before_showing_card = card.get_card_position()
+			if duration > 0.0:
+				# Store target x so hover-spread has correct base mid-animation
+				_base_x_positions[card] = target_pos.x
+				# Kill card's own show/hide tween to avoid position conflicts
+				if card.tween and card.tween.is_running():
+					card.tween.kill()
+				card.card_being_showed = false
+				var c: Card = card
+				var t := create_tween()
+				t.set_trans(Tween.TRANS_SINE)
+				t.set_ease(Tween.EASE_OUT)
+				t.tween_property(c, "position", target_pos, duration)
+				t.tween_callback(func(): c.initial_position_before_showing_card = c.get_card_position())
+				_spread_tweens.append(t)
+			else:
+				card.position = target_pos
+				card.initial_position_before_showing_card = card.get_card_position()
 
 	
 func spread_cards_from(hovered_card: Card) -> void:

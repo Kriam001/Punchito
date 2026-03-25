@@ -98,7 +98,6 @@ func _on_card_drag_started(card: Card) -> void:
 		card.highlight2()
 	else:
 		card.highlight()
-	hand_zone.update_hand_positions()
 	
 	
 func _on_card_drag_ended(card: Card) -> void:
@@ -134,4 +133,4 @@ func _on_card_drag_ended(card: Card) -> void:
 	selected_card = null
 	card.unhighlight()
 	is_a_card_being_dragged = false
-	hand_zone.update_hand_positions()
+	hand_zone.update_hand_positions(0.2)
