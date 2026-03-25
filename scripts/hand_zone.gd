@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 	if not card_interaction_manager:
 		return
 	var dragged: Card = card_interaction_manager.selected_card
-	if dragged and dragged.get_parent() == self and dragged.is_dragging:
+	if dragged and dragged.is_dragging:
 		var card_center_y := dragged.global_position.y + dragged.get_card_size().y / 2.0
 		var hand_center_y := background.global_position.y + background.size.y / 2.0
 		if abs(card_center_y - hand_center_y) <= background.size.y:
