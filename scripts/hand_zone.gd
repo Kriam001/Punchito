@@ -225,6 +225,23 @@ func save_pre_drag_index(card: Card) -> void:
 		_pre_drag_child_index = get_children().find(card)
 	else:
 		_pre_drag_child_index = -1
+	_recalculate_base_positions()
+
+
+func _recalculate_base_positions() -> void:
+	_base_x_positions.clear()
+	var cards = get_undragged_cards_in_hand()
+	var card_count = cards.size()
+	if card_count == 0:
+		return
+	var card_size = cards[0].get_card_size()
+	var hand_width: float = (card_count - 1) * max_spacing + card_size.x if card_count > 1 else card_size.x
+	var spacing: float = max_spacing if hand_width <= max_hand_width else (max_hand_width - card_size.x) / (card_count - 1)
+	var hand_total_width: float = (card_count - 1) * spacing + card_size.x
+	var current_x: float = (max_hand_width - hand_total_width) / 2 + screen_margin + background.position.x
+	for c in cards:
+		_base_x_positions[c] = current_x
+		current_x += spacing
 
 
 func reinsert_card_in_hand(card: Card) -> void:
