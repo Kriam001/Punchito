@@ -13,12 +13,11 @@ var max_spacing: float  = 200.0
 var hand_y: float
 var hand_y_offset: float = 20
 var screen_margin: float = 20.0
-var spread_amount: float = 40.0
+var spread_margin: float = 15.0
 
 var _base_x_positions: Dictionary = {}
 var _spread_tweens: Array[Tween] = []
 var _drag_insert_index: int = -1
-var _drag_spread_tweens: Array[Tween] = []
 
 
 func _ready() -> void:
@@ -33,10 +32,17 @@ func _process(_delta: float) -> void:
 		return
 	var dragged: Card = card_interaction_manager.selected_card
 	if dragged and dragged.get_parent() == self and dragged.is_dragging:
-		var new_index := _compute_insert_index(dragged)
-		if new_index != _drag_insert_index:
-			_drag_insert_index = new_index
-			_apply_drag_spread()
+		var card_center_y := dragged.global_position.y + dragged.get_card_size().y / 2.0
+		var hand_center_y := background.global_position.y + background.size.y / 2.0
+		if abs(card_center_y - hand_center_y) <= background.size.y:
+			var new_index := _compute_insert_index(dragged)
+			if new_index != _drag_insert_index:
+				_drag_insert_index = new_index
+				_apply_drag_spread()
+		else:
+			if _drag_insert_index != -1:
+				_drag_insert_index = -1
+				restore_card_spread()
 	elif _drag_insert_index != -1:
 		_drag_insert_index = -1
 
@@ -69,10 +75,11 @@ func get_card_index(card: Card) -> int:
 
 func update_hand_positions() -> void:
 	_base_x_positions.clear()
-	for t in _drag_spread_tweens:
+	_drag_insert_index = -1
+	for t in _spread_tweens:
 		if t and t.is_running():
 			t.kill()
-	_drag_spread_tweens.clear()
+	_spread_tweens.clear()
 	var cards = get_undragged_cards_in_hand()
 	var card_count = cards.size()
 	var card_size
@@ -124,13 +131,14 @@ func spread_cards_from(hovered_card: Card) -> void:
 	if hovered_index == -1:
 		return
 
+	var gap_half: float = cards[0].get_card_size().x / 2.0 + spread_margin
 	for i in range(cards.size()):
 		var card = cards[i]
 		if card == hovered_card:
 			continue
 		if not _base_x_positions.has(card):
 			_base_x_positions[card] = card.position.x
-		var offset_x = -spread_amount if i < hovered_index else spread_amount
+		var offset_x: float = -gap_half if i < hovered_index else gap_half
 		var t = create_tween()
 		t.set_trans(Tween.TRANS_SINE)
 		t.set_ease(Tween.EASE_OUT)
@@ -155,69 +163,45 @@ func restore_card_spread() -> void:
 		_spread_tweens.append(t)
 
 
-func _compute_slot_x_positions(count: int, card_width: float) -> Array[float]:
-	if count <= 0:
-		return []
-	var spacing: float = max_spacing
-	if count > 1:
-		var full_width := (count - 1) * max_spacing + card_width
-		if full_width > max_hand_width:
-			spacing = (max_hand_width - card_width) / (count - 1)
-	var total: float = spacing * max(count - 1, 0) + card_width
-	var start_x: float = (max_hand_width - total) / 2.0 + screen_margin + background.position.x
-	var result: Array[float] = []
-	for i in range(count):
-		result.append(start_x + i * spacing)
-	return result
-
 
 func _compute_insert_index(dragged_card: Card) -> int:
 	var cards := get_undragged_cards_in_hand()
 	var card_width := dragged_card.get_card_size().x
-	var positions := _compute_slot_x_positions(cards.size() + 1, card_width)
-	if positions.is_empty():
-		return 0
 	var drag_center_x := dragged_card.global_position.x + card_width / 2.0
-	var best_idx := 0
-	var best_dist := INF
-	for i in range(positions.size()):
-		var dist: float = abs(drag_center_x - (positions[i] + card_width / 2.0))
-		if dist < best_dist:
-			best_dist = dist
-			best_idx = i
-	return best_idx
+	for i in range(cards.size()):
+		var base_x: float = _base_x_positions.get(cards[i], cards[i].position.x)
+		if drag_center_x < base_x + card_width / 2.0:
+			return i
+	return cards.size()
 
 
 func _apply_drag_spread() -> void:
-	for t in _drag_spread_tweens:
+	for t in _spread_tweens:
 		if t and t.is_running():
 			t.kill()
-	_drag_spread_tweens.clear()
+	_spread_tweens.clear()
 
 	var cards := get_undragged_cards_in_hand()
 	if cards.is_empty():
 		return
 
-	var card_width := cards[0].get_card_size().x
-	var positions := _compute_slot_x_positions(cards.size() + 1, card_width)
-	var card_idx := 0
-	for slot_idx in range(positions.size()):
-		if slot_idx == _drag_insert_index:
-			continue
-		if card_idx < cards.size():
-			var t := create_tween()
-			t.set_trans(Tween.TRANS_SINE)
-			t.set_ease(Tween.EASE_OUT)
-			t.tween_property(cards[card_idx], "position:x", float(positions[slot_idx]), 0.1)
-			_drag_spread_tweens.append(t)
-			card_idx += 1
+	var gap_half: float = cards[0].get_card_size().x / 2.0 + spread_margin
+	for i in range(cards.size()):
+		if not _base_x_positions.has(cards[i]):
+			_base_x_positions[cards[i]] = cards[i].position.x
+		var offset_x: float = -gap_half if i < _drag_insert_index else gap_half
+		var t := create_tween()
+		t.set_trans(Tween.TRANS_SINE)
+		t.set_ease(Tween.EASE_OUT)
+		t.tween_property(cards[i], "position:x", _base_x_positions[cards[i]] + offset_x, 0.1)
+		_spread_tweens.append(t)
 
 
 func reinsert_card_in_hand(card: Card) -> void:
-	for t in _drag_spread_tweens:
+	for t in _spread_tweens:
 		if t and t.is_running():
 			t.kill()
-	_drag_spread_tweens.clear()
+	_spread_tweens.clear()
 
 	var other_cards: Array[Card] = []
 	for c in get_cards_in_hand():
@@ -230,9 +214,14 @@ func reinsert_card_in_hand(card: Card) -> void:
 	)
 
 	if insert_idx < other_cards.size():
-		move_child(card, get_children().find(other_cards[insert_idx]))
+		var ref_child_idx: int = get_children().find(other_cards[insert_idx])
+		var card_child_idx: int = get_children().find(card)
+		if card_child_idx < ref_child_idx:
+			move_child(card, ref_child_idx - 1)
+		else:
+			move_child(card, ref_child_idx)
 	elif not other_cards.is_empty():
-		move_child(card, get_children().find(other_cards[-1]) + 1)
+		move_child(card, get_child_count() - 1)
 
 	_drag_insert_index = -1
 	_base_x_positions.clear()
