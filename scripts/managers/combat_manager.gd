@@ -49,6 +49,8 @@ func combat_loop() -> void:
 		var delay_time := 0.5
 		if enemy_node and enemy_node.has_method("is_pending_death") and enemy_node.is_pending_death():
 			delay_time = 0.0
+		if not is_inside_tree():
+			return
 		await get_tree().create_timer(delay_time).timeout
 
 		# If combat ended while the player was resolving (enemy died etc.), stop this iteration
@@ -90,6 +92,8 @@ func start_enemy_turn() -> void:
 #Waits for the moment the loop ends when the execute button is pressed
 func wait_for_player_end_turn() -> void:
 	while is_player_turn:
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
 
 
@@ -97,6 +101,8 @@ func wait_for_player_end_turn() -> void:
 func wait_for_enemy_end_turn() -> void:
 	await score_manager.process_all_enemy_commands()
 	while is_enemy_turn:
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
 
 

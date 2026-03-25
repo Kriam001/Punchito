@@ -86,6 +86,12 @@ offset_right = 640.0
 offset_bottom = 64.0
 text = "Start Combat"
 
+[node name="ResetCombatButton" type="Button" parent="."]
+offset_left = 640.0
+offset_right = 768.0
+offset_bottom = 64.0
+text = "Reset Combat"
+
 [node name="DoPlayerDamageButton" type="Button" parent="."]
 offset_left = 64.0
 offset_top = 128.0
@@ -121,6 +127,7 @@ text = "Enemy attack"
 [connection signal="pressed" from="DamageAndShieldButton" to="ScoreManager" method="_on_button_pressed"]
 [connection signal="pressed" from="ProcessCommandsButton" to="ScoreManager" method="_on_process_commands_button_pressed"]
 [connection signal="pressed" from="StartCombatButton" to="CombatManager" method="_on_start_combat_button_pressed"]
+[connection signal="pressed" from="ResetCombatButton" to="." method="_on_reset_combat_button_pressed"]
 [connection signal="pressed" from="DoPlayerDamageButton" to="Player" method="_on_do_player_damage_button_pressed"]
 [connection signal="pressed" from="PlayerAttackAnimationButton" to="Player" method="_on_player_attack_animation_button_pressed"]
 [connection signal="pressed" from="DoEnemyDamageButton" to="Enemy" method="_on_do_enemy_damage_button_pressed"]

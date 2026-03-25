@@ -12,6 +12,10 @@ func _on_shuffle_deck_button_pressed() -> void:
 	deck.shuffle_deck()
 
 
+func _on_reset_combat_button_pressed() -> void:
+	get_tree().reload_current_scene()
+
+
 func _on_add_slot_button_pressed() -> void:
 	var random_type = randi_range(0, Types.CardSlotType.size() - 1)
 	var slot = slot_manager.create_slot(random_type)
