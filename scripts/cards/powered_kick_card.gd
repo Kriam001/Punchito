@@ -5,8 +5,8 @@ var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 func _init():
     card_name = "Powered kick"
     effect_text = "Deals 2 damage. 
-    Combo (ARM): +2 extra damage. 
-    Slot bonus: +1 extra damage."
+    Combo (ARM): +2 extra damage." 
+    #Slot bonus: +1 extra damage."
     damage = 2
     card_type = Types.CardSlotType.LEG
 
@@ -14,9 +14,9 @@ func card_special_effect(_player: Player, _enemy: Enemy):
     # Determine base and extra depending on whether the card got the slot bonus
     var base_damage := 2
     var extra_on_prev_arm := 2
-    if has_bonus():
-        base_damage = 3
-        extra_on_prev_arm = 3
+    #if has_bonus():
+        #base_damage = 3
+        #extra_on_prev_arm = 3
 
     var final_damage := base_damage
     if previous_was_type(Types.CardSlotType.ARM):

@@ -6,6 +6,8 @@ class_name Keywords
 #   color: Color         — highlight color used in BBCode
 #   pattern: String      — (optional) regex pattern to match; defaults to the keyword name.
 #                          Use this when multiple word forms should map to the same keyword.
+const _COMBO_DESC: String = "This effect triggers if the previous card played was of the matching type."
+
 const DEFINITIONS: Dictionary = {
 	"Slot bonus": {
 		"description": "This effect triggers if the card is played in its matching slot.",
@@ -15,28 +17,28 @@ const DEFINITIONS: Dictionary = {
 		"description": "Protects against damage. Lasts one turn.",
 		"color": Color(0.3, 0.8, 1.0, 1.0)
 	},
-"Empower": {
+	"Empower": {
 		"description": "An empowered slot triggers its command an additional time.",
 		"color": Color(0.6, 0.3, 1.0, 1.0),
 		"pattern": "empower(?:s|ed)?"
 	},
 	"Combo (ARM)": {
-		"description": "Dummy explanation text for keywords",
+		"description": _COMBO_DESC,
 		"color": Color(1.0, 0.6, 0.1, 1.0),
 		"pattern": "Combo \\(ARM\\)"
 	},
 	"Combo (LEG)": {
-		"description": "Dummy explanation text for keywords",
+		"description": _COMBO_DESC,
 		"color": Color(0.4, 0.95, 0.8, 1.0),
 		"pattern": "Combo \\(LEG\\)"
 	},
 	"Combo (HEAD)": {
-		"description": "Dummy explanation text for keywords",
+		"description": _COMBO_DESC,
 		"color": Color(0.2, 0.4, 0.9, 1.0),
 		"pattern": "Combo \\(HEAD\\)"
 	},
 	"Combo (ACCESORY)": {
-		"description": "Dummy explanation text for keywords",
+		"description": _COMBO_DESC,
 		"color": Color(1.0, 0.2, 0.2, 1.0),
 		"pattern": "Combo \\(ACCESORY\\)"
 	}
