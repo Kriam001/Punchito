@@ -3,6 +3,18 @@ extends CanvasLayer
 @onready var deck: Deck = $Deck
 @onready var command_zone: CommandZone = $CommandZone
 @onready var slot_manager: SlotManager = $SlotManager
+@onready var draw_count_label: Label = $PileDisplays/DrawPile/DrawCountLabel
+@onready var discard_count_label: Label = $PileDisplays/DiscardPile/DiscardCountLabel
+
+func _ready() -> void:
+	deck.pile_counts_changed.connect(_on_pile_counts_changed)
+	_on_pile_counts_changed(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
+
+
+func _on_pile_counts_changed(draw_count: int, discard_count: int) -> void:
+	draw_count_label.text = str(draw_count)
+	discard_count_label.text = str(discard_count)
+
 
 func _on_button_pressed() -> void:
 	deck.draw_card()

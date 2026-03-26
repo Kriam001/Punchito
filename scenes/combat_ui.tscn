@@ -42,6 +42,82 @@ SlotScene = ExtResource("3_l7ixj")
 
 [node name="CommandZone" parent="." instance=ExtResource("6_f0ldj")]
 
+[node name="PileDisplays" type="Node" parent="."]
+
+[node name="DrawPile" type="Node" parent="PileDisplays"]
+
+[node name="DrawCardBorder" type="ColorRect" parent="PileDisplays/DrawPile"]
+offset_left = 65.0
+offset_top = 615.0
+offset_right = 135.0
+offset_bottom = 715.0
+color = Color(0.18, 0.22, 0.52, 1)
+
+[node name="DrawCardInner" type="ColorRect" parent="PileDisplays/DrawPile"]
+offset_left = 68.0
+offset_top = 618.0
+offset_right = 132.0
+offset_bottom = 712.0
+color = Color(0.05, 0.07, 0.28, 1)
+
+[node name="DrawTitleLabel" type="Label" parent="PileDisplays/DrawPile"]
+offset_left = 65.0
+offset_top = 618.0
+offset_right = 135.0
+offset_bottom = 635.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.7, 0.7, 0.9, 1)
+text = "DRAW"
+
+[node name="DrawCountLabel" type="Label" parent="PileDisplays/DrawPile"]
+offset_left = 65.0
+offset_top = 645.0
+offset_right = 135.0
+offset_bottom = 695.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "0"
+
+[node name="DiscardPile" type="Node" parent="PileDisplays"]
+
+[node name="DiscardCardBorder" type="ColorRect" parent="PileDisplays/DiscardPile"]
+offset_left = 1145.0
+offset_top = 615.0
+offset_right = 1215.0
+offset_bottom = 715.0
+color = Color(0.18, 0.22, 0.52, 1)
+
+[node name="DiscardCardInner" type="ColorRect" parent="PileDisplays/DiscardPile"]
+offset_left = 1148.0
+offset_top = 618.0
+offset_right = 1212.0
+offset_bottom = 712.0
+color = Color(0.05, 0.07, 0.28, 1)
+
+[node name="DiscardTitleLabel" type="Label" parent="PileDisplays/DiscardPile"]
+offset_left = 1145.0
+offset_top = 618.0
+offset_right = 1215.0
+offset_bottom = 635.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.7, 0.7, 0.9, 1)
+text = "DISCARD"
+
+[node name="DiscardCountLabel" type="Label" parent="PileDisplays/DiscardPile"]
+offset_left = 1145.0
+offset_top = 645.0
+offset_right = 1215.0
+offset_bottom = 695.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "0"
+
 [node name="DrawCardButton" type="Button" parent="."]
 offset_right = 128.0
 offset_bottom = 64.0

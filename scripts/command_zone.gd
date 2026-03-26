@@ -108,6 +108,7 @@ func discard_command_cards() -> void:
 			deck.cards_in_discard_pile.append(command_card)
 	print("Se han descartado los comandos en los slots")
 	print(deck.cards_in_discard_pile)
+	deck.pile_counts_changed.emit(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

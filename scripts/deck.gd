@@ -1,6 +1,8 @@
 extends Node
 class_name Deck
 
+signal pile_counts_changed(draw_count: int, discard_count: int)
+
 var card_manager: CardManager
 var hand_zone: HandZone
 var cards_in_deck: Array[Card]
@@ -39,6 +41,7 @@ func create_deck():
 		var scrap_shield = card_manager.create_scrap_shield_card()
 		cards_in_deck.append(scrap_shield)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
+	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	
 func shuffle_deck():
 	if cards_in_deck:
@@ -52,6 +55,7 @@ func reshuffle_discard_into_deck() -> void:
 	cards_in_discard_pile.clear()
 	cards_in_deck.shuffle()
 	print("Pila de descarte barajada de vuelta al mazo")
+	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 
 
 func draw_card() -> bool:
@@ -65,6 +69,7 @@ func draw_card() -> bool:
 		return false
 	var card_instance = cards_in_deck.pop_front()
 	hand_zone.add_card_to_hand(card_instance)
+	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	return true
 
 
