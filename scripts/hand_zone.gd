@@ -291,6 +291,25 @@ func add_card_to_hand(card: Card) -> void:
 	add_child(card)
 	card_added_to_hand.emit(card)
 	update_hand_positions()
+
+
+func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
+	card.unhighlight()
+	add_child(card)
+	card_added_to_hand.emit(card)
+	update_hand_positions()
+	var target_pos: Vector2 = card.position
+	card.position = from_center - card.get_card_size() / 2.0
+	card.z_index = 999
+	var t := create_tween()
+	t.set_trans(Tween.TRANS_SINE)
+	t.set_ease(Tween.EASE_OUT)
+	t.tween_property(card, "position", target_pos, 0.3)
+	await t.finished
+	if not is_instance_valid(card):
+		return
+	card.z_index = get_cards_in_hand().size()
+	card.initial_position_before_showing_card = card.get_card_position()
 	
 
 func erase_card_from_hand(card: Card) -> void:

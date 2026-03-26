@@ -68,13 +68,13 @@ func draw_card() -> bool:
 		print("Maximum hand size reached.")
 		return false
 	var card_instance = cards_in_deck.pop_front()
-	hand_zone.add_card_to_hand(card_instance)
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
+	await hand_zone.add_card_to_hand_animated(card_instance, Vector2(100, 665))
 	return true
 
 
 func draw_cards(amount: int) -> void:
 	for i in range(amount):
-		if not draw_card():
+		if not await draw_card():
 			break
 	print("Se han intentado robar %s cartas" % amount)
