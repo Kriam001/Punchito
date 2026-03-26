@@ -53,7 +53,7 @@ func preselect_card(card: Card) -> void:
 		for c in hovered_cards:
 			if c == preselected_card:
 				c.highlight() 
-				if c.is_card_in_hand() and not c.card_being_showed and not is_a_card_being_dragged:
+				if c.is_card_in_hand() and not is_a_card_being_dragged:
 					c.show_card_in_hand()
 					hand_zone.spread_cards_from(c)
 			else:

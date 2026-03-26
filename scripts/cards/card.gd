@@ -212,10 +212,15 @@ func show_card_in_hand() -> void:
 		tween.kill()
 	tween = create_tween()
 	z_index = 999
-	
+
 	#Lifts the card a bit
+	# Use initial_position_before_showing_card as the base reference so the target
+	# is correct even when called mid-hide animation (where global_position is between
+	# the shown and rest positions).
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
-	var overflow_bottom: float = (get_card_position().y + get_card_size().y) - viewport_rect.end.y
+	var card_bg_offset: Vector2 = card_background.global_position - global_position
+	var base_card_bg_bottom: float = initial_position_before_showing_card.y + card_bg_offset.y + get_card_size().y
+	var overflow_bottom: float = base_card_bg_bottom - viewport_rect.end.y
 	var target_final_pos = initial_position_before_showing_card - Vector2(0, overflow_bottom * 1.1)
 	tween.tween_property(self, "global_position", target_final_pos, 0.2)
 	tween.set_trans(Tween.TRANS_SINE)
