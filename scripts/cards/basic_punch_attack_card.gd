@@ -4,8 +4,9 @@ class_name BasicPunchAttackCard
 var punch_animation: PunchAnimation = PunchAnimation.new()
 
 func _init():
-	card_name = "Puñetazo fuerte"
-	effect_text = "Da un puñetazo. \nSlot bonus: +2 daño extra"
+	card_name = "Strong punch"
+	effect_text = "Deals 6 damage. 
+	Slot bonus: +2 extra damage."
 	damage = 6
 	card_type = Types.CardSlotType.ARM
 

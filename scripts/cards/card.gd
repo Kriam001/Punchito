@@ -109,6 +109,7 @@ func update_card_display():
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, 20)
 	effect_label.text = "[center]" + Keywords.apply_to_text(effect_text) + "[/center]"
 	effect_label.add_theme_font_size_override("normal_font_size", 13)
+	effect_label.meta_underlined = false
 	_center_effect_label_vertically.call_deferred()
 
 	# Color the card background according to its card_type to match slot palettes

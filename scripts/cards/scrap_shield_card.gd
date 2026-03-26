@@ -4,8 +4,9 @@ class_name ScrapShieldCard
 var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
-	card_name = "Escudo de chatarra"
-	effect_text = "Pone un escudo protector"
+	card_name = "Scrap shield"
+	effect_text = "Grants 10 shield. 
+	Slot bonus: +5 extra shield."
 	shield = 10
 	card_type = Types.CardSlotType.HEAD
 

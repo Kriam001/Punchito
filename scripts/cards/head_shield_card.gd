@@ -4,8 +4,9 @@ class_name HeadShieldCard
 var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").new()
 
 func _init():
-    card_name = "Protección de Cabeza"
-    effect_text = "Otorga 3 de escudo. Si tiene bonus de ranura, potencia el slot."
+    card_name = "Head protection"
+    effect_text = "Grants 3 shield. 
+    Slot bonus: empowers the slot."
     card_type = Types.CardSlotType.HEAD
 
 func card_special_effect(_player: Player, _enemy: Enemy):

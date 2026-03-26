@@ -4,8 +4,9 @@ class_name BasicDefendCard
 var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
-	card_name = "Escudo protector"
-	effect_text = "Genera un escudo"
+	card_name = "Protecting shield"
+	effect_text = "Grants 5 shield. 
+	Slot bonus: +2 extra shield."
 	shield = 5
 	card_type = Types.CardSlotType.ARM
 	

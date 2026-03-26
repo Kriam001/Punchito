@@ -3,8 +3,10 @@ class_name PoweredKickCard
 var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 
 func _init():
-    card_name = "Patada potenciada"
-    effect_text = "Patada con bonus si la carta anterior era ARM"
+    card_name = "Powered kick"
+    effect_text = "Deals 2 damage. 
+    Combo (ARM): +2 extra damage. 
+    Slot bonus: +1 extra damage."
     damage = 2
     card_type = Types.CardSlotType.LEG
 

@@ -5,8 +5,10 @@ var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").new()
 
 func _init():
-    card_name = "Patada evasiva"
-    effect_text = "Patada que puede dar escudo si la anterior fue LEG"
+    card_name = "Evasive kick"
+    effect_text = "Deals 3 damage. 
+    Combo (LEG): grants 3 shield. 
+    Slot bonus: +1 extra damage and +1 extra shield."
     card_type = Types.CardSlotType.LEG
 
 func card_special_effect(_player: Player, _enemy: Enemy):
