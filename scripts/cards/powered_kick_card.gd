@@ -5,7 +5,7 @@ var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 func _init():
     card_name = "Patada potenciada"
     effect_text = "Patada con bonus si la carta anterior era ARM"
-    punch_bonus = 2
+    damage = 2
     card_type = Types.CardSlotType.LEG
 
 func card_special_effect(_player: Player, _enemy: Enemy):

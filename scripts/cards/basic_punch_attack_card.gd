@@ -6,12 +6,12 @@ var punch_animation: PunchAnimation = PunchAnimation.new()
 func _init():
 	card_name = "Puñetazo fuerte"
 	effect_text = "Da un puñetazo"
-	punch_bonus = 6
+	damage = 6
 	card_type = Types.CardSlotType.ARM
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective punch for this execution without mutating the base value
-	var effective_punch: int = punch_bonus
+	var effective_punch: int = damage
 	if has_bonus():
 		effective_punch += 2
 		print("WOMBO COMBO")

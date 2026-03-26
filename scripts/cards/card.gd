@@ -25,10 +25,10 @@ var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 #Card visual and combat values
 var card_name: String = "Carta Genérica"
 var effect_text: String = "Hace algo especial"
-var punch_bonus: int = 0
-var force_bonus: int = 0
+var damage: int = 0
+var force: int = 0
 var uppercut_bonus: int = 0
-var shield_bonus: int = 0
+var shield: int = 0
 
 # Context from previous executed card during a command sequence.
 # This value is set by ScoreManager before executing the card so cards

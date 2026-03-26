@@ -6,12 +6,12 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 func _init():
 	card_name = "Escudo protector"
 	effect_text = "Genera un escudo"
-	shield_bonus = 5
+	shield = 5
 	card_type = Types.CardSlotType.ARM
 	
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective shield for this execution without mutating the base value
-	var effective_shield: int = shield_bonus
+	var effective_shield: int = shield
 	if has_bonus():
 		effective_shield += 2
 		print("WOMBO COMBO")
