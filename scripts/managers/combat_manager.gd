@@ -39,8 +39,9 @@ func combat_loop() -> void:
 		
 		#Waits for player to execute the commands by pressing the button
 		await wait_for_player_end_turn()
-		
-		
+
+		deck.discard_hand()
+
 		#Small delay between player and enemy turns
 		# If the enemy was killed during the player's sequence, make the delay 0 so death finalizes immediately
 		var enemy_node = null

@@ -17,32 +17,26 @@ func _ready() -> void:
 
 func create_deck():
 	cards_in_deck.clear()
-	for i in range(3):
+	for i in range(4):
 		var attack_card = card_manager.create_basic_punch_attack_card()
 		cards_in_deck.append(attack_card)
-	"""
-	for i in range(1):
-		var multiple_attack_card = card_manager.create_multiple_punch_attack_card()
-		cards_in_deck.append(multiple_attack_card)
-	"""
-	for i in range(3):
+	for i in range(4):
 		var defense_card = card_manager.create_basic_defense_card()
 		cards_in_deck.append(defense_card)
-	for i in range(3):
-		var powered_kick = card_manager.create_powered_kick_card()
-		cards_in_deck.append(powered_kick)
-	for i in range(3):
-		var evasive_kick = card_manager.create_evasive_kick_card()
-		cards_in_deck.append(evasive_kick)
-	for i in range(2):
-		var head_shield = card_manager.create_head_shield_card()
-		cards_in_deck.append(head_shield)
-	for i in range(3):
-		var scrap_shield = card_manager.create_scrap_shield_card()
-		cards_in_deck.append(scrap_shield)
+	var head_shield = card_manager.create_head_shield_card()
+	cards_in_deck.append(head_shield)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	
+func discard_hand() -> void:
+	var cards := hand_zone.get_cards_in_hand()
+	for card in cards:
+		hand_zone.remove_child(card)
+		cards_in_discard_pile.append(card)
+	if cards.size() > 0:
+		pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
+
+
 func shuffle_deck():
 	if cards_in_deck:
 		cards_in_deck.shuffle()
