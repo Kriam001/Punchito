@@ -11,7 +11,7 @@ func _init():
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective punch for this execution without mutating the base value
-	var effective_punch: int = damage
+	var effective_punch: int = self.damage
 	if has_bonus():
 		effective_punch += 1
 		print("WOMBO COMBO MULTIPLE")
@@ -19,11 +19,11 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 	print("Es de tipo: ", card_type)
 	print("Hace un daño de: ", effective_punch, " dos veces")
 
-	var damage: int = effective_punch
+	var final_damage: int = effective_punch
 	var punch_number = 2
 
 	var params: Dictionary = {
-		"damage": damage,
+		"damage": final_damage,
 		"punch_number": punch_number,
 		"attack_distance": 100.0,
 		"attack_speed": 0.12,

@@ -16,14 +16,14 @@ func card_special_effect(_player: Player, _enemy: Enemy):
         base_damage = 3
         extra_on_prev_arm = 3
 
-    var damage := base_damage
+    var final_damage := base_damage
     if previous_was_type(Types.CardSlotType.ARM):
-        damage += extra_on_prev_arm
+        final_damage += extra_on_prev_arm
 
-    print("Patada potenciada ejecutada. Base:", base_damage, " Total:", damage)
+    print("Patada potenciada ejecutada. Base:", base_damage, " Total:", final_damage)
     # Prepare parameters for the animation and execute it (the animation applies the damage)
     var params: Dictionary = {
-        "damage": damage,
+        "damage": final_damage,
         "attack_distance": 120.0,
         "attack_speed": 0.12,
         "impact_speed": 0.12,

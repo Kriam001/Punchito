@@ -19,11 +19,11 @@ func card_special_effect(_player: Player, _enemy: Enemy):
         base_damage = 4
         base_shield = 4
 
-    var damage := base_damage
+    var final_damage := base_damage
 
     # Prepare parameters for the kick animation (it will apply the damage)
     var params: Dictionary = {
-        "damage": damage,
+        "damage": final_damage,
         "attack_distance": 120.0,
         "attack_speed": 0.12,
         "impact_speed": 0.12,

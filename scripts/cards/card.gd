@@ -19,6 +19,8 @@ var default_release_zone: Area2D = null
 var current_slot: Slot = null
 var card_being_showed: bool = false
 var tween: Tween = null
+var _keyword_tooltip: PanelContainer
+var _keyword_tooltip_label: Label
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
@@ -52,7 +54,7 @@ var total_animation_time: float
 @onready var card_root: Node2D = $CardRoot
 @onready var card_background: ColorRect = $CardRoot/CardBackground
 @onready var name_label: Label = $CardRoot/CardNameBox/CardNameLabel
-@onready var effect_label: Label = $CardRoot/CardEffectBox/CardEffectLabel
+@onready var effect_label: RichTextLabel = $CardRoot/CardEffectBox/CardEffectLabel
 @onready var card_selection_area: Area2D = $CardRoot/CardSelectionArea
 @onready var playable_area: Area2D = $CardRoot/CardPlayableArea
 @onready var initial_position_before_showing_card: Vector2
@@ -72,6 +74,9 @@ func _ready() -> void:
 		release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
 		default_release_zone = release_zone
 	total_animation_time = up_time + down_time
+	_setup_keyword_tooltip()
+	effect_label.meta_hover_started.connect(_on_keyword_hover_started)
+	effect_label.meta_hover_ended.connect(_on_keyword_hover_ended)
 	update_card_display()
 	#card_z_index_before_showing = z_index
 
@@ -81,6 +86,9 @@ func _process(_delta: float) -> void:
 		return
 	if is_dragging:
 		global_position = get_global_mouse_position() - drag_offset
+	if _keyword_tooltip and _keyword_tooltip.visible:
+		var local_mouse := to_local(get_global_mouse_position())
+		_keyword_tooltip.position = local_mouse + Vector2(8.0, -_keyword_tooltip.size.y - 8.0)
 	
 
 #Virtual effect that is overwritten by every card subclass
@@ -98,14 +106,10 @@ func has_bonus() -> bool:
 	
 func update_card_display():
 	name_label.text = card_name
-	effect_label.text = effect_text
-
-	# Adjust font sizes to fit text within the label boxes
-	# CardNameBox: 144px width × 32px height
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, 20)
-
-	# CardEffectBox: 144px width × 96px height
-	adjust_font_for_label(effect_label, card_effect_box.size.x, card_effect_box.size.y, 20)
+	effect_label.text = "[center]" + Keywords.apply_to_text(effect_text) + "[/center]"
+	effect_label.add_theme_font_size_override("normal_font_size", 13)
+	_center_effect_label_vertically.call_deferred()
 
 	# Color the card background according to its card_type to match slot palettes
 	var main_color: Color
@@ -138,9 +142,46 @@ func update_card_display():
 	var lum := 0.299 * card_color.r + 0.587 * card_color.g + 0.114 * card_color.b
 	var label_color = Color(1, 1, 1, 1) if lum < 0.5 else Color(0, 0, 0, 1)
 	name_label.modulate = label_color
-	effect_label.modulate = label_color
+	effect_label.add_theme_color_override("default_color", label_color)
 	
 	
+func _center_effect_label_vertically() -> void:
+	var content_h := float(effect_label.get_content_height())
+	var box_h := card_effect_box.size.y
+	effect_label.offset_top = max(0.0, (box_h - content_h) / 2.0)
+
+
+func _setup_keyword_tooltip() -> void:
+	_keyword_tooltip = PanelContainer.new()
+	_keyword_tooltip.z_index = 1000
+	_keyword_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keyword_tooltip.visible = false
+	add_child(_keyword_tooltip)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 6)
+	margin.add_theme_constant_override("margin_top", 4)
+	margin.add_theme_constant_override("margin_right", 6)
+	margin.add_theme_constant_override("margin_bottom", 4)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keyword_tooltip.add_child(margin)
+	_keyword_tooltip_label = Label.new()
+	_keyword_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(_keyword_tooltip_label)
+
+
+func _on_keyword_hover_started(meta: Variant) -> void:
+	var keyword := str(meta)
+	if not Keywords.DEFINITIONS.has(keyword):
+		return
+	_keyword_tooltip_label.text = Keywords.DEFINITIONS[keyword]["description"]
+	_keyword_tooltip.visible = true
+	_keyword_tooltip.reset_size()
+
+
+func _on_keyword_hover_ended(_meta: Variant) -> void:
+	_keyword_tooltip.visible = false
+
+
 func get_card_size() -> Vector2:
 	return card_background.size
 
