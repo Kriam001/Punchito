@@ -296,6 +296,7 @@ func add_card_to_hand(card: Card) -> void:
 func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
 	card.unhighlight()
 	add_child(card)
+	card.set_interaction_enabled(false)
 	card_added_to_hand.emit(card)
 	update_hand_positions()
 	var target_pos: Vector2 = card.position
@@ -310,6 +311,7 @@ func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
 		return
 	card.z_index = get_cards_in_hand().size()
 	card.initial_position_before_showing_card = card.get_card_position()
+	card.set_interaction_enabled(true)
 	
 
 func erase_card_from_hand(card: Card) -> void:

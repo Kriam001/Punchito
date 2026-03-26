@@ -53,6 +53,7 @@ var total_animation_time: float
 @onready var card_background: ColorRect = $CardRoot/CardBackground
 @onready var name_label: Label = $CardRoot/CardNameBox/CardNameLabel
 @onready var effect_label: Label = $CardRoot/CardEffectBox/CardEffectLabel
+@onready var card_selection_area: Area2D = $CardRoot/CardSelectionArea
 @onready var playable_area: Area2D = $CardRoot/CardPlayableArea
 @onready var initial_position_before_showing_card: Vector2
 @onready var card_name_box: ColorRect = $CardRoot/CardNameBox
@@ -87,6 +88,10 @@ func card_special_effect(_player: Player, _enemy: Enemy) -> void:
 	await get_tree().process_frame
 	
 
+func set_interaction_enabled(enabled: bool) -> void:
+	card_selection_area.input_pickable = enabled
+
+
 func has_bonus() -> bool:
 	return current_slot != null and card_type == current_slot.slot_type
 
@@ -98,8 +103,8 @@ func update_card_display():
 	# Adjust font sizes to fit text within the label boxes
 	# CardNameBox: 144px width × 32px height
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, 20)
-	
-	# CardEffectBox: 144px width × 72px height
+
+	# CardEffectBox: 144px width × 96px height
 	adjust_font_for_label(effect_label, card_effect_box.size.x, card_effect_box.size.y, 20)
 
 	# Color the card background according to its card_type to match slot palettes
@@ -119,14 +124,12 @@ func update_card_display():
 			main_color = Color(1, 1, 1, 1)
 
 	# Make card colors a bit lighter than slot colors so they don't match exactly.
-	# We take the slot main_color and lerp it toward white.
 	var card_color := Color(lerp(main_color.r, 1.0, 0.25), lerp(main_color.g, 1.0, 0.25), lerp(main_color.b, 1.0, 0.25), main_color.a)
 
 	# Apply color to the name/art/effect boxes (keep CardBackground unchanged)
 	if card_name_box:
 		card_name_box.color = card_color
 	if card_art_box:
-		# slightly desaturate for art area based on the lighter card color
 		card_art_box.color = Color(card_color.r * 0.85, card_color.g * 0.9, card_color.b * 0.98, card_color.a)
 	if card_effect_box:
 		card_effect_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)

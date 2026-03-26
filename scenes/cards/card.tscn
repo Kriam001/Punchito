@@ -63,7 +63,7 @@ color = Color(0.21040156, 0.4660973, 0.79382926, 1)
 [node name="CardEffectLabel" type="Label" parent="CardRoot/CardEffectBox"]
 layout_mode = 0
 offset_right = 144.0
-offset_bottom = 24.0
+offset_bottom = 96.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "BBBBB"
 horizontal_alignment = 1

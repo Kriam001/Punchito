@@ -61,6 +61,8 @@ func _on_button_pressed() -> void:
 
 #Real functional functions
 func process_all_player_commands() -> void:
+	for card in command_zone.get_command_cards_in_slots():
+		card.set_interaction_enabled(false)
 	var slots: Array[Slot] = command_zone.get_slots_in_command_zone()
 	var previous_card: Card = null
 	for slot in slots:
