@@ -129,8 +129,8 @@ func update_card_display():
 		_:
 			main_color = Color(1, 1, 1, 1)
 
-	# Make card colors a bit lighter than slot colors so they don't match exactly.
-	var card_color := Color(lerp(main_color.r, 1.0, 0.25), lerp(main_color.g, 1.0, 0.25), lerp(main_color.b, 1.0, 0.25), main_color.a)
+	# Darken the base color so cards have a dark look.
+	var card_color := Color(lerp(main_color.r, 0.0, 0.45), lerp(main_color.g, 0.0, 0.45), lerp(main_color.b, 0.0, 0.45), main_color.a)
 
 	# Apply color to the name/art/effect boxes (keep CardBackground unchanged)
 	if card_name_box:
@@ -140,11 +140,10 @@ func update_card_display():
 	if card_effect_box:
 		card_effect_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
 
-	# adjust label color for contrast against the (lighter) card boxes
-	var lum := 0.299 * card_color.r + 0.587 * card_color.g + 0.114 * card_color.b
-	var label_color = Color(1, 1, 1, 1) if lum < 0.5 else Color(0, 0, 0, 1)
-	name_label.modulate = label_color
-	effect_label.add_theme_color_override("default_color", label_color)
+	# All text is white against the dark backgrounds.
+	name_label.modulate = Color(1, 1, 1, 1)
+	name_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	effect_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
 	
 	
 func _center_effect_label_vertically() -> void:

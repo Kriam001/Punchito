@@ -45,10 +45,9 @@ func update_slot_display() -> void:
 		_:
 			main_color = Color(1, 1, 1, 1)
 
-	# Ensure SlotBackground is the darkest variant and SlotBackground2 is the lightest
-	# Compute a darker and a lighter variant of the main color and assign explicitly.
-	var dark_variant := Color(lerp(main_color.r, 0.0, 0.35), lerp(main_color.g, 0.0, 0.35), lerp(main_color.b, 0.0, 0.35), main_color.a)
-	var light_variant := Color(lerp(main_color.r, 1.0, 0.45), lerp(main_color.g, 1.0, 0.45), lerp(main_color.b, 1.0, 0.45), main_color.a)
+	# Dark variants matching the card dark theme.
+	var dark_variant := Color(lerp(main_color.r, 0.0, 0.6), lerp(main_color.g, 0.0, 0.6), lerp(main_color.b, 0.0, 0.6), main_color.a)
+	var light_variant := Color(lerp(main_color.r, 0.0, 0.35), lerp(main_color.g, 0.0, 0.35), lerp(main_color.b, 0.0, 0.35), main_color.a)
 
 	# Apply colors if nodes exist
 	if slot_background:
@@ -56,9 +55,10 @@ func update_slot_display() -> void:
 	if slot_background2:
 		slot_background2.color = light_variant
 
-	# Use black for slot type labels per UI decision
+	# White text against dark backgrounds.
 	if slot_type_label:
-		slot_type_label.modulate = Color(0, 0, 0, 1)
+		slot_type_label.modulate = Color(1, 1, 1, 1)
+		slot_type_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 
 
 func update_upgrades_display() -> void:
