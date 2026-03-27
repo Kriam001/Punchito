@@ -26,6 +26,7 @@ var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
 #Card visual and combat values
 var card_name: String = "Carta Genérica"
+var times_used: int = 0
 var effect_text: String = "Hace algo especial"
 var damage: int = 0
 var force: int = 0

@@ -105,6 +105,7 @@ func discard_command_cards() -> void:
 		if command_card:
 			slot.remove_child(command_card)
 			slot.command_card = null
+			command_card.current_slot = null
 			deck.cards_in_discard_pile.append(command_card)
 	print("Se han descartado los comandos en los slots")
 	print(deck.cards_in_discard_pile)

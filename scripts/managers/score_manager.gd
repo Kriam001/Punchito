@@ -87,17 +87,19 @@ func process_all_player_commands() -> void:
 
 		# After all executions for this slot, mark this card as the previous for the next slot
 		previous_card = card
-		
+
 	command_zone.discard_command_cards()
 
 
 func process_single_command(card: Card) -> void:
 	var tween: Tween = card.pulse_card()
 	await tween.finished
-	
+
 	print("Carta comando jugada: ", card.card_name)
 	print("PRUEBA DE LLAMAR AL EFECTO DE LA CARTA")
 	await card.card_special_effect(player, enemy)
+	card.times_used += 1
+	card.update_card_display()
 
 
 func process_all_enemy_commands() -> void:
@@ -106,6 +108,12 @@ func process_all_enemy_commands() -> void:
 	end_enemy_turn.emit()
 	
 
+var is_executing: bool = false
+
 func _on_process_commands_button_pressed() -> void:
+	if is_executing:
+		return
+	is_executing = true
 	await process_all_player_commands()
 	end_player_turn.emit()
+	is_executing = false
