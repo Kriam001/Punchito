@@ -8,6 +8,7 @@ class_name CardManager
 @export var scrap_shield_card: PackedScene
 @export var evasive_kick_card: PackedScene
 @export var head_shield_card: PackedScene
+@export var overloaded_punch_card: PackedScene
 var all_cards: Array[Card]
 
 # Called when the node enters the scene tree for the first time.
@@ -67,5 +68,13 @@ func create_head_shield_card():
 	var scene: PackedScene = head_shield_card
 	if scene == null:
 		scene = load("res://scenes/cards/head_shield_card.tscn")
+	var card = scene.instantiate()
+	return card
+
+
+func create_overloaded_punch_card():
+	var scene: PackedScene = overloaded_punch_card
+	if scene == null:
+		scene = load("res://scenes/cards/overloaded_punch_card.tscn")
 	var card = scene.instantiate()
 	return card

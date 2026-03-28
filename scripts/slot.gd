@@ -5,6 +5,8 @@ var command_card: Card = null
 var slot_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 var upgrades: Array = [] # List of SlotUpgrade enum ints identifying current slot upgrades/buffs
 var slot_tween: Tween = null
+var burn_amount: int = 0
+var was_used_this_turn: bool = false
 
 
 @onready var slot_root: Node2D = $SlotRoot
@@ -78,7 +80,7 @@ func update_upgrades_display() -> void:
 				text = "Potenciado"
 				color = Color(0.6, 1.0, 0.6)
 			Types.SlotUpgrade.BURNED:
-				text = "Quemado"
+				text = "Burning x%d" % burn_amount
 				color = Color(1.0, 0.6, 0.4)
 			_:
 				text = str(upg)
@@ -146,6 +148,24 @@ func get_slot_size() -> Vector2:
 
 func get_slot_position() -> Vector2:
 	return slot_root.global_position
+
+
+func apply_burn(amount: int) -> void:
+	burn_amount += amount
+	if not has_upgrade(Types.SlotUpgrade.BURNED):
+		upgrades.append(Types.SlotUpgrade.BURNED)
+	update_upgrades_display()
+	await play_pulse_animation()
+
+
+func play_burn_animation() -> void:
+	if slot_tween and slot_tween.is_running():
+		slot_tween.kill()
+	slot_tween = create_tween()
+	var original_modulate := slot_root.modulate
+	slot_tween.tween_property(slot_root, "modulate", Color(2.0, 0.7, 0.1, 1.0), 0.1)
+	slot_tween.tween_property(slot_root, "modulate", original_modulate, 0.25)
+	await slot_tween.finished
 
 
 func get_command_card() -> Card:

@@ -3,7 +3,7 @@ class_name Enemy
 
 #Enemy logic values
 var enemy_name: String = "Enemigo genérico"
-var enemy_initial_hp: int = 20
+var enemy_initial_hp: int = 100
 var enemy_current_hp: int
 var enemy_attack: int = 12
 var pending_death: bool = false

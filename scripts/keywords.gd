@@ -14,7 +14,7 @@ const DEFINITIONS: Dictionary = {
 		"color": Color(1.0, 0.85, 0.0, 1.0)
 	},
 	"Shield": {
-		"description": "Protects against damage. Lasts one turn.",
+		"description": "Protects against damage for one turn.",
 		"color": Color(0.3, 0.8, 1.0, 1.0)
 	},
 	"Empower": {
@@ -41,6 +41,11 @@ const DEFINITIONS: Dictionary = {
 		"description": _COMBO_DESC,
 		"color": Color(1.0, 0.2, 0.2, 1.0),
 		"pattern": "Combo \\(ACCESORY\\)"
+	},
+	"Burn": {
+		"description": "Burning deals damage at the beginning of the turn. It clears at the end of the turn if no card was executed there.",
+		"color": Color(1.0, 0.5, 0.1, 1.0),
+		"pattern": "Burn(?:\\s+x\\d+)?"
 	}
 }
 

@@ -35,8 +35,8 @@ func combat_loop() -> void:
 	# Main combat loop runs mientras `combat_active` sea true. `end_combat()` lo pondrá a false.
 	while combat_active:
 		#Player's turn start
-		start_player_turn()
-		
+		await start_player_turn()
+
 		#Waits for player to execute the commands by pressing the button
 		await wait_for_player_end_turn()
 
@@ -83,7 +83,8 @@ func start_player_turn() -> void:
 	print("Comienza el turno del jugador.")
 	is_player_turn = true
 	get_parent().get_node("Player").reset_shield()
-	deck.draw_cards(5)
+	await score_manager.process_turn_start_burn()
+	await deck.draw_cards(5)
 
 
 func start_enemy_turn() -> void:

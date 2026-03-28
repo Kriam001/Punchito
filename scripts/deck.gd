@@ -25,6 +25,8 @@ func create_deck():
 		cards_in_deck.append(defense_card)
 	var head_shield = card_manager.create_head_shield_card()
 	cards_in_deck.append(head_shield)
+	var overloaded_punch = card_manager.create_overloaded_punch_card()
+	cards_in_deck.append(overloaded_punch)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	

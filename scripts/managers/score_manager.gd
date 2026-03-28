@@ -70,7 +70,7 @@ func process_all_player_commands() -> void:
 		if not card:
 			continue
 
-		# Remember whether the slot was powered BEFORE this card runs.
+		# Remember the slot state BEFORE this card runs.
 		var had_powered_before: bool = slot.has_upgrade(Types.SlotUpgrade.POWERED)
 
 		# Provide context about the previously executed card to each card
@@ -78,6 +78,7 @@ func process_all_player_commands() -> void:
 
 		# Execute once
 		await process_single_command(card)
+		slot.was_used_this_turn = true
 
 		# If the slot was powered before this execution, execute the card a second time and consume the upgrade
 		if had_powered_before:
@@ -88,7 +89,23 @@ func process_all_player_commands() -> void:
 		# After all executions for this slot, mark this card as the previous for the next slot
 		previous_card = card
 
+	# Clear burn on slots that weren't used this turn, then reset tracking
+	for slot in slots:
+		if slot.has_upgrade(Types.SlotUpgrade.BURNED) and not slot.was_used_this_turn:
+			slot.remove_upgrade(Types.SlotUpgrade.BURNED)
+			slot.burn_amount = 0
+	for slot in slots:
+		slot.was_used_this_turn = false
+
 	command_zone.discard_command_cards()
+
+
+func process_turn_start_burn() -> void:
+	var slots: Array[Slot] = command_zone.get_slots_in_command_zone()
+	for slot in slots:
+		if slot.has_upgrade(Types.SlotUpgrade.BURNED):
+			await slot.play_burn_animation()
+			await player.player_take_burn_damage(slot.burn_amount)
 
 
 func process_single_command(card: Card) -> void:

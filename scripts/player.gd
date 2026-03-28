@@ -147,6 +147,24 @@ func flash_damage():
 
 	return t.finished
 
+func player_take_burn_damage(amount: int) -> void:
+	if amount <= 0:
+		return
+	# Burn bypasses shield — it is internal damage from the slot itself
+	player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
+	update_player_hp_display()
+	await flash_burn()
+	player_shake_animation()
+
+
+func flash_burn() -> void:
+	var t := create_tween()
+	var original := player_sprite.modulate
+	t.tween_property(player_sprite, "modulate", Color(1.0, 0.55, 0.05, 1.0), 0.08)
+	t.tween_property(player_sprite, "modulate", original, 0.18)
+	await t.finished
+
+
 func _on_do_player_damage_button_pressed() -> void:
 	player_take_damage(3)
 
