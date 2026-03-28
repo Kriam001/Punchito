@@ -46,6 +46,23 @@ const DEFINITIONS: Dictionary = {
 		"description": "Burning deals damage at the beginning of the turn. It clears at the end of the turn if no card was executed there.",
 		"color": Color(1.0, 0.5, 0.1, 1.0),
 		"pattern": "Burn(?:\\s+x\\d+)?"
+	},
+	"Purge": {
+		"description": "This card is unusable for the rest of the combat when used.",
+		"color": Color(0.7, 0.7, 0.7, 1.0),
+		"pattern": "Purge[sd]?"
+	},
+	"Opener": {
+		"description": "Bonus effect triggers if this is the first card executed this turn.",
+		"color": Color(0.3, 1.0, 0.5, 1.0)
+	},
+	"Finisher": {
+		"description": "Bonus effect triggers if this is the last card executed this turn.",
+		"color": Color(1.0, 0.25, 0.25, 1.0)
+	},
+	"Node": {
+		"description": "Bonus effect triggers if there is a card executed both before and after this one this turn.",
+		"color": Color(0.4, 0.8, 1.0, 1.0)
 	}
 }
 

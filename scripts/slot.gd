@@ -77,7 +77,7 @@ func update_upgrades_display() -> void:
 		var color := Color(1, 1, 1)
 		match upg:
 			Types.SlotUpgrade.POWERED:
-				text = "Potenciado"
+				text = "Powered"
 				color = Color(0.6, 1.0, 0.6)
 			Types.SlotUpgrade.BURNED:
 				text = "Burning x%d" % burn_amount

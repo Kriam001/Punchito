@@ -5,7 +5,7 @@ var punch_animation: PunchAnimation = PunchAnimation.new()
 
 func _init():
 	card_name = "Overloaded punch"
-	effect_text = "Deals 10 damage. Applies Burn x3 to this slot."
+	effect_text = "Deals 10 damage. \nBurn x3."
 	damage = 10
 	card_type = Types.CardSlotType.ARM
 

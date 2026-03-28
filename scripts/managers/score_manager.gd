@@ -64,6 +64,18 @@ func process_all_player_commands() -> void:
 	for card in command_zone.get_command_cards_in_slots():
 		card.set_interaction_enabled(false)
 	var slots: Array[Slot] = command_zone.get_slots_in_command_zone()
+
+	# Mark opener and finisher context on the first and last cards to be executed
+	var filled_slots: Array[Slot] = []
+	for slot in slots:
+		if slot.get_command_card():
+			filled_slots.append(slot)
+	if filled_slots.size() > 0:
+		filled_slots[0].get_command_card().is_opener = true
+		filled_slots[filled_slots.size() - 1].get_command_card().is_finisher = true
+	for i in range(1, filled_slots.size() - 1):
+		filled_slots[i].get_command_card().is_node = true
+
 	var previous_card: Card = null
 	for slot in slots:
 		var card: Card = slot.get_command_card()

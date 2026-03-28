@@ -5,9 +5,9 @@ var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").ne
 
 func _init():
     card_name = "Head protection"
-    effect_text = "Grants 3 shield. 
-    Slot bonus: empowers the slot."
+    effect_text = "Grants 3 shield. \nSlot bonus: empowers the slot. \nPurge."
     card_type = Types.CardSlotType.HEAD
+    purge = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):
     var shield_amount := 3

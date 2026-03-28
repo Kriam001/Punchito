@@ -5,8 +5,7 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
 	card_name = "Protecting shield"
-	effect_text = "Grants 5 shield. 
-	Slot bonus: +2 extra shield."
+	effect_text = "Grants 5 shield. \nSlot bonus: +2 extra shield. \nOpener: +5 extra shield."
 	shield = 5
 	card_type = Types.CardSlotType.ARM
 	
@@ -16,6 +15,8 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 	if has_bonus():
 		effective_shield += 2
 		print("WOMBO COMBO")
+	if is_opener:
+		effective_shield += 5
 	print("Habilidad especial de defensa del jugador ", _player.name)
 	print("Es de tipo: ", card_type)
 	print("Hace un escudo de: ", effective_shield)

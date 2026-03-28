@@ -4,8 +4,7 @@ var kick_animation = preload("res://scripts/animations/KickAnimation.gd").new()
 
 func _init():
     card_name = "Powered kick"
-    effect_text = "Deals 2 damage. 
-    Combo (ARM): +2 extra damage." 
+    effect_text = "Deals 2 damage. \nCombo (ARM): +2 extra damage." 
     #Slot bonus: +1 extra damage."
     damage = 2
     card_type = Types.CardSlotType.LEG

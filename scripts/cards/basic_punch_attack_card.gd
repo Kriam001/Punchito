@@ -5,8 +5,7 @@ var punch_animation: PunchAnimation = PunchAnimation.new()
 
 func _init():
 	card_name = "Strong punch"
-	effect_text = "Deals 6 damage. 
-	Slot bonus: +2 extra damage."
+	effect_text = "Deals 6 damage. \nSlot bonus: +2 extra damage. \nFinisher: +5 extra damage."
 	damage = 6
 	card_type = Types.CardSlotType.ARM
 
@@ -16,6 +15,8 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 	if has_bonus():
 		effective_punch += 2
 		print("WOMBO COMBO")
+	if is_finisher:
+		effective_punch += 5
 	print("Habilidad especial de puñetazo del jugador ", _player.name, " al enemigo ", _enemy.name)
 	print("Es de tipo: ", card_type)
 	print("Hace un daño de: ", effective_punch)

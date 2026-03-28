@@ -32,11 +32,13 @@ var damage: int = 0
 var force: int = 0
 var uppercut_bonus: int = 0
 var shield: int = 0
+var purge: bool = false
 
-# Context from previous executed card during a command sequence.
-# This value is set by ScoreManager before executing the card so cards
-# can inspect what was played right before them.
+# Context set by ScoreManager before executing each card in a sequence.
 var previous_executed_card: Card = null
+var is_opener: bool = false    # true if this is the first card executed this turn
+var is_finisher: bool = false  # true if this is the last card executed this turn
+var is_node: bool = false      # true if there is a card both before and after this one
 
 func set_previous_executed_card(prev: Card) -> void:
 	previous_executed_card = prev

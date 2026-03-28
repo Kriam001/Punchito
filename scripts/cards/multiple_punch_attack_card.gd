@@ -5,8 +5,7 @@ var punch_animation: PunchAnimation = PunchAnimation.new()
 
 func _init():
 	card_name = "Multiple punch"
-	effect_text = "Deals 3 damage twice. 
-	Slot bonus: +1 extra damage on each punch."
+	effect_text = "Deals 3 damage twice. \nSlot bonus: +1 extra damage on each punch."
 	damage = 3
 	card_type = Types.CardSlotType.ARM
 
