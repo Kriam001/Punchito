@@ -15,8 +15,8 @@ var flash_tween: Tween
 
 #Combo display
 var combo_count: int = 0
-var combo_label: Label
 var combo_tween: Tween
+@onready var combo_label: Label = $ComboLabel
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
@@ -29,16 +29,6 @@ func _ready() -> void:
 	enemy_original_position = global_position
 	player = get_parent().get_node("Player")
 	set_enemy_initial_health()
-	_create_combo_label()
-
-
-func _create_combo_label() -> void:
-	combo_label = Label.new()
-	combo_label.visible = false
-	combo_label.add_theme_font_size_override("font_size", 22)
-	combo_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1, 1.0))
-	combo_label.position = Vector2(60, -60)
-	add_child(combo_label)
 
 
 func update_combo_display() -> void:
