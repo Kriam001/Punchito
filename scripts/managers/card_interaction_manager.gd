@@ -74,7 +74,7 @@ func _on_card_added_to_hand(card: Card) -> void:
 
 
 func _on_card_hovered(card: Card) -> void:
-	if _hover_blocked:
+	if _hover_blocked and card.current_slot == null:
 		return
 	hovered_cards.append(card)
 	var top_card = get_top_card(hovered_cards)
@@ -83,7 +83,7 @@ func _on_card_hovered(card: Card) -> void:
 
 func _on_card_unhovered(card: Card) -> void:
 	hovered_cards.erase(card)
-	if _hover_blocked:
+	if _hover_blocked and card.current_slot == null:
 		return
 	card.unhighlight()
 	var top_card = get_top_card(hovered_cards)
