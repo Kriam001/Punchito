@@ -26,11 +26,6 @@ func card_special_effect(_player: Player, _enemy: Enemy):
     # Prepare parameters for the animation and execute it (the animation applies the damage)
     var params: Dictionary = {
         "damage": final_damage,
-        "attack_distance": 120.0,
-        "attack_speed": 0.12,
-        "hit_duration": 0.2,
-        "jump_height": 20.0,
-        "tilt_angle": 0.3
     }
 
     await kick_animation.play(_player, _enemy, params)

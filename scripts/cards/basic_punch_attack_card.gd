@@ -26,10 +26,6 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 
 	var params: Dictionary = {
 		"damage": final_damage,
-		"attack_distance": 100.0,
-		"attack_speed": 0.12,
-		"hit_duration": 0.2,
-		"hit_distance": 12.0
 	}
 
 	await punch_animation.play(_player, _enemy, params)

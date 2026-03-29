@@ -14,11 +14,11 @@ class_name FlurryAnimation
 func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var damage: int = params.get("damage", 1)
 	var burst_count: int = params.get("burst_count", 1)
-	var attack_distance: float = params.get("attack_distance", 80.0)
-	var attack_speed: float = params.get("attack_speed", 0.12)
-	var hit_duration: float = params.get("hit_duration", 0.12)
-	var hit_distance: float = params.get("hit_distance", 12.0)
-	var burst_pause: float = params.get("burst_pause", 0.15)
+	var attack_distance: float = params.get("attack_distance", AnimationConfig.PUNCH_ATTACK_DISTANCE)
+	var attack_speed: float = params.get("attack_speed", AnimationConfig.ATTACK_SPEED)
+	var hit_duration: float = params.get("hit_duration", AnimationConfig.HIT_DURATION)
+	var hit_distance: float = params.get("hit_distance", AnimationConfig.PUNCH_HIT_DISTANCE)
+	var burst_pause: float = params.get("burst_pause", AnimationConfig.BURST_PAUSE)
 
 	# 1. Advance to combat range once
 	var advance_tween := player.create_tween()
@@ -38,10 +38,10 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 			# Quick lunge forward with slight tilt
 			hit_tween.set_parallel(false)
 			hit_tween.tween_property(player, "position:x",
-				combat_x + hit_distance, hit_duration * 0.175) \
+				combat_x + hit_distance, hit_duration * 0.15) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			hit_tween.tween_property(player, "rotation",
-				deg_to_rad(tilt_dir * 5.0), hit_duration * 0.175) \
+				deg_to_rad(tilt_dir * 5.0), hit_duration * 0.15) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 			# Deal 1 damage on impact
@@ -53,10 +53,10 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 
 			# Return to combat position
 			hit_tween.tween_property(player, "position:x",
-				combat_x, hit_duration * 0.3) \
+				combat_x, hit_duration * 0.15) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 			hit_tween.tween_property(player, "rotation",
-				0.0, hit_duration * 0.3) \
+				0.0, hit_duration * 0.15) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 			await hit_tween.finished

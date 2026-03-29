@@ -13,6 +13,11 @@ var enemy_original_position: Vector2
 var tween: Tween
 var flash_tween: Tween
 
+#Combo display
+var combo_count: int = 0
+var combo_label: Label
+var combo_tween: Tween
+
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
@@ -24,6 +29,32 @@ func _ready() -> void:
 	enemy_original_position = global_position
 	player = get_parent().get_node("Player")
 	set_enemy_initial_health()
+	_create_combo_label()
+
+
+func _create_combo_label() -> void:
+	combo_label = Label.new()
+	combo_label.visible = false
+	combo_label.add_theme_font_size_override("font_size", 22)
+	combo_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1, 1.0))
+	combo_label.position = Vector2(60, -60)
+	add_child(combo_label)
+
+
+func update_combo_display() -> void:
+	combo_label.text = "Combo x%d" % combo_count
+	combo_label.visible = true
+	if combo_tween and combo_tween.is_running():
+		combo_tween.kill()
+	combo_label.scale = Vector2(1.4, 1.4)
+	combo_tween = create_tween()
+	combo_tween.tween_property(combo_label, "scale", Vector2(1.0, 1.0), 0.2) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func reset_combo() -> void:
+	combo_count = 0
+	combo_label.visible = false
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -50,6 +81,8 @@ func set_enemy_initial_health():
 	
 
 func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
+	combo_count += amount
+	update_combo_display()
 	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 	enemy_health_bar.value = enemy_current_hp
 	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)

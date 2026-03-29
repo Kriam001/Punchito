@@ -119,7 +119,7 @@ func _on_start_combat_button_pressed() -> void:
 		s.queue_free()
 
 	# Randomize slot order each combat
-	var slot_order = [Types.CardSlotType.HEAD, Types.CardSlotType.LEG, Types.CardSlotType.ARM]
+	var slot_order = [Types.CardSlotType.NOTHING, Types.CardSlotType.NOTHING, Types.CardSlotType.ARM]
 	slot_order.shuffle()
 	for t in slot_order:
 		var slot = slot_manager.create_slot(t)
