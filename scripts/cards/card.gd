@@ -324,6 +324,10 @@ func _on_area_2d_input_event(_viewport: Node, event: InputEvent, _shape_idx: int
 
 
 func start_drag(_mouse_pos: Vector2) -> void:
+	if tween and tween.is_running():
+		tween.kill()
+	card_being_showed = false
+	global_position = initial_position_before_showing_card
 	is_dragging = true
 	#drag_offset = mouse_pos - global_position
 	drag_offset = get_card_size() / 2
