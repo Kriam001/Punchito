@@ -11,6 +11,7 @@ var pending_death: bool = false
 #Enemy animation parameters
 var enemy_original_position: Vector2
 var tween: Tween
+var flash_tween: Tween
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
@@ -48,45 +49,45 @@ func set_enemy_initial_health():
 	enemy_health_bar.add_theme_stylebox_override("fill", fill_style)
 	
 
-func enemy_take_damage(amount: int) -> void:
+func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 	enemy_health_bar.value = enemy_current_hp
 	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
 	# Visual feedback: flash red and shake
 	flash_damage()
-	await enemy_shake_animation()
+	await enemy_shake_animation(shake_speed)
 
 	# Check death — mark pending but do NOT die immediately. The CombatManager will finalize after the player's sequence ends.
 	if enemy_current_hp == 0:
 		pending_death = true
 
 
-func enemy_shake_animation():
+func enemy_shake_animation(shake_speed: float = 0.05) -> void:
 	if tween and tween.is_running():
-		tween.kill() # por si ya se estaba sacudiendo
-	
+		tween.kill()
+
 	tween = create_tween()
-	
-	var shake_strength: float = 10.0 # cuánto se mueve
-	var shake_speed: float = 0.05 # duración de cada sacudida
-	
-	# Movimientos rápidos izquierda/derecha y vuelta al centro
+
+	var shake_strength: float = 10.0
+
 	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength, shake_speed)
 	tween.tween_property(self, "position:x", enemy_original_position.x - shake_strength, shake_speed)
 	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength / 2, shake_speed)
 	tween.tween_property(self, "position", enemy_original_position, shake_speed)
-	
+
 	await tween.finished
 
 
 func flash_damage():
 	# Short red tint on enemy sprite when damaged
-	var t = create_tween()
-	var original = enemy_sprite.modulate
-	t.tween_property(enemy_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), 0.08)
-	t.tween_property(enemy_sprite, "modulate", original, 0.14)
+	if flash_tween and flash_tween.is_running():
+		flash_tween.kill()
+	enemy_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	flash_tween = create_tween()
+	flash_tween.tween_property(enemy_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), 0.05)
+	flash_tween.tween_property(enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.06)
 
-	return t.finished
+	return flash_tween.finished
 
 
 func is_pending_death() -> bool:

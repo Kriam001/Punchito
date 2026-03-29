@@ -1,11 +1,12 @@
 extends Card
 class_name MultiplePunchAttackCard
 
-var punch_animation: PunchAnimation = PunchAnimation.new()
+#var punch_animation: PunchAnimation = PunchAnimation.new()
+var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Multiple punch"
-	effect_text = "Deals 3 damage twice. \nSlot bonus: +1 extra damage on each punch."
+	effect_text = "Punches 3 times twice. \nSlot bonus: +1 extra punch on each burst."
 	damage = 3
 	card_type = Types.CardSlotType.ARM
 
@@ -24,12 +25,12 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 
 	var params: Dictionary = {
 		"damage": final_damage,
-		"punch_number": punch_number,
+		"burst_count": punch_number,
 		"attack_distance": 100.0,
 		"attack_speed": 0.12,
-		"impact_speed": 0.06,
-		"shake_strength": 10.0,
-		"tilt_angle": 8.0
+		"hit_duration": 0.2,
+		"hit_distance": 12.0,
+		"burst_pause": 0.15
 	}
 
 	await punch_animation.play(_player, _enemy, params)

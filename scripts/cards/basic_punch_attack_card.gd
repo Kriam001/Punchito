@@ -1,12 +1,13 @@
 extends Card
 class_name BasicPunchAttackCard
 
-var punch_animation: PunchAnimation = PunchAnimation.new()
+#var punch_animation: PunchAnimation = PunchAnimation.new()
+var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Strong punch"
-	effect_text = "Deals 6 damage. \nSlot bonus: +2 extra damage. \nFinisher: +5 extra damage."
-	damage = 6
+	effect_text = "Punches 4 times. \nSlot bonus: +2 extra punches. \nFinisher: +5 extra punches."
+	damage = 4
 	card_type = Types.CardSlotType.ARM
 
 func card_special_effect(_player: Player, _enemy: Enemy):
@@ -27,9 +28,8 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 		"damage": final_damage,
 		"attack_distance": 100.0,
 		"attack_speed": 0.12,
-		"impact_speed": 0.06,
-		"shake_strength": 10.0,
-		"tilt_angle": 8.0
+		"hit_duration": 0.2,
+		"hit_distance": 12.0
 	}
 
 	await punch_animation.play(_player, _enemy, params)

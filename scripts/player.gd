@@ -140,10 +140,8 @@ func flash_damage():
 	# Creates a short red flash on the sprite to indicate damage.
 	# Returns a yieldable state so callers can `await` it if needed.
 	var t = create_tween()
-	var original = player_sprite.modulate
-	# Quick red tint then back
 	t.tween_property(player_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), 0.08)
-	t.tween_property(player_sprite, "modulate", original, 0.14)
+	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.14)
 
 	return t.finished
 
@@ -159,9 +157,8 @@ func player_take_burn_damage(amount: int) -> void:
 
 func flash_burn() -> void:
 	var t := create_tween()
-	var original := player_sprite.modulate
 	t.tween_property(player_sprite, "modulate", Color(1.0, 0.55, 0.05, 1.0), 0.08)
-	t.tween_property(player_sprite, "modulate", original, 0.18)
+	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
 	await t.finished
 
 

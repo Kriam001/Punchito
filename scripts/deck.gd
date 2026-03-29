@@ -17,16 +17,15 @@ func _ready() -> void:
 
 func create_deck():
 	cards_in_deck.clear()
-	for i in range(4):
-		var attack_card = card_manager.create_basic_punch_attack_card()
-		cards_in_deck.append(attack_card)
-	for i in range(4):
-		var defense_card = card_manager.create_basic_defense_card()
-		cards_in_deck.append(defense_card)
-	var head_shield = card_manager.create_head_shield_card()
-	cards_in_deck.append(head_shield)
-	var overloaded_punch = card_manager.create_overloaded_punch_card()
-	cards_in_deck.append(overloaded_punch)
+	for i in range(2):
+		cards_in_deck.append(card_manager.create_basic_punch_attack_card())
+		cards_in_deck.append(card_manager.create_multiple_punch_attack_card())
+		cards_in_deck.append(card_manager.create_basic_defense_card())
+		cards_in_deck.append(card_manager.create_powered_kick_card())
+		cards_in_deck.append(card_manager.create_scrap_shield_card())
+		cards_in_deck.append(card_manager.create_evasive_kick_card())
+		cards_in_deck.append(card_manager.create_head_shield_card())
+		cards_in_deck.append(card_manager.create_overloaded_punch_card())
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	
