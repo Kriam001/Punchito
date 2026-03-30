@@ -346,17 +346,21 @@ func stop_drag() -> void:
 func _on_card_playable_area_area_entered(area: Area2D) -> void:
 	if not is_dragging:
 		return
+	var potential_card = area.get_parent().get_parent()
+	if potential_card is Card and potential_card.current_slot != null:
+		return
 	if area.is_in_group("SlotZone"):
 		release_zone = area
 		highlight2()
 	elif area.is_in_group("HandZone"):
 		release_zone = area
-	else:
-		release_zone = default_release_zone
 
 
 func _on_card_playable_area_area_exited(area: Area2D) -> void:
 	if not is_dragging:
+		return
+	var potential_card = area.get_parent().get_parent()
+	if potential_card is Card and potential_card.current_slot != null:
 		return
 	if release_zone == area:
 		highlight()

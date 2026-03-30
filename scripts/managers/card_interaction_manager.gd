@@ -74,6 +74,8 @@ func _on_card_added_to_hand(card: Card) -> void:
 
 
 func _on_card_hovered(card: Card) -> void:
+	if is_a_card_being_dragged:
+		return
 	if _hover_blocked and card.current_slot == null:
 		return
 	hovered_cards.append(card)
@@ -83,6 +85,8 @@ func _on_card_hovered(card: Card) -> void:
 
 func _on_card_unhovered(card: Card) -> void:
 	hovered_cards.erase(card)
+	if is_a_card_being_dragged:
+		return
 	if _hover_blocked and card.current_slot == null:
 		return
 	card.unhighlight()
@@ -110,20 +114,63 @@ func _on_card_drag_ended(card: Card) -> void:
 	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
 		var slot: Slot = card.release_zone.get_parent().get_parent()
 		var slot_index: int = command_zone.get_slot_index(slot)
-
-		card.reparent(slot)
-		
-		var slot_global_pos: Vector2 = slot.global_position
-		var slot_size: Vector2 = slot.get_slot_size()
+		var displaced_card: Card = slot.command_card
 		var card_size: Vector2 = card.get_card_size()
-		
-		card.global_position = slot_global_pos + (slot_size / 2) - (card_size / 2)
-		card.z_index = 100
-		card.current_slot = slot
-		slot.command_card = card
-		
-		print("Carta jugada: ", card.card_name, " -> Colocada en slot indice: ", slot_index)
-		
+
+		if displaced_card != null and displaced_card != card:
+			if card.current_slot != null:
+				# Slot → occupied Slot: swap both cards with animation
+				var source_slot: Slot = card.current_slot
+				var target_for_card: Vector2 = slot.global_position + (slot.get_slot_size() / 2.0) - (card_size / 2.0)
+				var target_for_displaced: Vector2 = source_slot.global_position + (source_slot.get_slot_size() / 2.0) - (card_size / 2.0)
+
+				card.reparent(slot)
+				card.z_index = 100
+				card.current_slot = slot
+				slot.command_card = card
+
+				displaced_card.reparent(source_slot)
+				displaced_card.z_index = 100
+				displaced_card.current_slot = source_slot
+				source_slot.command_card = displaced_card
+
+				var t1 := slot.create_tween()
+				t1.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				t1.tween_property(card, "global_position", target_for_card, 0.2)
+
+				var t2 := source_slot.create_tween()
+				t2.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				t2.tween_property(displaced_card, "global_position", target_for_displaced, 0.2)
+
+			else:
+				# Hand → occupied Slot: displaced card flies back to hand at the dragged card's old position
+				var pre_idx: int = hand_zone._pre_drag_child_index
+
+				card.reparent(slot)
+				card.global_position = slot.global_position + (slot.get_slot_size() / 2.0) - (card_size / 2.0)
+				card.z_index = 100
+				card.current_slot = slot
+				slot.command_card = card
+
+				# Reparent displaced card to hand at the same index the dragged card occupied
+				displaced_card.reparent(hand_zone)
+				if pre_idx >= 0:
+					hand_zone.move_child(displaced_card, min(pre_idx, hand_zone.get_child_count() - 1))
+				hand_zone.card_added_to_hand.emit(displaced_card)
+				displaced_card.current_slot = null
+				# Place displaced card at the slot's position in hand_zone local space so
+				# update_hand_positions(0.2) below animates it flying from slot to hand
+				displaced_card.position = hand_zone.to_local(slot.global_position + slot.get_slot_size() / 2.0) - card_size / 2.0
+
+		else:
+			# Empty slot: place card normally
+			card.reparent(slot)
+			card.global_position = slot.global_position + (slot.get_slot_size() / 2.0) - (card_size / 2.0)
+			card.z_index = 100
+			card.current_slot = slot
+			slot.command_card = card
+			print("Carta jugada: ", card.card_name, " -> Colocada en slot indice: ", slot_index)
+
 	elif card.release_zone and card.release_zone.is_in_group("HandZone"):
 		if card.get_parent() != hand_zone:
 			card.reparent(hand_zone)
