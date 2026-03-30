@@ -5,10 +5,26 @@ extends CanvasLayer
 @onready var slot_manager: SlotManager = $SlotManager
 @onready var draw_count_label: Label = $PileDisplays/DrawPile/DrawCountLabel
 @onready var discard_count_label: Label = $PileDisplays/DiscardPile/DiscardCountLabel
+@onready var combat_manager: Node = $CombatManager
 
 func _ready() -> void:
 	deck.pile_counts_changed.connect(_on_pile_counts_changed)
 	_on_pile_counts_changed(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
+	combat_manager.combat_ended.connect(_on_combat_ended)
+
+
+func _on_combat_ended(result: String) -> void:
+	if result != "victory":
+		return
+	var reward := RewardScreen.new()
+	add_child(reward)
+	reward.reward_done.connect(_on_reward_done)
+
+
+func _on_reward_done(chosen_path: String) -> void:
+	if chosen_path != "":
+		GameState.add_card(chosen_path)
+	get_tree().reload_current_scene()
 
 
 func _on_pile_counts_changed(draw_count: int, discard_count: int) -> void:

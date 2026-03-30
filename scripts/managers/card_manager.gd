@@ -1,6 +1,17 @@
 extends Node
 class_name CardManager
 
+const ALL_CARD_SCENES: Array = [
+	"res://scenes/cards/basic_punch_attack_card.tscn",
+	"res://scenes/cards/multiple_punch_attack_card.tscn",
+	"res://scenes/cards/basic_defense_card.tscn",
+	"res://scenes/cards/powered_kick_card.tscn",
+	"res://scenes/cards/scrap_shield_card.tscn",
+	"res://scenes/cards/evasive_kick_card.tscn",
+	"res://scenes/cards/head_shield_card.tscn",
+	"res://scenes/cards/overloaded_punch_card.tscn",
+]
+
 @export var basic_punch_attacK_card: PackedScene
 @export var multiple_punch_attack_card: PackedScene
 @export var basic_defense_card: PackedScene
@@ -14,8 +25,8 @@ var all_cards: Array[Card]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	create_cards()
-	
-	
+
+
 func create_cards():
 	all_cards.append(create_basic_punch_attack_card())
 	all_cards.append(create_basic_defense_card())
@@ -26,18 +37,21 @@ func create_cards():
 
 
 func create_basic_punch_attack_card():
-	var attack_card = basic_punch_attacK_card.instantiate()
-	return attack_card
-	
+	var card = basic_punch_attacK_card.instantiate()
+	card.scene_path = "res://scenes/cards/basic_punch_attack_card.tscn"
+	return card
+
 
 func create_multiple_punch_attack_card():
-	var multiple_attack_card = multiple_punch_attack_card.instantiate()
-	return multiple_attack_card
+	var card = multiple_punch_attack_card.instantiate()
+	card.scene_path = "res://scenes/cards/multiple_punch_attack_card.tscn"
+	return card
 
 
 func create_basic_defense_card():
-	var defense_card = basic_defense_card.instantiate()
-	return defense_card
+	var card = basic_defense_card.instantiate()
+	card.scene_path = "res://scenes/cards/basic_defense_card.tscn"
+	return card
 
 
 func create_powered_kick_card():
@@ -45,6 +59,7 @@ func create_powered_kick_card():
 	if scene == null:
 		scene = load("res://scenes/cards/powered_kick_card.tscn")
 	var card = scene.instantiate()
+	card.scene_path = "res://scenes/cards/powered_kick_card.tscn"
 	return card
 
 
@@ -53,6 +68,7 @@ func create_scrap_shield_card():
 	if scene == null:
 		scene = load("res://scenes/cards/scrap_shield_card.tscn")
 	var card = scene.instantiate()
+	card.scene_path = "res://scenes/cards/scrap_shield_card.tscn"
 	return card
 
 
@@ -61,6 +77,7 @@ func create_evasive_kick_card():
 	if scene == null:
 		scene = load("res://scenes/cards/evasive_kick_card.tscn")
 	var card = scene.instantiate()
+	card.scene_path = "res://scenes/cards/evasive_kick_card.tscn"
 	return card
 
 
@@ -69,6 +86,7 @@ func create_head_shield_card():
 	if scene == null:
 		scene = load("res://scenes/cards/head_shield_card.tscn")
 	var card = scene.instantiate()
+	card.scene_path = "res://scenes/cards/head_shield_card.tscn"
 	return card
 
 
@@ -77,4 +95,5 @@ func create_overloaded_punch_card():
 	if scene == null:
 		scene = load("res://scenes/cards/overloaded_punch_card.tscn")
 	var card = scene.instantiate()
+	card.scene_path = "res://scenes/cards/overloaded_punch_card.tscn"
 	return card

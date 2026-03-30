@@ -25,6 +25,7 @@ var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
 #Card visual and combat values
+var scene_path: String = ""
 var card_name: String = "Carta Genérica"
 var times_used: int = 0
 var effect_text: String = "Hace algo especial"

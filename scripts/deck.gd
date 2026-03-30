@@ -17,15 +17,26 @@ func _ready() -> void:
 
 func create_deck():
 	cards_in_deck.clear()
-	for i in range(2):
-		cards_in_deck.append(card_manager.create_basic_punch_attack_card())
-		cards_in_deck.append(card_manager.create_multiple_punch_attack_card())
-		cards_in_deck.append(card_manager.create_basic_defense_card())
-		cards_in_deck.append(card_manager.create_powered_kick_card())
-		cards_in_deck.append(card_manager.create_scrap_shield_card())
-		cards_in_deck.append(card_manager.create_evasive_kick_card())
-		cards_in_deck.append(card_manager.create_head_shield_card())
-		cards_in_deck.append(card_manager.create_overloaded_punch_card())
+	if GameState.is_initialized():
+		for path in GameState.deck_card_scenes:
+			var card: Card = load(path).instantiate()
+			card.scene_path = path
+			cards_in_deck.append(card)
+	else:
+		for i in range(2):
+			cards_in_deck.append(card_manager.create_basic_punch_attack_card())
+			cards_in_deck.append(card_manager.create_multiple_punch_attack_card())
+			cards_in_deck.append(card_manager.create_basic_defense_card())
+			cards_in_deck.append(card_manager.create_powered_kick_card())
+			cards_in_deck.append(card_manager.create_scrap_shield_card())
+			cards_in_deck.append(card_manager.create_evasive_kick_card())
+			cards_in_deck.append(card_manager.create_head_shield_card())
+			cards_in_deck.append(card_manager.create_overloaded_punch_card())
+		# Save the starting deck to GameState so it persists across scene reloads
+		var paths: Array[String] = []
+		for card in cards_in_deck:
+			paths.append(card.scene_path)
+		GameState.set_deck(paths)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	
