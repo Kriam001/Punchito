@@ -37,9 +37,9 @@ var purge: bool = false
 
 # Context set by ScoreManager before executing each card in a sequence.
 var previous_executed_card: Card = null
-var is_opener: bool = false    # true if this is the first card executed this turn
-var is_finisher: bool = false  # true if this is the last card executed this turn
-var is_node: bool = false      # true if there is a card both before and after this one
+var is_opener: bool = false # true if this is the first card executed this turn
+var is_finisher: bool = false # true if this is the last card executed this turn
+var is_node: bool = false # true if there is a card both before and after this one
 
 func set_previous_executed_card(prev: Card) -> void:
 	previous_executed_card = prev
@@ -112,7 +112,7 @@ func update_card_display():
 	name_label.text = card_name
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, 20)
 	effect_label.text = "[center]" + Keywords.apply_to_text(effect_text) + "[/center]"
-	effect_label.add_theme_font_size_override("normal_font_size", 13)
+	effect_label.add_theme_font_size_override("normal_font_size", 10)
 	effect_label.meta_underlined = false
 	_center_effect_label_vertically.call_deferred()
 
@@ -203,7 +203,7 @@ func adjust_font_for_label(label: Label, max_width: float, max_height: float, ma
 	"""
 	var min_font_size = 4
 	var current_font_size = max_font_size
-	var padding_ratio = 0.95  # Leave 5% padding
+	var padding_ratio = 0.95 # Leave 5% padding
 	
 	max_width *= padding_ratio
 	max_height *= padding_ratio
@@ -220,7 +220,6 @@ func adjust_font_for_label(label: Label, max_width: float, max_height: float, ma
 	# Use minimum font size if nothing else fits
 	label.add_theme_font_size_override("font_size", min_font_size)
 	label.custom_minimum_size = Vector2.ZERO
-
 
 
 func get_card_position() -> Vector2:
@@ -270,7 +269,7 @@ func show_card_in_hand() -> void:
 	var base_card_bg_bottom: float = initial_position_before_showing_card.y + card_bg_offset.y + get_card_size().y
 	var overflow_bottom: float = base_card_bg_bottom - viewport_rect.end.y
 	var target_final_pos = initial_position_before_showing_card - Vector2(0, overflow_bottom * 1.1)
-	tween.tween_property(self, "global_position", target_final_pos, 0.2)
+	tween.tween_property(self , "global_position", target_final_pos, 0.2)
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_OUT)
 	
@@ -284,7 +283,7 @@ func hide_showed_card_in_hand() -> void:
 	tween = create_tween()
 
 	#Goes back to the original Y position (X is handled by the spread system)
-	tween.tween_property(self, "global_position:y", initial_position_before_showing_card.y, 0.2)
+	tween.tween_property(self , "global_position:y", initial_position_before_showing_card.y, 0.2)
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN)
 	
@@ -310,11 +309,11 @@ func pulse_card() -> Tween:
 
 
 func _on_area_2d_mouse_entered() -> void:
-	card_hovered.emit(self)
+	card_hovered.emit(self )
 
 
 func _on_area_2d_mouse_exited() -> void:
-	card_unhovered.emit(self)
+	card_unhovered.emit(self )
 
 
 func _on_area_2d_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
@@ -333,7 +332,7 @@ func start_drag(_mouse_pos: Vector2) -> void:
 	#drag_offset = mouse_pos - global_position
 	drag_offset = get_card_size() / 2
 	z_index = 999
-	card_drag_started.emit(self)
+	card_drag_started.emit(self )
 	
 
 func stop_drag() -> void:
@@ -341,7 +340,7 @@ func stop_drag() -> void:
 		return
 	is_dragging = false
 	#z_index = 0
-	card_drag_ended.emit(self)
+	card_drag_ended.emit(self )
 
 
 func _on_card_playable_area_area_entered(area: Area2D) -> void:

@@ -3,7 +3,7 @@ class_name Enemy
 
 #Enemy logic values
 var enemy_name: String = "Enemigo genérico"
-var enemy_initial_hp: int = 20
+var enemy_initial_hp: int = 40
 var enemy_current_hp: int
 var enemy_attack: int = 12
 var pending_death: bool = false
@@ -93,10 +93,10 @@ func enemy_shake_animation(shake_speed: float = 0.05) -> void:
 
 	var shake_strength: float = 10.0
 
-	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength, shake_speed)
-	tween.tween_property(self, "position:x", enemy_original_position.x - shake_strength, shake_speed)
-	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength / 2, shake_speed)
-	tween.tween_property(self, "position", enemy_original_position, shake_speed)
+	tween.tween_property(self , "position:x", enemy_original_position.x + shake_strength, shake_speed)
+	tween.tween_property(self , "position:x", enemy_original_position.x - shake_strength, shake_speed)
+	tween.tween_property(self , "position:x", enemy_original_position.x + shake_strength / 2, shake_speed)
+	tween.tween_property(self , "position", enemy_original_position, shake_speed)
 
 	await tween.finished
 
@@ -139,7 +139,7 @@ func enemy_die() -> void:
 		tween.tween_property(enemy_health_label, "modulate:a", 0.0, duration)
 
 	# Sink
-	tween.tween_property(self, "position:y", 20.0, duration).as_relative()
+	tween.tween_property(self , "position:y", 20.0, duration).as_relative()
 
 	await tween.finished
 	queue_free()
@@ -158,11 +158,11 @@ func enemy_generic_attack_animation() -> void:
 	var tilt_angle := deg_to_rad(-8) # giro hacia la izquierda por ser enemigo (usar -8 si miras al otro lado)
 
 	# 1️⃣ Avanza hacia la izquierda (enemigo)
-	tween.tween_property(self, "position:x", enemy_original_position.x + attack_distance, attack_speed) \
+	tween.tween_property(self , "position:x", enemy_original_position.x + attack_distance, attack_speed) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	# 2️⃣ Giro al impactar (tilt) -- ocurre justo después de haber avanzado
-	tween.tween_property(self, "rotation", tilt_angle, impact_speed) \
+	tween.tween_property(self , "rotation", tilt_angle, impact_speed) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		
 	#Aqui se tiene que disparar la animacion del jugador al recibir daño
@@ -173,19 +173,19 @@ func enemy_generic_attack_animation() -> void:
 
 	# 3️⃣ Pequeño temblor/impacto relativo mientras está adelantado
 	#    Usamos .as_relative() para aplicar offsets respecto a la posición actual (adelantada).
-	tween.tween_property(self, "position:x", -shake_strength, impact_speed).as_relative() \
+	tween.tween_property(self , "position:x", -shake_strength, impact_speed).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "position:x", shake_strength * 2, impact_speed).as_relative() \
+	tween.tween_property(self , "position:x", shake_strength * 2, impact_speed).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "position:x", -shake_strength, impact_speed).as_relative() \
+	tween.tween_property(self , "position:x", -shake_strength, impact_speed).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	# 4️⃣ Vuelve la rotación a 0 antes de retroceder
-	tween.tween_property(self, "rotation", 0.0, impact_speed) \
+	tween.tween_property(self , "rotation", 0.0, impact_speed) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 	# 5️⃣ Retrocede a la posición original
-	tween.tween_property(self, "position:x", enemy_original_position.x, attack_speed * 1.5) \
+	tween.tween_property(self , "position:x", enemy_original_position.x, attack_speed * 1.5) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		
 	await tween.finished
