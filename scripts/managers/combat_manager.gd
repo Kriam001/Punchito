@@ -82,7 +82,9 @@ func combat_loop() -> void:
 func start_player_turn() -> void:
 	print("Comienza el turno del jugador.")
 	is_player_turn = true
-	get_parent().get_node("Player").reset_shield()
+	var player: Player = get_parent().get_node("Player")
+	player.reset_shield()
+	player.tick_statuses()
 	await score_manager.process_turn_start_burn()
 	await deck.draw_cards(5)
 
@@ -119,8 +121,7 @@ func _on_start_combat_button_pressed() -> void:
 		s.queue_free()
 
 	# Randomize slot order each combat
-	var slot_order = [Types.CardSlotType.NOTHING, Types.CardSlotType.NOTHING, Types.CardSlotType.ARM]
-	slot_order.shuffle()
+	var slot_order = [Types.CardSlotType.NOTHING, Types.CardSlotType.ARM, Types.CardSlotType.ARM]
 	for t in slot_order:
 		var slot = slot_manager.create_slot(t)
 		command_zone.add_slot_to_command_zone(slot)

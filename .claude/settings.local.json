@@ -10,7 +10,8 @@
       "Bash(for f:*)",
       "Bash(do echo:*)",
       "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/**)",
-      "Bash(done)"
+      "Bash(done)",
+      "WebSearch"
     ]
   }
 }

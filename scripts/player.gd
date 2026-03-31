@@ -19,9 +19,12 @@ var tween: Tween
 @onready var player_shield_bar: ProgressBar = $PlayerShieldBar
 @onready var player_health_label: Label = $PlayerHealthBar/PlayerHealthLabel
 @onready var player_shield_label: Label = $PlayerShieldBar/PlayerShieldLabel
+@onready var status_container: VBoxContainer = $StatusContainer
 @onready var enemy: Enemy
 @onready var player_sprite: Sprite2D = $PlayerSprite
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
+
+var active_statuses: Array[PlayerStatus] = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -29,6 +32,9 @@ func _ready() -> void:
 	enemy = get_parent().get_node("Enemy")
 	set_player_initial_health()
 	set_player_initial_shield()
+	# Pin the status container to the left of the player's fixed world position.
+	# top_level = true means it won't inherit the player's transform.
+	status_container.global_position = player_original_position + Vector2(-200, -104)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -160,6 +166,90 @@ func flash_burn() -> void:
 	t.tween_property(player_sprite, "modulate", Color(1.0, 0.55, 0.05, 1.0), 0.08)
 	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
 	await t.finished
+
+
+func add_status(status: PlayerStatus) -> void:
+	# If the same status type already exists, reset its duration instead of stacking
+	for existing in active_statuses:
+		if existing.status_name == status.status_name:
+			existing.duration = max(existing.duration, status.duration)
+			_update_status_display()
+			return
+	active_statuses.append(status)
+	status.on_applied(self)
+	_update_status_display()
+
+
+func remove_status(status_name: String) -> void:
+	for i in range(active_statuses.size()):
+		if active_statuses[i].status_name == status_name:
+			active_statuses[i].on_removed(self)
+			active_statuses.remove_at(i)
+			_update_status_display()
+			return
+
+
+func has_status(status_name: String) -> bool:
+	for s in active_statuses:
+		if s.status_name == status_name:
+			return true
+	return false
+
+
+func tick_statuses() -> void:
+	var expired: Array[String] = []
+	for s in active_statuses:
+		if s.tick():
+			expired.append(s.status_name)
+	for expired_name in expired:
+		remove_status(expired_name)
+	_update_status_display()
+
+
+func _update_status_display() -> void:
+	for child in status_container.get_children():
+		child.queue_free()
+	for s in active_statuses:
+		var panel := PanelContainer.new()
+		var stylebox := StyleBoxFlat.new()
+		stylebox.bg_color = Color(0.22, 0.22, 0.25, 1.0)
+		stylebox.border_width_left = 1
+		stylebox.border_width_right = 1
+		stylebox.border_width_top = 1
+		stylebox.border_width_bottom = 1
+		stylebox.border_color = s.color
+		panel.add_theme_stylebox_override("panel", stylebox)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		var margin := MarginContainer.new()
+		margin.add_theme_constant_override("margin_left", 4)
+		margin.add_theme_constant_override("margin_right", 4)
+		margin.add_theme_constant_override("margin_top", 2)
+		margin.add_theme_constant_override("margin_bottom", 2)
+		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(margin)
+
+		var vbox := VBoxContainer.new()
+		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_theme_constant_override("separation", 1)
+		margin.add_child(vbox)
+
+		var title := Label.new()
+		title.text = s.status_name + (" (%d)" % s.duration if s.duration >= 0 else "")
+		title.add_theme_color_override("font_color", s.color)
+		title.add_theme_font_size_override("font_size", 9)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_child(title)
+
+		var desc := Label.new()
+		desc.text = s.description
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(110, 0)
+		desc.add_theme_font_size_override("font_size", 8)
+		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vbox.add_child(desc)
+
+		status_container.add_child(panel)
 
 
 func _on_do_player_damage_button_pressed() -> void:

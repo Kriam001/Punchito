@@ -210,7 +210,7 @@ func _build_keyword_boxes() -> void:
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.custom_minimum_size = Vector2(110, 0)
 		var stylebox := StyleBoxFlat.new()
-		stylebox.bg_color = Color(0.1, 0.1, 0.1, 1.0)
+		stylebox.bg_color = Color(0.22, 0.22, 0.25, 1.0)
 		stylebox.border_width_left = 1
 		stylebox.border_width_right = 1
 		stylebox.border_width_top = 1
@@ -320,6 +320,12 @@ func highlight2():
 	# When entering a SlotZone, set the CardBackground to green
 	if card_background:
 		card_background.color = Color(0.4, 0.8, 0.0, 1.0)
+
+
+func highlight_forbidden():
+	# When hovering over a forbidden slot, set the CardBackground to red
+	if card_background:
+		card_background.color = Color(0.9, 0.1, 0.1, 1.0)
 	
 
 func unhighlight():
@@ -435,7 +441,11 @@ func _on_card_playable_area_area_entered(area: Area2D) -> void:
 		return
 	if area.is_in_group("SlotZone"):
 		release_zone = area
-		highlight2()
+		var slot: Slot = area.get_parent().get_parent()
+		if slot.is_crossed:
+			highlight_forbidden()
+		else:
+			highlight2()
 	elif area.is_in_group("HandZone"):
 		release_zone = area
 

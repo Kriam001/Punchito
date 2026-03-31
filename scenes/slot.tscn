@@ -43,6 +43,19 @@ offset_right = 104.0
 offset_bottom = 128.0
 mouse_filter = 2
 
+[node name="CrossOverlay" type="Label" parent="SlotRoot"]
+offset_left = -104.0
+offset_top = -128.0
+offset_right = 104.0
+offset_bottom = 128.0
+modulate = Color(1, 0.15, 0.15, 1)
+mouse_filter = 2
+visible = false
+theme_override_font_sizes/font_size = 96
+text = "✕"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="SlotZoneArea" type="Area2D" parent="SlotRoot" groups=["SlotZone"]]
 position = Vector2(-104, -128)
 collision_layer = 4

@@ -63,6 +63,11 @@ const DEFINITIONS: Dictionary = {
 	"Node": {
 		"description": "Bonus effect triggers if there is a card executed both before and after this one in the sequence.",
 		"color": Color(0.4, 0.8, 1.0, 1.0)
+	},
+	"Short-circuit": {
+		"description": "Cannot play cards on their matching slot type.",
+		"color": Color(0.3, 0.8, 1.0, 1.0),
+		"pattern": "Short-circuit(?:ed)?"
 	}
 }
 

@@ -9,7 +9,7 @@ signal card_added_to_hand(card: Card)
 
 var card_interaction_manager: CardInteractionManager
 
-var max_spacing: float  = 200.0
+var max_spacing: float = 200.0
 var hand_y: float
 var hand_y_offset: float = 20
 var screen_margin: float = 20.0
@@ -161,7 +161,7 @@ func spread_cards_from(hovered_card: Card) -> void:
 			continue
 		if not _base_x_positions.has(card):
 			_base_x_positions[card] = card.position.x
-		var offset_x: float = -gap_half if i < hovered_index else gap_half
+		var offset_x: float = - gap_half if i < hovered_index else gap_half
 		var t = create_tween()
 		t.set_trans(Tween.TRANS_SINE)
 		t.set_ease(Tween.EASE_OUT)
@@ -184,7 +184,6 @@ func restore_card_spread() -> void:
 		t.set_ease(Tween.EASE_IN)
 		t.tween_property(card, "position:x", _base_x_positions[card], 0.15)
 		_spread_tweens.append(t)
-
 
 
 func _compute_insert_index(dragged_card: Card) -> int:
@@ -212,7 +211,7 @@ func _apply_drag_spread() -> void:
 	for i in range(cards.size()):
 		if not _base_x_positions.has(cards[i]):
 			_base_x_positions[cards[i]] = cards[i].position.x
-		var offset_x: float = -gap_half if i < _drag_insert_index else gap_half
+		var offset_x: float = - gap_half if i < _drag_insert_index else gap_half
 		var t := create_tween()
 		t.set_trans(Tween.TRANS_SINE)
 		t.set_ease(Tween.EASE_OUT)
@@ -305,7 +304,7 @@ func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
 	var t := create_tween()
 	t.set_trans(Tween.TRANS_SINE)
 	t.set_ease(Tween.EASE_OUT)
-	t.tween_property(card, "position", target_pos, 0.3)
+	t.tween_property(card, "position", target_pos, 0.2)
 	await t.finished
 	if not is_instance_valid(card):
 		return
@@ -341,4 +340,3 @@ func _remove_card_from_hand_deferred(card: Card) -> void:
 func _on_check_z_index_pressed() -> void:
 	for c in get_cards_in_hand():
 		print(c.z_index)
-		

@@ -10,11 +10,13 @@ var _hover_blocked: bool = false
 
 var hand_zone: HandZone
 var command_zone: CommandZone
+var player: Player
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	hand_zone = get_parent().get_node("HandZone")
 	command_zone = get_parent().get_node("CommandZone")
+	player = get_parent().get_node("Player")
 	hand_zone.card_added_to_hand.connect(_on_card_added_to_hand)
 
 
@@ -108,9 +110,39 @@ func _on_card_drag_started(card: Card) -> void:
 		card.highlight2()
 	else:
 		card.highlight()
+	_update_crossed_slots(card)
+
+
+func _update_crossed_slots(card: Card) -> void:
+	var short_circuited: bool = player.has_status("Short-circuit")
+	for slot in command_zone.get_slots_in_command_zone():
+		var blocked: bool = short_circuited and card.card_type == slot.slot_type and slot.slot_type != Types.CardSlotType.NOTHING
+		slot.set_crossed(blocked)
+
+
+func _clear_crossed_slots() -> void:
+	for slot in command_zone.get_slots_in_command_zone():
+		slot.set_crossed(false)
 	
 	
 func _on_card_drag_ended(card: Card) -> void:
+	# Check the crossed state BEFORE clearing, then clear
+	var drop_blocked := false
+	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
+		var target_slot: Slot = card.release_zone.get_parent().get_parent()
+		drop_blocked = target_slot.is_crossed
+	_clear_crossed_slots()
+	# If trying to place on a crossed (blocked) slot, send back to hand
+	if drop_blocked:
+		if card.get_parent() != hand_zone:
+			card.reparent(hand_zone)
+		hand_zone.reinsert_card_in_hand(card)
+		card.current_slot = null
+		selected_card = null
+		card.unhighlight()
+		is_a_card_being_dragged = false
+		hand_zone.update_hand_positions(0.2)
+		return
 	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
 		var slot: Slot = card.release_zone.get_parent().get_parent()
 		var slot_index: int = command_zone.get_slot_index(slot)

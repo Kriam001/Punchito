@@ -14,6 +14,9 @@ var was_used_this_turn: bool = false
 @onready var slot_background: ColorRect = $SlotRoot/SlotBackground
 @onready var slot_background2: ColorRect = $SlotRoot/SlotBackground2
 @onready var upgrades_container: VBoxContainer = $SlotRoot/UpgradesContainer
+@onready var cross_overlay: Label = $SlotRoot/CrossOverlay
+
+var is_crossed: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -166,6 +169,11 @@ func play_burn_animation() -> void:
 	slot_tween.tween_property(slot_root, "modulate", Color(2.0, 0.7, 0.1, 1.0), 0.1)
 	slot_tween.tween_property(slot_root, "modulate", original_modulate, 0.25)
 	await slot_tween.finished
+
+
+func set_crossed(crossed: bool) -> void:
+	is_crossed = crossed
+	cross_overlay.visible = crossed
 
 
 func get_command_card() -> Card:
