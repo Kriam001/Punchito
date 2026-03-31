@@ -19,8 +19,7 @@ var default_release_zone: Area2D = null
 var current_slot: Slot = null
 var card_being_showed: bool = false
 var tween: Tween = null
-var _keyword_tooltip: PanelContainer
-var _keyword_tooltip_label: Label
+var _hovering_labels: int = 0
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
@@ -68,6 +67,7 @@ var total_animation_time: float
 @onready var card_effect_box: ColorRect = $CardRoot/CardEffectBox
 @onready var card_slot_bonus_box: ColorRect = $CardRoot/CardSlotBonusBox
 @onready var card_slot_bonus_label: RichTextLabel = $CardRoot/CardSlotBonusBox/CardSlotBonusLabel
+@onready var _keyword_tooltip_panel: HBoxContainer = $CardRoot/KeywordTooltipContainer
 
 
 func _ready() -> void:
@@ -81,11 +81,10 @@ func _ready() -> void:
 		release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
 		default_release_zone = release_zone
 	total_animation_time = up_time + down_time
-	_setup_keyword_tooltip()
-	effect_label.meta_hover_started.connect(_on_keyword_hover_started)
-	effect_label.meta_hover_ended.connect(_on_keyword_hover_ended)
-	card_slot_bonus_label.meta_hover_started.connect(_on_keyword_hover_started)
-	card_slot_bonus_label.meta_hover_ended.connect(_on_keyword_hover_ended)
+	effect_label.mouse_entered.connect(_on_text_label_mouse_entered)
+	effect_label.mouse_exited.connect(_on_text_label_mouse_exited)
+	card_slot_bonus_label.mouse_entered.connect(_on_text_label_mouse_entered)
+	card_slot_bonus_label.mouse_exited.connect(_on_text_label_mouse_exited)
 	update_card_display()
 	#card_z_index_before_showing = z_index
 
@@ -95,9 +94,6 @@ func _process(_delta: float) -> void:
 		return
 	if is_dragging:
 		global_position = get_global_mouse_position() - drag_offset
-	if _keyword_tooltip and _keyword_tooltip.visible:
-		var local_mouse := to_local(get_global_mouse_position())
-		_keyword_tooltip.position = local_mouse + Vector2(8.0, -_keyword_tooltip.size.y - 8.0)
 	
 
 #Virtual effect that is overwritten by every card subclass
@@ -173,35 +169,105 @@ func _center_slot_bonus_label_vertically() -> void:
 	card_slot_bonus_label.offset_top = max(0.0, (box_h - content_h) / 2.0)
 
 
-func _setup_keyword_tooltip() -> void:
-	_keyword_tooltip = PanelContainer.new()
-	_keyword_tooltip.z_index = 1000
-	_keyword_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_keyword_tooltip.visible = false
-	add_child(_keyword_tooltip)
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 6)
-	margin.add_theme_constant_override("margin_top", 4)
-	margin.add_theme_constant_override("margin_right", 6)
-	margin.add_theme_constant_override("margin_bottom", 4)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_keyword_tooltip.add_child(margin)
-	_keyword_tooltip_label = Label.new()
-	_keyword_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(_keyword_tooltip_label)
+func _build_keyword_boxes() -> void:
+	for child in _keyword_tooltip_panel.get_children():
+		child.queue_free()
 
+	# Collect keywords present in either text
+	var found: Array[String] = []
+	var combined := effect_text + " " + bonus_slot_effect
+	for keyword in Keywords.DEFINITIONS:
+		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
+		var pattern: String = entry.get("pattern", keyword)
+		var regex := RegEx.new()
+		regex.compile("(?i)" + pattern)
+		if regex.search(combined):
+			found.append(keyword)
 
-func _on_keyword_hover_started(meta: Variant) -> void:
-	var keyword := str(meta)
-	if not Keywords.DEFINITIONS.has(keyword):
+	if found.is_empty():
 		return
-	_keyword_tooltip_label.text = Keywords.DEFINITIONS[keyword]["description"]
-	_keyword_tooltip.visible = true
-	_keyword_tooltip.reset_size()
+
+	# Card height is 240px. Estimate each box height to decide when to start a new column.
+	# Estimate: title (~12px) + desc (~10px per line, ~12 chars/line at 100px wide, 8px font) + margins (8px) + separation (4px)
+	const MAX_COLUMN_HEIGHT := 230.0
+	const BOX_HEIGHT_ESTIMATE := 75.0
+
+	var current_col := _new_tooltip_column()
+	_keyword_tooltip_panel.add_child(current_col)
+	var col_height := 0.0
+
+	for keyword in found:
+		if col_height + BOX_HEIGHT_ESTIMATE > MAX_COLUMN_HEIGHT and col_height > 0.0:
+			current_col = _new_tooltip_column()
+			_keyword_tooltip_panel.add_child(current_col)
+			col_height = 0.0
+
+		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
+		var kw_color: Color = entry["color"]
+		var kw_desc: String = entry["description"]
+
+		var panel := PanelContainer.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.custom_minimum_size = Vector2(110, 0)
+		var stylebox := StyleBoxFlat.new()
+		stylebox.bg_color = Color(0.1, 0.1, 0.1, 1.0)
+		stylebox.border_width_left = 1
+		stylebox.border_width_right = 1
+		stylebox.border_width_top = 1
+		stylebox.border_width_bottom = 1
+		stylebox.border_color = Color(0.4, 0.4, 0.4, 1.0)
+		panel.add_theme_stylebox_override("panel", stylebox)
+		current_col.add_child(panel)
+
+		var margin := MarginContainer.new()
+		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		margin.add_theme_constant_override("margin_left", 5)
+		margin.add_theme_constant_override("margin_top", 4)
+		margin.add_theme_constant_override("margin_right", 5)
+		margin.add_theme_constant_override("margin_bottom", 4)
+		panel.add_child(margin)
+
+		var inner_vbox := VBoxContainer.new()
+		inner_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner_vbox.add_theme_constant_override("separation", 2)
+		margin.add_child(inner_vbox)
+
+		var title_label := Label.new()
+		title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_label.text = keyword
+		title_label.add_theme_color_override("font_color", kw_color)
+		title_label.add_theme_font_size_override("font_size", 9)
+		inner_vbox.add_child(title_label)
+
+		var desc_label := Label.new()
+		desc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		desc_label.text = kw_desc
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_label.custom_minimum_size = Vector2(100, 0)
+		desc_label.add_theme_font_size_override("font_size", 8)
+		inner_vbox.add_child(desc_label)
+
+		col_height += BOX_HEIGHT_ESTIMATE
 
 
-func _on_keyword_hover_ended(_meta: Variant) -> void:
-	_keyword_tooltip.visible = false
+func _new_tooltip_column() -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 4)
+	return col
+
+
+func _on_text_label_mouse_entered() -> void:
+	_hovering_labels += 1
+	if _hovering_labels == 1:
+		_build_keyword_boxes()
+		_keyword_tooltip_panel.visible = true
+
+
+func _on_text_label_mouse_exited() -> void:
+	_hovering_labels = max(0, _hovering_labels - 1)
+	if _hovering_labels == 0:
+		_keyword_tooltip_panel.visible = false
 
 
 func get_card_size() -> Vector2:

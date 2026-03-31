@@ -5,7 +5,7 @@ var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").ne
 
 func _init():
     card_name = "Head protection"
-    effect_text = "Grants 3 shield. \nPurge."
+    effect_text = "Grants 3 shield. \nPurge. \n Combo (HEAD): This is a test."
     bonus_slot_effect = "Slot bonus: empowers the slot."
     card_type = Types.CardSlotType.HEAD
     purge = true
