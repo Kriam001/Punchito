@@ -59,20 +59,40 @@ color = Color(0.4, 0.76862746, 1, 1)
 offset_left = -80.0
 offset_top = 16.0
 offset_right = 80.0
-offset_bottom = 112.0
+offset_bottom = 72.0
 mouse_filter = 2
 color = Color(0.21040156, 0.4660973, 0.79382926, 1)
 
 [node name="CardEffectLabel" type="RichTextLabel" parent="CardRoot/CardEffectBox"]
 layout_mode = 0
 offset_right = 160.0
-offset_bottom = 96.0
+offset_bottom = 56.0
+mouse_filter = 1
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 bbcode_enabled = true
 scroll_active = false
+
+[node name="CardSlotBonusBox" type="ColorRect" parent="CardRoot"]
+offset_left = -80.0
+offset_top = 72.0
+offset_right = 80.0
+offset_bottom = 112.0
+mouse_filter = 2
+color = Color(0.15, 0.35, 0.6, 1)
+
+[node name="CardSlotBonusLabel" type="RichTextLabel" parent="CardRoot/CardSlotBonusBox"]
+layout_mode = 0
+offset_top = 4.0
+offset_right = 160.0
+offset_bottom = 44.0
 mouse_filter = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+bbcode_enabled = true
+scroll_active = false
 
 [node name="CardSelectionArea" type="Area2D" parent="CardRoot"]
 modulate = Color(1, 0.99016666, 0.99, 1)

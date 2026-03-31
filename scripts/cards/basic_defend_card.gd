@@ -5,7 +5,8 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
 	card_name = "Protecting shield"
-	effect_text = "Grants 5 shield. \nSlot bonus: +2 extra shield. \nOpener: +5 extra shield."
+	effect_text = "Grants 5 shield. \nOpener: +5 extra shield."
+	bonus_slot_effect = "Slot bonus: +2 extra shield."
 	shield = 5
 	card_type = Types.CardSlotType.ARM
 	

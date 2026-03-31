@@ -34,6 +34,7 @@ var force: int = 0
 var uppercut_bonus: int = 0
 var shield: int = 0
 var purge: bool = false
+var bonus_slot_effect: String = ""
 
 # Context set by ScoreManager before executing each card in a sequence.
 var previous_executed_card: Card = null
@@ -65,6 +66,8 @@ var total_animation_time: float
 @onready var card_name_box: ColorRect = $CardRoot/CardNameBox
 @onready var card_art_box: ColorRect = $CardRoot/CardArtBox
 @onready var card_effect_box: ColorRect = $CardRoot/CardEffectBox
+@onready var card_slot_bonus_box: ColorRect = $CardRoot/CardSlotBonusBox
+@onready var card_slot_bonus_label: RichTextLabel = $CardRoot/CardSlotBonusBox/CardSlotBonusLabel
 
 
 func _ready() -> void:
@@ -81,6 +84,8 @@ func _ready() -> void:
 	_setup_keyword_tooltip()
 	effect_label.meta_hover_started.connect(_on_keyword_hover_started)
 	effect_label.meta_hover_ended.connect(_on_keyword_hover_ended)
+	card_slot_bonus_label.meta_hover_started.connect(_on_keyword_hover_started)
+	card_slot_bonus_label.meta_hover_ended.connect(_on_keyword_hover_ended)
 	update_card_display()
 	#card_z_index_before_showing = z_index
 
@@ -115,6 +120,10 @@ func update_card_display():
 	effect_label.add_theme_font_size_override("normal_font_size", 10)
 	effect_label.meta_underlined = false
 	_center_effect_label_vertically.call_deferred()
+	card_slot_bonus_label.text = "[center]" + Keywords.apply_to_text(bonus_slot_effect) + "[/center]"
+	card_slot_bonus_label.add_theme_font_size_override("normal_font_size", 10)
+	card_slot_bonus_label.meta_underlined = false
+	_center_slot_bonus_label_vertically.call_deferred()
 
 	# Color the card background according to its card_type to match slot palettes
 	var main_color: Color
@@ -142,17 +151,26 @@ func update_card_display():
 		card_art_box.color = Color(card_color.r * 0.85, card_color.g * 0.9, card_color.b * 0.98, card_color.a)
 	if card_effect_box:
 		card_effect_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
+	if card_slot_bonus_box:
+		card_slot_bonus_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
 
 	# All text is white against the dark backgrounds.
 	name_label.modulate = Color(1, 1, 1, 1)
 	name_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	effect_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
+	card_slot_bonus_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
 	
 	
 func _center_effect_label_vertically() -> void:
 	var content_h := float(effect_label.get_content_height())
 	var box_h := card_effect_box.size.y
 	effect_label.offset_top = max(0.0, (box_h - content_h) / 2.0)
+
+
+func _center_slot_bonus_label_vertically() -> void:
+	var content_h := float(card_slot_bonus_label.get_content_height())
+	var box_h := card_slot_bonus_box.size.y
+	card_slot_bonus_label.offset_top = max(0.0, (box_h - content_h) / 2.0)
 
 
 func _setup_keyword_tooltip() -> void:
