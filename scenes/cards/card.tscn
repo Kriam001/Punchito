@@ -26,14 +26,14 @@ color = Color(0, 0, 0, 1)
 offset_left = -80.0
 offset_top = -112.0
 offset_right = 80.0
-offset_bottom = -80.0
+offset_bottom = -88.0
 mouse_filter = 2
 color = Color(0.6627451, 1, 1, 1)
 
 [node name="CardNameLabel" type="Label" parent="CardRoot/CardNameBox"]
 layout_mode = 0
 offset_right = 160.0
-offset_bottom = 32.0
+offset_bottom = 24.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_x = 1
@@ -45,9 +45,9 @@ autowrap_mode = 2
 
 [node name="CardArtBox" type="ColorRect" parent="CardRoot"]
 offset_left = -80.0
-offset_top = -80.0
+offset_top = -86.0
 offset_right = 80.0
-offset_bottom = 16.0
+offset_bottom = -4.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2
@@ -55,18 +55,38 @@ color = Color(0.4, 0.76862746, 1, 1)
 
 [node name="CardImage" type="Sprite2D" parent="CardRoot/CardArtBox"]
 
+[node name="CardTypeBox" type="ColorRect" parent="CardRoot"]
+offset_left = -80.0
+offset_top = -2.0
+offset_right = 80.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.15, 0.35, 0.6, 1)
+
+[node name="CardTypeLabel" type="Label" parent="CardRoot/CardTypeBox"]
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.4)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "Arm · Attack"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="CardEffectBox" type="ColorRect" parent="CardRoot"]
 offset_left = -80.0
 offset_top = 16.0
 offset_right = 80.0
-offset_bottom = 72.0
+offset_bottom = 70.0
 mouse_filter = 2
 color = Color(0.21040156, 0.4660973, 0.79382926, 1)
 
 [node name="CardEffectLabel" type="RichTextLabel" parent="CardRoot/CardEffectBox"]
 layout_mode = 0
 offset_right = 160.0
-offset_bottom = 56.0
+offset_bottom = 54.0
 mouse_filter = 1
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_x = 1
@@ -86,7 +106,7 @@ color = Color(0.15, 0.35, 0.6, 1)
 layout_mode = 0
 offset_top = 4.0
 offset_right = 160.0
-offset_bottom = 44.0
+offset_bottom = 40.0
 mouse_filter = 1
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_x = 1

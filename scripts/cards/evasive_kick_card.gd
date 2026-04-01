@@ -10,6 +10,7 @@ func _init():
     effect_text = "Kicks 3 times. \nCombo (LEG): grants 3 shield."
     #Slot bonus: +1 extra damage and +1 extra shield."
     card_type = Types.CardSlotType.LEG
+    card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
     # Base values

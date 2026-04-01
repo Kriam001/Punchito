@@ -8,6 +8,7 @@ func _init():
     effect_text = "Grants 3 shield. \nPurge. \n Combo (HEAD): This is a test."
     bonus_slot_effect = "Slot bonus: empowers the slot."
     card_type = Types.CardSlotType.HEAD
+    card_subtype = Card.CardSubtype.ABILITY
     purge = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):

@@ -10,6 +10,7 @@ func _init():
 	bonus_slot_effect = "Slot bonus: +1 extra punch on each burst."
 	damage = 3
 	card_type = Types.CardSlotType.ARM
+	card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective punch for this execution without mutating the base value

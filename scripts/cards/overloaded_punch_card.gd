@@ -8,6 +8,7 @@ func _init():
 	effect_text = "Punches 10 times. \nBurn x3. \nApplies Short-circuit."
 	damage = 10
 	card_type = Types.CardSlotType.ARM
+	card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	var params: Dictionary = {

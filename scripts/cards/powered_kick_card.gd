@@ -9,6 +9,7 @@ func _init():
     #Slot bonus: +1 extra damage."
     damage = 2
     card_type = Types.CardSlotType.LEG
+    card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
     # Determine base and extra depending on whether the card got the slot bonus

@@ -237,7 +237,7 @@ func _update_status_display() -> void:
 		var title := Label.new()
 		title.text = s.status_name + (" (%d)" % s.duration if s.duration >= 0 else "")
 		title.add_theme_color_override("font_color", s.color)
-		title.add_theme_font_size_override("font_size", 9)
+		title.add_theme_font_size_override("font_size", UIConfig.STATUS_TITLE_FONT_SIZE)
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vbox.add_child(title)
 
@@ -245,7 +245,7 @@ func _update_status_display() -> void:
 		desc.text = s.description
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc.custom_minimum_size = Vector2(110, 0)
-		desc.add_theme_font_size_override("font_size", 8)
+		desc.add_theme_font_size_override("font_size", UIConfig.STATUS_DESC_FONT_SIZE)
 		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vbox.add_child(desc)
 

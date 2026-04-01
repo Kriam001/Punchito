@@ -23,6 +23,9 @@ var _hovering_labels: int = 0
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
+enum CardSubtype {ATTACK, ABILITY, ENHANCEMENT}
+var card_subtype: CardSubtype = CardSubtype.ATTACK
+
 #Card visual and combat values
 var scene_path: String = ""
 var card_name: String = "Carta Genérica"
@@ -67,6 +70,8 @@ var total_animation_time: float
 @onready var card_effect_box: ColorRect = $CardRoot/CardEffectBox
 @onready var card_slot_bonus_box: ColorRect = $CardRoot/CardSlotBonusBox
 @onready var card_slot_bonus_label: RichTextLabel = $CardRoot/CardSlotBonusBox/CardSlotBonusLabel
+@onready var card_type_box: ColorRect = $CardRoot/CardTypeBox
+@onready var card_type_label: Label = $CardRoot/CardTypeBox/CardTypeLabel
 @onready var _keyword_tooltip_panel: HBoxContainer = $CardRoot/KeywordTooltipContainer
 
 
@@ -111,13 +116,13 @@ func has_bonus() -> bool:
 	
 func update_card_display():
 	name_label.text = card_name
-	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, 20)
+	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, UIConfig.CARD_NAME_MAX_FONT_SIZE)
 	effect_label.text = "[center]" + Keywords.apply_to_text(effect_text) + "[/center]"
-	effect_label.add_theme_font_size_override("normal_font_size", 10)
+	effect_label.add_theme_font_size_override("normal_font_size", UIConfig.CARD_EFFECT_FONT_SIZE)
 	effect_label.meta_underlined = false
 	_center_effect_label_vertically.call_deferred()
 	card_slot_bonus_label.text = "[center]" + Keywords.apply_to_text(bonus_slot_effect) + "[/center]"
-	card_slot_bonus_label.add_theme_font_size_override("normal_font_size", 10)
+	card_slot_bonus_label.add_theme_font_size_override("normal_font_size", UIConfig.CARD_EFFECT_FONT_SIZE)
 	card_slot_bonus_label.meta_underlined = false
 	_center_slot_bonus_label_vertically.call_deferred()
 
@@ -145,10 +150,31 @@ func update_card_display():
 		card_name_box.color = card_color
 	if card_art_box:
 		card_art_box.color = Color(card_color.r * 0.85, card_color.g * 0.9, card_color.b * 0.98, card_color.a)
+	var dark_box_color := Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
 	if card_effect_box:
-		card_effect_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
+		card_effect_box.color = dark_box_color
 	if card_slot_bonus_box:
-		card_slot_bonus_box.color = Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
+		card_slot_bonus_box.color = dark_box_color
+	if card_type_box:
+		card_type_box.color = dark_box_color
+
+	# Set the type/subtype label
+	var type_name: String
+	match card_type:
+		Types.CardSlotType.ARM: type_name = "Arm"
+		Types.CardSlotType.LEG: type_name = "Leg"
+		Types.CardSlotType.HEAD: type_name = "Head"
+		Types.CardSlotType.ACCESORY: type_name = "Accessory"
+		_: type_name = ""
+	var subtype_name: String
+	match card_subtype:
+		CardSubtype.ATTACK: subtype_name = "Attack"
+		CardSubtype.ABILITY: subtype_name = "Ability"
+		CardSubtype.ENHANCEMENT: subtype_name = "Enhancement"
+		_: subtype_name = ""
+	if card_type_label:
+		card_type_label.text = (type_name + " " + subtype_name) if not type_name.is_empty() else subtype_name
+		card_type_label.add_theme_font_size_override("font_size", UIConfig.CARD_TYPE_FONT_SIZE)
 
 	# All text is white against the dark backgrounds.
 	name_label.modulate = Color(1, 1, 1, 1)
@@ -236,7 +262,7 @@ func _build_keyword_boxes() -> void:
 		title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title_label.text = keyword
 		title_label.add_theme_color_override("font_color", kw_color)
-		title_label.add_theme_font_size_override("font_size", 9)
+		title_label.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_TITLE_FONT_SIZE)
 		inner_vbox.add_child(title_label)
 
 		var desc_label := Label.new()
@@ -244,7 +270,7 @@ func _build_keyword_boxes() -> void:
 		desc_label.text = kw_desc
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_label.custom_minimum_size = Vector2(100, 0)
-		desc_label.add_theme_font_size_override("font_size", 8)
+		desc_label.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
 		inner_vbox.add_child(desc_label)
 
 		col_height += BOX_HEIGHT_ESTIMATE

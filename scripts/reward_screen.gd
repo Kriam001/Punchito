@@ -69,7 +69,7 @@ func _build_ui() -> void:
 	var title := Label.new()
 	title.text = "Choose a reward!"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_font_size_override("font_size", UIConfig.REWARD_TITLE_FONT_SIZE)
 	title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 	title.position = Vector2(0, 60)
 	title.size = Vector2(VIEWPORT_W, 55)
@@ -100,7 +100,7 @@ func _build_ui() -> void:
 		var fb := Label.new()
 		fb.text = "Added to deck!"
 		fb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		fb.add_theme_font_size_override("font_size", 17)
+		fb.add_theme_font_size_override("font_size", UIConfig.REWARD_CARD_BUTTON_FONT_SIZE)
 		fb.add_theme_color_override("font_color", Color(0.3, 1.0, 0.45, 1.0))
 		fb.position = Vector2(card_x, CARD_Y + CARD_H + 10)
 		fb.size = Vector2(CARD_W, 28)
@@ -113,7 +113,7 @@ func _build_ui() -> void:
 	skip.text = "Skip"
 	skip.position = Vector2((VIEWPORT_W - 160) / 2, 530)
 	skip.size = Vector2(160, 50)
-	skip.add_theme_font_size_override("font_size", 20)
+	skip.add_theme_font_size_override("font_size", UIConfig.REWARD_SKIP_BUTTON_FONT_SIZE)
 	skip.pressed.connect(_on_skip_pressed)
 	add_child(skip)
 
