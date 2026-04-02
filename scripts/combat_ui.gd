@@ -6,11 +6,16 @@ extends CanvasLayer
 @onready var draw_count_label: Label = $PileDisplays/DrawPile/DrawCountLabel
 @onready var discard_count_label: Label = $PileDisplays/DiscardPile/DiscardCountLabel
 @onready var combat_manager: Node = $CombatManager
+@onready var player: Player = $Player
 
 func _ready() -> void:
 	deck.pile_counts_changed.connect(_on_pile_counts_changed)
 	_on_pile_counts_changed(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
 	combat_manager.combat_ended.connect(_on_combat_ended)
+
+	var chip_display: ChipDisplay = ChipDisplay.new()
+	add_child(chip_display)
+	chip_display.setup(player)
 
 
 func _on_combat_ended(result: String) -> void:

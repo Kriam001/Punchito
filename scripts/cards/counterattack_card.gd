@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Counterattack"
-	effect_text = "Riposte: deals 10 damage.\nOtherwise, deals no damage."
+	effect_text = "Riposte: punches 10 times.\nOtherwise, does nothing."
 	damage = 10
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK

@@ -1,0 +1,15 @@
+extends RefCounted
+class_name Chip
+
+var chip_name: String = ""
+var description: String = ""
+var color: Color = Color(0.5, 0.8, 1.0, 1.0)
+var texture: Texture2D = null
+
+# Called when the chip is equipped to a player.
+func on_equipped(_player: Player) -> void:
+	pass
+
+# Called when the chip is removed from a player.
+func on_removed(_player: Player) -> void:
+	pass

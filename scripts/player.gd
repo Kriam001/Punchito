@@ -27,6 +27,10 @@ const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 var active_statuses: Array[PlayerStatus] = []
 var took_damage_last_turn: bool = false
 
+var active_chips: Array[Chip] = []
+var extra_draw_cards: int = 0
+signal chips_changed
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	player_original_position = global_position
@@ -36,6 +40,7 @@ func _ready() -> void:
 	# Pin the status container to the left of the player's fixed world position.
 	# top_level = true means it won't inherit the player's transform.
 	status_container.global_position = player_original_position + Vector2(-200, -104)
+	equip_chip(load("res://scripts/chips/player_chips/processing_unit_chip.gd").new())
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -114,6 +119,21 @@ func reset_shield() -> void:
 
 func reset_riposte() -> void:
 	took_damage_last_turn = false
+
+
+func equip_chip(chip: Chip) -> void:
+	active_chips.append(chip)
+	chip.on_equipped(self)
+	chips_changed.emit()
+
+
+func remove_chip(chip_name: String) -> void:
+	for i in range(active_chips.size()):
+		if active_chips[i].chip_name == chip_name:
+			active_chips[i].on_removed(self)
+			active_chips.remove_at(i)
+			chips_changed.emit()
+			return
 
 
 func player_add_shield(amount: int) -> void:

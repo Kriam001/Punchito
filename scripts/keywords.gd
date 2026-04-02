@@ -17,8 +17,8 @@ const DEFINITIONS: Dictionary = {
 		"description": "Protects against damage for one turn.",
 		"color": Color(0.3, 0.8, 1.0, 1.0)
 	},
-	"Empower": {
-		"description": "An empowered slot triggers its command an additional time.",
+	"Empowered": {
+		"description": "An empowered card or slot triggers an additional time.",
 		"color": Color(0.6, 0.3, 1.0, 1.0),
 		"pattern": "empower(?:s|ed)?"
 	},

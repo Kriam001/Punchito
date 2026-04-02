@@ -19,6 +19,12 @@ const CARD_EFFECT_FONT_SIZE: int = 10
 const CARD_TYPE_FONT_SIZE: int = 11
 
 
+# --- Chips ---
+
+# Two-letter abbreviation shown inside each chip icon box.
+const CHIP_ICON_FONT_SIZE: int = 11
+
+
 # --- Keyword tooltips (shown to the right of the card on hover) ---
 
 # Keyword name line at the top of each tooltip box.

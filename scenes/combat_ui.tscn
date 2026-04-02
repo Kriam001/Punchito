@@ -139,9 +139,9 @@ offset_bottom = 128.0
 text = "Check z_index"
 
 [node name="AddSlotButton" type="Button" parent="."]
-offset_left = 128.0
-offset_right = 256.0
-offset_bottom = 64.0
+offset_top = 160.0
+offset_right = 128.0
+offset_bottom = 192.0
 text = "Add Slot"
 
 [node name="DamageAndShieldButton" type="Button" parent="."]
@@ -161,14 +161,15 @@ text = "Process Commands"
 autowrap_mode = 2
 
 [node name="StartCombatButton" type="Button" parent="."]
+offset_top = 96.0
 offset_right = 128.0
-offset_bottom = 64.0
+offset_bottom = 128.0
 text = "Start Combat"
 
 [node name="ResetCombatButton" type="Button" parent="."]
-offset_top = 64.0
+offset_top = 128.0
 offset_right = 128.0
-offset_bottom = 128.0
+offset_bottom = 159.0
 text = "Reset Combat"
 
 [node name="DoPlayerDamageButton" type="Button" parent="."]

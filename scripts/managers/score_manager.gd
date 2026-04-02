@@ -88,15 +88,19 @@ func process_all_player_commands() -> void:
 		# Provide context about the previously executed card to each card
 		card.set_previous_executed_card(previous_card)
 
-		# Execute once
-		await process_single_command(card)
+		# Calculate total executions:
+		# - An empowered card fires twice by itself.
+		# - A powered slot doubles whatever the card fires.
+		# - Both together = 2 × 2 = 4 executions.
+		var base_executions: int = 2 if card.is_empowered else 1
+		var total_executions: int = base_executions * (2 if had_powered_before else 1)
+
+		for i in range(total_executions):
+			await process_single_command(card)
 		slot.was_used_this_turn = true
 
-		# If the slot was powered before this execution, execute the card a second time and consume the upgrade
 		if had_powered_before:
-			# consume the upgrade (single-use)
 			slot.remove_upgrade(Types.SlotUpgrade.POWERED)
-			await process_single_command(card)
 
 		# After all executions for this slot, mark this card as the previous for the next slot
 		previous_card = card

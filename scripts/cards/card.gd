@@ -22,6 +22,7 @@ var tween: Tween = null
 var _hovering_labels: int = 0
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
+var is_empowered: bool = false
 
 enum CardSubtype {ATTACK, ABILITY, ENHANCEMENT}
 var card_subtype: CardSubtype = CardSubtype.ATTACK

@@ -92,7 +92,7 @@ func start_player_turn() -> void:
 	player.reset_shield()
 	player.tick_statuses()
 	await score_manager.process_turn_start_burn()
-	await deck.draw_cards(5)
+	await deck.draw_cards(5 + player.extra_draw_cards)
 
 
 func start_enemy_turn() -> void:
