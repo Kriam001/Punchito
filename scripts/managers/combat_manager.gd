@@ -42,6 +42,12 @@ func combat_loop() -> void:
 
 		deck.discard_hand()
 
+		# Reset the riposte flag — it captured whether the enemy hurt the player
+		# last turn. Clear it now so next turn starts fresh, and the enemy's
+		# upcoming attack can set it again.
+		var player_node: Player = get_parent().get_node("Player")
+		player_node.reset_riposte()
+
 		#Small delay between player and enemy turns
 		# If the enemy was killed during the player's sequence, make the delay 0 so death finalizes immediately
 		var enemy_node = null

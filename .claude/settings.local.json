@@ -11,7 +11,8 @@
       "Bash(do echo:*)",
       "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/**)",
       "Bash(done)",
-      "WebSearch"
+      "WebSearch",
+      "mcp__godot__get_uid"
     ]
   }
 }

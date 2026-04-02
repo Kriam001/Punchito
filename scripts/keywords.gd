@@ -53,21 +53,26 @@ const DEFINITIONS: Dictionary = {
 		"pattern": "Purge[sd]?"
 	},
 	"Opener": {
-		"description": "Bonus effect triggers if this is the first card executed in the sequence.",
+		"description": "Triggers if this is the first card executed in the sequence.",
 		"color": Color(0.3, 1.0, 0.5, 1.0)
 	},
 	"Finisher": {
-		"description": "Bonus effect triggers if this is the last card executed in the sequence.",
+		"description": "Triggers if this is the last card executed in the sequence.",
 		"color": Color(1.0, 0.25, 0.25, 1.0)
 	},
 	"Node": {
-		"description": "Bonus effect triggers if there is a card executed both before and after this one in the sequence.",
+		"description": "Triggers if there is a card executed both before and after this one in the sequence.",
 		"color": Color(0.4, 0.8, 1.0, 1.0)
 	},
 	"Short-circuit": {
 		"description": "Cannot play cards on their matching slot type.",
 		"color": Color(0.3, 0.8, 1.0, 1.0),
 		"pattern": "Short-circuit(?:ed)?"
+	},
+	"Riposte": {
+		"description": "Triggers if the player took damage last turn.",
+		"color": Color(1.0, 0.85, 0.3, 1.0),
+		"pattern": "Riposte"
 	}
 }
 

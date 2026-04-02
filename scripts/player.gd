@@ -25,6 +25,7 @@ var tween: Tween
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
 var active_statuses: Array[PlayerStatus] = []
+var took_damage_last_turn: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -95,6 +96,7 @@ func player_take_damage(amount: int) -> void:
 	if amount > 0:
 		player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
 		update_player_hp_display()
+		took_damage_last_turn = true
 		# Visual feedback: flash red and shake
 		flash_damage()
 		player_shake_animation()
@@ -108,6 +110,10 @@ func player_take_damage(amount: int) -> void:
 func reset_shield() -> void:
 	player_current_shield = 0
 	update_player_shield_display()
+
+
+func reset_riposte() -> void:
+	took_damage_last_turn = false
 
 
 func player_add_shield(amount: int) -> void:
@@ -156,6 +162,7 @@ func player_take_burn_damage(amount: int) -> void:
 		return
 	# Burn bypasses shield — it is internal damage from the slot itself
 	player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
+	took_damage_last_turn = true
 	update_player_hp_display()
 	await flash_burn()
 	player_shake_animation()
