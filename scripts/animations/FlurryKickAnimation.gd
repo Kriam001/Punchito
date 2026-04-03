@@ -25,7 +25,7 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	# 1. Advance to combat range once
 	var advance_tween := player.create_tween()
 	advance_tween.tween_property(player, "position:x",
-		player.player_original_position.x + attack_distance, attack_speed) \
+		player.player_original_position.x + attack_distance, AnimationConfig.t(attack_speed)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await advance_tween.finished
 
@@ -41,14 +41,14 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 			# Jump up with tilt
 			hit_tween.set_parallel(false)
 			hit_tween.tween_property(player, "position:y",
-				combat_y - jump_height, hit_duration * 0.15) \
+				combat_y - jump_height, AnimationConfig.t(hit_duration * 0.15)) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			hit_tween.tween_property(player, "rotation",
-				tilt_dir * tilt_angle, hit_duration * 0.15) \
+				tilt_dir * tilt_angle, AnimationConfig.t(hit_duration * 0.15)) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 			# Deal 1 damage on impact
-			var per_hit_shake_speed: float = hit_duration * 0.2
+			var per_hit_shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
 			hit_tween.tween_callback(func():
 				if enemy:
 					enemy.enemy_take_damage(1, per_hit_shake_speed)
@@ -56,21 +56,21 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 
 			# Land back down
 			hit_tween.tween_property(player, "position:y",
-				combat_y, hit_duration * 0.15) \
+				combat_y, AnimationConfig.t(hit_duration * 0.15)) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 			hit_tween.tween_property(player, "rotation",
-				0.0, hit_duration * 0.15) \
+				0.0, AnimationConfig.t(hit_duration * 0.15)) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 			await hit_tween.finished
 
 		# Brief pause between bursts (skip after the last burst)
 		if burst < burst_count - 1:
-			await player.get_tree().create_timer(burst_pause).timeout
+			await player.get_tree().create_timer(AnimationConfig.t(burst_pause)).timeout
 
 	# 3. Retreat to original position once
 	var retreat_tween := player.create_tween()
 	retreat_tween.tween_property(player, "position:x",
-		player.player_original_position.x, attack_speed * 1.5) \
+		player.player_original_position.x, AnimationConfig.t(attack_speed * 1.5)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await retreat_tween.finished

@@ -97,6 +97,7 @@ func process_all_player_commands() -> void:
 
 		for i in range(total_executions):
 			await process_single_command(card)
+			AnimationConfig.sequence_speed *= AnimationConfig.SEQUENCE_SPEEDUP_RATE
 		slot.was_used_this_turn = true
 
 		if had_powered_before:

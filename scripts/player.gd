@@ -160,20 +160,20 @@ func player_shake_animation():
 	
 	var shake_strength: float = 10.0 # cuánto se mueve
 	var shake_speed: float = 0.05 # duración de cada sacudida
-	
+
 	# Movimientos rápidos izquierda/derecha y vuelta al centro
-	tween.tween_property(self, "position:x", player_original_position.x + shake_strength, shake_speed)
-	tween.tween_property(self, "position:x", player_original_position.x - shake_strength, shake_speed)
-	tween.tween_property(self, "position:x", player_original_position.x + shake_strength / 2, shake_speed)
-	tween.tween_property(self, "position", player_original_position, shake_speed)
+	tween.tween_property(self, "position:x", player_original_position.x + shake_strength, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position:x", player_original_position.x - shake_strength, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position:x", player_original_position.x + shake_strength / 2, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position", player_original_position, AnimationConfig.t(shake_speed))
 		
 
 func flash_damage():
 	# Creates a short red flash on the sprite to indicate damage.
 	# Returns a yieldable state so callers can `await` it if needed.
 	var t = create_tween()
-	t.tween_property(player_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), 0.08)
-	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.14)
+	t.tween_property(player_sprite, "modulate", Color(1.0, 0.4, 0.4, 1.0), AnimationConfig.t(0.08))
+	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.14))
 
 	return t.finished
 
@@ -190,8 +190,8 @@ func player_take_burn_damage(amount: int) -> void:
 
 func flash_burn() -> void:
 	var t := create_tween()
-	t.tween_property(player_sprite, "modulate", Color(1.0, 0.55, 0.05, 1.0), 0.08)
-	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+	t.tween_property(player_sprite, "modulate", Color(1.0, 0.55, 0.05, 1.0), AnimationConfig.t(0.08))
+	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.18))
 	await t.finished
 
 

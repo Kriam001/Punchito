@@ -165,7 +165,7 @@ func spread_cards_from(hovered_card: Card) -> void:
 		var t = create_tween()
 		t.set_trans(Tween.TRANS_SINE)
 		t.set_ease(Tween.EASE_OUT)
-		t.tween_property(card, "position:x", _base_x_positions[card] + offset_x, 0.15)
+		t.tween_property(card, "position:x", _base_x_positions[card] + offset_x, AnimationConfig.t(0.15))
 		_spread_tweens.append(t)
 
 
@@ -215,7 +215,7 @@ func _apply_drag_spread() -> void:
 		var t := create_tween()
 		t.set_trans(Tween.TRANS_SINE)
 		t.set_ease(Tween.EASE_OUT)
-		t.tween_property(cards[i], "position:x", _base_x_positions[cards[i]] + offset_x, 0.1)
+		t.tween_property(cards[i], "position:x", _base_x_positions[cards[i]] + offset_x, AnimationConfig.t(0.1))
 		_spread_tweens.append(t)
 
 
@@ -304,7 +304,7 @@ func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
 	var t := create_tween()
 	t.set_trans(Tween.TRANS_SINE)
 	t.set_ease(Tween.EASE_OUT)
-	t.tween_property(card, "position", target_pos, 0.2)
+	t.tween_property(card, "position", target_pos, AnimationConfig.t(0.2))
 	await t.finished
 	if not is_instance_valid(card):
 		return

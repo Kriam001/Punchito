@@ -141,7 +141,7 @@ func _on_card_drag_ended(card: Card) -> void:
 		selected_card = null
 		card.unhighlight()
 		is_a_card_being_dragged = false
-		hand_zone.update_hand_positions(0.2)
+		hand_zone.update_hand_positions(AnimationConfig.t(0.2))
 		return
 	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
 		var slot: Slot = card.release_zone.get_parent().get_parent()
@@ -168,11 +168,11 @@ func _on_card_drag_ended(card: Card) -> void:
 
 				var t1 := slot.create_tween()
 				t1.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				t1.tween_property(card, "global_position", target_for_card, 0.2)
+				t1.tween_property(card, "global_position", target_for_card, AnimationConfig.t(0.2))
 
 				var t2 := source_slot.create_tween()
 				t2.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				t2.tween_property(displaced_card, "global_position", target_for_displaced, 0.2)
+				t2.tween_property(displaced_card, "global_position", target_for_displaced, AnimationConfig.t(0.2))
 
 			else:
 				# Hand → occupied Slot: displaced card flies back to hand at the dragged card's old position

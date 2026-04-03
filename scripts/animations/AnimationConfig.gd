@@ -1,5 +1,43 @@
 class_name AnimationConfig
 
+# =============================================================
+# Global speed control
+# =============================================================
+
+# Per-sequence speedup factor (Balatro-style): ScoreManager multiplies this
+# by SEQUENCE_SPEEDUP_RATE after each card is executed, so the sequence gets
+# progressively faster. Reset to 1.0 at the start of every player turn.
+static var sequence_speed: float = 1.0
+
+# Slow-motion factor: set to SLOW_MO_FACTOR when the enemy's HP hits 0 during
+# a sequence, giving a dramatic impact moment. Reset to 1.0 at turn start.
+static var slow_mo: float = 1.0
+
+# How much to multiply sequence_speed by after each card (< 1.0 = gets faster).
+const SEQUENCE_SPEEDUP_RATE: float = 0.85
+
+# The slow-motion multiplier applied to all durations on a killing blow.
+const SLOW_MO_FACTOR: float = 0.2
+
+# Converts a base duration into the current effective duration.
+# All animation code should pass durations through this function.
+static func t(base_duration: float) -> float:
+	return base_duration * sequence_speed * slow_mo
+
+# Called by CombatManager at the start of every player turn.
+static func reset() -> void:
+	sequence_speed = 1.0
+	slow_mo = 1.0
+
+# Called by CombatManager to re-enable slow_mo between sequences
+static func clear_slow_mo() -> void:
+	slow_mo = 1.0
+
+
+# =============================================================
+# Base timing constants  (always in "normal-speed" seconds)
+# =============================================================
+
 # --- Shared timing values (apply to both punches and kicks) ---
 
 # How long one full hit cycle lasts (seconds): lunge/jump + return.

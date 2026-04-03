@@ -18,10 +18,10 @@
 script = ExtResource("1_md4h7")
 
 [node name="Player" parent="." instance=ExtResource("2_gjjrp")]
-position = Vector2(320, 184)
+position = Vector2(320, 152)
 
 [node name="Enemy" parent="." instance=ExtResource("3_3cm6f")]
-position = Vector2(880, 176)
+position = Vector2(880, 144)
 
 [node name="CombatManager" parent="." instance=ExtResource("2_nsqbh")]
 

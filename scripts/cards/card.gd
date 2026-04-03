@@ -386,7 +386,7 @@ func show_card_in_hand() -> void:
 	var base_card_bg_bottom: float = initial_position_before_showing_card.y + card_bg_offset.y + get_card_size().y
 	var overflow_bottom: float = base_card_bg_bottom - viewport_rect.end.y
 	var target_final_pos = initial_position_before_showing_card - Vector2(0, overflow_bottom * 1.1)
-	tween.tween_property(self , "global_position", target_final_pos, 0.2)
+	tween.tween_property(self , "global_position", target_final_pos, AnimationConfig.t(0.2))
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_OUT)
 	
@@ -400,7 +400,7 @@ func hide_showed_card_in_hand() -> void:
 	tween = create_tween()
 
 	#Goes back to the original Y position (X is handled by the spread system)
-	tween.tween_property(self , "global_position:y", initial_position_before_showing_card.y, 0.2)
+	tween.tween_property(self , "global_position:y", initial_position_before_showing_card.y, AnimationConfig.t(0.2))
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN)
 	
@@ -419,8 +419,8 @@ func pulse_card() -> Tween:
 	
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(card_root, "scale", Vector2(1.2, 1.2), up_time)
-	tween.tween_property(card_root, "scale", Vector2(1.0, 1.0), down_time)
+	tween.tween_property(card_root, "scale", Vector2(1.2, 1.2), AnimationConfig.t(up_time))
+	tween.tween_property(card_root, "scale", Vector2(1.0, 1.0), AnimationConfig.t(down_time))
 	
 	return tween
 
