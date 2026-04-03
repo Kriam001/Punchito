@@ -4,6 +4,7 @@ var is_player_turn: bool = false
 var is_enemy_turn: bool = false
 var combat_active: bool = false
 
+
 signal combat_ended(result)
 
 @onready var deck: Deck
@@ -154,6 +155,11 @@ func _on_start_combat_button_pressed() -> void:
 	if not combat_active:
 		combat_active = true
 		combat_loop()
+
+
+func restore_time_scale_after_delay() -> void:
+	await get_tree().create_timer(AnimationConfig.SLOW_MO_DURATION, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 func end_combat(result: String = "victory") -> void:

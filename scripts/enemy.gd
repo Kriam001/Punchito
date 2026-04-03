@@ -3,7 +3,7 @@ class_name Enemy
 
 #Enemy logic values
 var enemy_name: String = "Enemigo genérico"
-var enemy_initial_hp: int = 40
+var enemy_initial_hp: int = 10
 var enemy_current_hp: int
 var enemy_attack: int = 12
 var pending_death: bool = false
@@ -76,14 +76,17 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 	enemy_health_bar.value = enemy_current_hp
 	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
+
+	# Trigger slow-mo immediately on killing blow, before any animation awaits,
+	# so the current punch tween's remaining steps (recoil, return) are already slowed.
+	if enemy_current_hp == 0 and not pending_death:
+		pending_death = true
+		Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
+		get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+
 	# Visual feedback: flash red and shake
 	flash_damage()
 	await enemy_shake_animation(shake_speed)
-
-	# Check death — mark pending but do NOT die immediately. The CombatManager will finalize after the player's sequence ends.
-	if enemy_current_hp == 0:
-		pending_death = true
-		AnimationConfig.slow_mo = AnimationConfig.SLOW_MO_FACTOR
 
 
 func enemy_shake_animation(shake_speed: float = 0.05) -> void:

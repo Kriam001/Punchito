@@ -1,3 +1,4 @@
+extends Object
 class_name AnimationConfig
 
 # =============================================================
@@ -14,10 +15,13 @@ static var sequence_speed: float = 1.0
 static var slow_mo: float = 1.0
 
 # How much to multiply sequence_speed by after each card (< 1.0 = gets faster).
-const SEQUENCE_SPEEDUP_RATE: float = 0.85
+const SEQUENCE_SPEEDUP_RATE: float = 1.0
 
 # The slow-motion multiplier applied to all durations on a killing blow.
-const SLOW_MO_FACTOR: float = 0.2
+const SLOW_MO_FACTOR: float = 2.0
+
+# How long (in seconds) the slow-motion effect lasts before returning to normal speed.
+const SLOW_MO_DURATION: float = 1.0
 
 # Converts a base duration into the current effective duration.
 # All animation code should pass durations through this function.
@@ -28,10 +32,12 @@ static func t(base_duration: float) -> float:
 static func reset() -> void:
 	sequence_speed = 1.0
 	slow_mo = 1.0
+	Engine.time_scale = 1.0
 
-# Called by CombatManager to re-enable slow_mo between sequences
+# Called after SLOW_MO_DURATION to restore normal game speed.
 static func clear_slow_mo() -> void:
 	slow_mo = 1.0
+	Engine.time_scale = 1.0
 
 
 # =============================================================
