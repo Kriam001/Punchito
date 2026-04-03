@@ -9,7 +9,8 @@ var _center_wrapper: CenterContainer
 var _chips_row: HBoxContainer
 var _tooltip: PanelContainer
 var _tooltip_title: Label
-var _tooltip_desc: Label
+var _tooltip_desc: RichTextLabel
+var _tooltip_keyword_boxes: HBoxContainer
 
 
 func _ready() -> void:
@@ -72,12 +73,20 @@ func _build_tooltip() -> void:
 	_tooltip_title.mouse_filter = MOUSE_FILTER_IGNORE
 	vbox.add_child(_tooltip_title)
 
-	_tooltip_desc = Label.new()
-	_tooltip_desc.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
-	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_desc = RichTextLabel.new()
+	_tooltip_desc.bbcode_enabled = true
+	_tooltip_desc.fit_content = true
+	_tooltip_desc.scroll_active = false
+	_tooltip_desc.meta_underlined = false
 	_tooltip_desc.custom_minimum_size = Vector2(140, 0)
+	_tooltip_desc.add_theme_font_size_override("normal_font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
 	_tooltip_desc.mouse_filter = MOUSE_FILTER_IGNORE
 	vbox.add_child(_tooltip_desc)
+
+	_tooltip_keyword_boxes = HBoxContainer.new()
+	_tooltip_keyword_boxes.mouse_filter = MOUSE_FILTER_IGNORE
+	_tooltip_keyword_boxes.add_theme_constant_override("separation", 4)
+	vbox.add_child(_tooltip_keyword_boxes)
 
 	add_child(_tooltip)
 
@@ -138,7 +147,8 @@ func _add_chip_box(chip: Chip) -> void:
 func _on_chip_hovered(chip: Chip, chip_panel: Control) -> void:
 	_tooltip_title.text = chip.chip_name
 	_tooltip_title.add_theme_color_override("font_color", chip.color)
-	_tooltip_desc.text = chip.description
+	_tooltip_desc.text = Keywords.apply_to_text(chip.description)
+	_build_keyword_boxes(chip.description)
 
 	# Position tooltip below the chip.
 	# Clamp horizontally so it doesn't go off the right edge.
@@ -152,3 +162,87 @@ func _on_chip_hovered(chip: Chip, chip_panel: Control) -> void:
 
 func _on_chip_unhovered() -> void:
 	_tooltip.visible = false
+
+
+func _build_keyword_boxes(text: String) -> void:
+	for child in _tooltip_keyword_boxes.get_children():
+		child.free()
+
+	var found: Array[String] = []
+	for keyword in Keywords.DEFINITIONS:
+		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
+		var pattern: String = entry.get("pattern", keyword)
+		var regex := RegEx.new()
+		regex.compile("(?i)" + pattern)
+		if regex.search(text):
+			found.append(keyword)
+
+	if found.is_empty():
+		return
+
+	const BOX_HEIGHT_ESTIMATE := 75.0
+	const MAX_COLUMN_HEIGHT := 200.0
+
+	var current_col := _new_keyword_column()
+	_tooltip_keyword_boxes.add_child(current_col)
+	var col_height := 0.0
+
+	for keyword in found:
+		if col_height + BOX_HEIGHT_ESTIMATE > MAX_COLUMN_HEIGHT and col_height > 0.0:
+			current_col = _new_keyword_column()
+			_tooltip_keyword_boxes.add_child(current_col)
+			col_height = 0.0
+
+		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
+		var kw_color: Color = entry["color"]
+		var kw_desc: String = entry["description"]
+
+		var panel := PanelContainer.new()
+		panel.mouse_filter = MOUSE_FILTER_IGNORE
+		panel.custom_minimum_size = Vector2(110, 0)
+		var stylebox := StyleBoxFlat.new()
+		stylebox.bg_color = Color(0.18, 0.18, 0.21, 1.0)
+		stylebox.border_width_left = 1
+		stylebox.border_width_right = 1
+		stylebox.border_width_top = 1
+		stylebox.border_width_bottom = 1
+		stylebox.border_color = Color(0.4, 0.4, 0.4, 1.0)
+		panel.add_theme_stylebox_override("panel", stylebox)
+		current_col.add_child(panel)
+
+		var margin := MarginContainer.new()
+		margin.mouse_filter = MOUSE_FILTER_IGNORE
+		margin.add_theme_constant_override("margin_left", 5)
+		margin.add_theme_constant_override("margin_top", 4)
+		margin.add_theme_constant_override("margin_right", 5)
+		margin.add_theme_constant_override("margin_bottom", 4)
+		panel.add_child(margin)
+
+		var inner_vbox := VBoxContainer.new()
+		inner_vbox.mouse_filter = MOUSE_FILTER_IGNORE
+		inner_vbox.add_theme_constant_override("separation", 2)
+		margin.add_child(inner_vbox)
+
+		var title_lbl := Label.new()
+		title_lbl.mouse_filter = MOUSE_FILTER_IGNORE
+		title_lbl.text = keyword
+		title_lbl.add_theme_color_override("font_color", kw_color)
+		title_lbl.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_TITLE_FONT_SIZE)
+		inner_vbox.add_child(title_lbl)
+
+		var desc_lbl := Label.new()
+		desc_lbl.mouse_filter = MOUSE_FILTER_IGNORE
+		desc_lbl.text = kw_desc
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.custom_minimum_size = Vector2(100, 0)
+		desc_lbl.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
+		inner_vbox.add_child(desc_lbl)
+
+		col_height += BOX_HEIGHT_ESTIMATE
+
+
+func _new_keyword_column() -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.mouse_filter = MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 4)
+	return col

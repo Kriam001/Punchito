@@ -12,7 +12,8 @@
       "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/**)",
       "Bash(done)",
       "WebSearch",
-      "mcp__godot__get_uid"
+      "mcp__godot__get_uid",
+      "Bash(grep -n \"active_chips\\\\|chips_changed\" /d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/*.gd)"
     ]
   }
 }

@@ -3,3 +3,19 @@ class_name SlotChip
 
 # Base class for chips that attach to a specific slot.
 # Slot chip implementations go in this folder.
+
+# Called when this chip is plugged into a slot.
+func on_slot_equipped(_slot: Slot) -> void:
+	pass
+
+# Called when this chip is unplugged from a slot.
+func on_slot_removed(_slot: Slot) -> void:
+	pass
+
+# Called at the start of each player turn for the slot this chip is in.
+func on_turn_start(_slot: Slot) -> void:
+	pass
+
+# Called each time a card finishes executing in the slot this chip is in.
+func on_card_executed(_slot: Slot, _card: Card) -> void:
+	pass
