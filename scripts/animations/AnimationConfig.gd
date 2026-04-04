@@ -18,10 +18,10 @@ static var slow_mo: float = 1.0
 const SEQUENCE_SPEEDUP_RATE: float = 1.0
 
 # The slow-motion multiplier applied to all durations on a killing blow.
-const SLOW_MO_FACTOR: float = 2.0
+const SLOW_MO_FACTOR: float = 4.0
 
 # How long (in seconds) the slow-motion effect lasts before returning to normal speed.
-const SLOW_MO_DURATION: float = 1.0
+const SLOW_MO_DURATION: float = 2.0
 
 # Converts a base duration into the current effective duration.
 # All animation code should pass durations through this function.
