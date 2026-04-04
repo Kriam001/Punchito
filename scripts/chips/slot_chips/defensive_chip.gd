@@ -12,4 +12,5 @@ func _init() -> void:
 func on_card_executed(_slot: Slot, _card: Card) -> void:
 	var scene_root: Node = _slot.get_parent().get_parent()
 	var player: Player = scene_root.get_node("Player")
-	player.player_add_shield(SHIELD_PER_EXECUTION)
+	await _slot.pulse_chip_port()
+	await ShieldAnimation.new().play(player, SHIELD_PER_EXECUTION)

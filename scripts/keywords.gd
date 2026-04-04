@@ -73,6 +73,11 @@ const DEFINITIONS: Dictionary = {
 		"description": "Triggers if the player took damage last turn.",
 		"color": Color(1.0, 0.85, 0.3, 1.0),
 		"pattern": "Riposte"
+	},
+	"Buffer": {
+		"description": "A buffered card is not discarded if still in hand at the end of the turn.",
+		"color": Color(0.4, 0.9, 0.5, 1.0),
+		"pattern": "Buffer(?:ed)?"
 	}
 }
 

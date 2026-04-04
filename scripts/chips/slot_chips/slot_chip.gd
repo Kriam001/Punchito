@@ -14,8 +14,8 @@ func on_slot_removed(_slot: Slot) -> void:
 
 # Called at the start of each player turn for the slot this chip is in.
 func on_turn_start(_slot: Slot) -> void:
-	pass
+	await _slot.get_tree().process_frame
 
 # Called each time a card finishes executing in the slot this chip is in.
 func on_card_executed(_slot: Slot, _card: Card) -> void:
-	pass
+	await _slot.get_tree().process_frame

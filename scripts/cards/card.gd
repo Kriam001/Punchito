@@ -1,6 +1,8 @@
 extends Node2D
 class_name Card
 
+const PulseConfig = preload("res://scripts/animations/PulseConfig.gd")
+
 #Signals
 signal card_hovered(card: Card)
 signal card_unhovered(card: Card)
@@ -23,6 +25,8 @@ var _hovering_labels: int = 0
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 var is_empowered: bool = false
+var is_buffered: bool = false
+var is_recalled: bool = false
 
 enum CardSubtype {ATTACK, ABILITY, ENHANCEMENT}
 var card_subtype: CardSubtype = CardSubtype.ATTACK
@@ -415,13 +419,7 @@ func hide_showed_card_in_hand() -> void:
 
 
 func pulse_card() -> Tween:
-	tween = create_tween()
-	
-	tween.set_trans(Tween.TRANS_SINE)
-	tween.set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(card_root, "scale", Vector2(1.2, 1.2), AnimationConfig.t(up_time))
-	tween.tween_property(card_root, "scale", Vector2(1.0, 1.0), AnimationConfig.t(down_time))
-	
+	tween = PulseConfig.play(card_root, PulseConfig.CARD_SCALE)
 	return tween
 
 

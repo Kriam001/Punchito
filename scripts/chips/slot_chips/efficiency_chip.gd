@@ -8,6 +8,10 @@ func _init() -> void:
 
 
 func on_turn_start(slot: Slot) -> void:
-	if not slot.has_upgrade(Types.SlotUpgrade.POWERED):
-		slot.upgrades.append(Types.SlotUpgrade.POWERED)
-		slot.update_upgrades_display()
+	await slot.get_tree().process_frame
+	if slot.has_upgrade(Types.SlotUpgrade.POWERED):
+		return
+	await slot.pulse_chip_port()
+	slot.upgrades.append(Types.SlotUpgrade.POWERED)
+	slot.update_upgrades_display()
+	await slot.play_pulse_animation()

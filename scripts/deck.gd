@@ -44,11 +44,16 @@ func create_deck():
 	
 func discard_hand() -> void:
 	var cards := hand_zone.get_cards_in_hand()
+	var discarded := false
 	for card in cards:
+		if card.is_buffered:
+			continue
 		hand_zone.remove_child(card)
 		cards_in_discard_pile.append(card)
-	if cards.size() > 0:
+		discarded = true
+	if discarded:
 		pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
+	hand_zone.update_hand_positions()
 
 
 func shuffle_deck():

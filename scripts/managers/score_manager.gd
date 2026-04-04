@@ -99,7 +99,7 @@ func process_all_player_commands() -> void:
 			await process_single_command(card)
 			AnimationConfig.sequence_speed *= AnimationConfig.SEQUENCE_SPEEDUP_RATE
 			if slot.equipped_chip:
-				slot.equipped_chip.on_card_executed(slot, card)
+				await slot.equipped_chip.on_card_executed(slot, card)
 		slot.was_used_this_turn = true
 
 		if had_powered_before:

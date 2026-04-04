@@ -1,6 +1,8 @@
 extends Node2D
 class_name Slot
 
+const PulseConfig = preload("res://scripts/animations/PulseConfig.gd")
+
 var command_card: Card = null
 var slot_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 var upgrades: Array = [] # List of SlotUpgrade enum ints identifying current slot upgrades/buffs
@@ -124,27 +126,9 @@ func add_upgrade(upgrade: int) -> void:
 
 
 func play_pulse_animation() -> void:
-	# Small scale + color pulse similar to card pulse
 	if slot_tween and slot_tween.is_running():
 		slot_tween.kill()
-
-	slot_tween = create_tween()
-	slot_tween.set_trans(Tween.TRANS_SINE)
-	slot_tween.set_ease(Tween.EASE_IN_OUT)
-
-
-	# Slight brighten applied to the SlotRoot so the whole slot pulses
-	var original_modulate := slot_root.modulate
-	var bright := Color(original_modulate.r * 1.1, original_modulate.g * 1.1, original_modulate.b * 1.1, original_modulate.a)
-
-	# Small scale pulse on the SlotRoot
-	var original_scale := slot_root.scale
-	slot_tween.tween_property(slot_root, "modulate", bright, 0.1)
-	slot_tween.tween_property(slot_root, "scale", original_scale * 1.1, 0.1)
-
-	slot_tween.tween_property(slot_root, "modulate", original_modulate, 0.1)
-	slot_tween.tween_property(slot_root, "scale", original_scale, 0.1)
-
+	slot_tween = PulseConfig.play(slot_root, PulseConfig.SLOT_SCALE)
 	await slot_tween.finished
 
 
@@ -366,6 +350,14 @@ func _build_chip_tooltip_ui() -> void:
 
 
 # ── Public chip management ─────────────────────────────────────────────────────
+
+func pulse_chip_port() -> void:
+	if not _chip_ports_row or _chip_ports_row.get_child_count() == 0:
+		return
+	var port: Control = _chip_ports_row.get_child(0)
+	port.pivot_offset = port.size / 2.0
+	await PulseConfig.play(port, PulseConfig.CHIP_SCALE).finished
+
 
 func plug_chip(chip: SlotChip) -> void:
 	equipped_chip = chip

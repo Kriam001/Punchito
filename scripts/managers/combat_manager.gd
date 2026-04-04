@@ -93,7 +93,7 @@ func start_player_turn() -> void:
 	var player: Player = get_parent().get_node("Player")
 	player.reset_shield()
 	player.tick_statuses()
-	_process_slot_chip_turn_start()
+	await _process_slot_chip_turn_start()
 	await score_manager.process_turn_start_burn()
 	await deck.draw_cards(5 + player.extra_draw_cards)
 
@@ -102,7 +102,7 @@ func _process_slot_chip_turn_start() -> void:
 	var command_zone = get_parent().get_node("CommandZone")
 	for slot in command_zone.get_slots_in_command_zone():
 		if slot.equipped_chip:
-			slot.equipped_chip.on_turn_start(slot)
+			await slot.equipped_chip.on_turn_start(slot)
 
 
 func start_enemy_turn() -> void:
@@ -149,6 +149,8 @@ func _on_start_combat_button_pressed() -> void:
 		created_slots[0].plug_chip(load("res://scripts/chips/slot_chips/efficiency_chip.gd").new())
 	if created_slots.size() > 1:
 		created_slots[1].plug_chip(load("res://scripts/chips/slot_chips/defensive_chip.gd").new())
+	if created_slots.size() > 2:
+		created_slots[2].plug_chip(load("res://scripts/chips/slot_chips/recall_chip.gd").new())
 
 	deck.shuffle_deck()
 	# Mark combat active and start the loop
