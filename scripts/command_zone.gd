@@ -108,8 +108,8 @@ func discard_command_cards() -> void:
 			slot.command_card = null
 			command_card.current_slot = null
 			if command_card.purge:
-				slot.remove_child(command_card)
-				command_card.queue_free()
+				command_card.reparent(hand_zone, true)
+				await hand_zone.purge_card_animated(command_card).finished
 			elif command_card.is_recalled:
 				command_card.is_recalled = false
 				command_card.is_temp_buffered = true

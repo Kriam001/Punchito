@@ -89,3 +89,11 @@ const KICK_TILT_ANGLE: float = 0.3
 # How long one card takes to fly to the discard pile (seconds).
 # Not affected by sequence_speed — discard happens outside the combat sequence.
 const DISCARD_DURATION: float = 0.25
+
+# --- Purge animation ---
+# Phase 1: card flashes white.
+const PURGE_FLASH_DURATION: float = 0.08
+# Phase 2: card scales up slightly before collapsing (impact beat).
+const PURGE_IMPACT_DURATION: float = 0.08
+# Phase 3: card shrinks to nothing, spins, and fades out.
+const PURGE_COLLAPSE_DURATION: float = 0.22

@@ -117,7 +117,11 @@ func set_interaction_enabled(enabled: bool) -> void:
 
 
 func has_bonus() -> bool:
-	return current_slot != null and card_type == current_slot.slot_type
+	if current_slot == null:
+		return false
+	if current_slot.equipped_chip and current_slot.equipped_chip.forces_slot_bonus:
+		return true
+	return card_type == current_slot.slot_type
 
 	
 func update_card_display():

@@ -4,6 +4,10 @@ class_name SlotChip
 # Base class for chips that attach to a specific slot.
 # Slot chip implementations go in this folder.
 
+# When true, the slot bonus of any card executed here always triggers,
+# regardless of whether the card type matches the slot type.
+var forces_slot_bonus: bool = false
+
 # Called when this chip is plugged into a slot.
 func on_slot_equipped(_slot: Slot) -> void:
 	pass

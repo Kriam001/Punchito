@@ -285,6 +285,26 @@ func reinsert_card_in_hand(card: Card) -> void:
 	_base_x_positions.clear()
 
 
+func purge_card_animated(card: Card) -> Tween:
+	card.set_interaction_enabled(false)
+	if card.get_parent() != self:
+		card.reparent(self, true)
+	card.z_index = 999
+	var start_rotation: float = card.rotation_degrees
+	var t := create_tween()
+	# Phase 1: white flash
+	t.tween_property(card, "modulate", Color(5.0, 5.0, 5.0, 1.0), AnimationConfig.PURGE_FLASH_DURATION)
+	# Phase 2: impact beat — scale up and tilt slightly
+	t.tween_property(card, "scale", Vector2(1.15, 1.15), AnimationConfig.PURGE_IMPACT_DURATION)
+	t.parallel().tween_property(card, "rotation_degrees", start_rotation + 8.0, AnimationConfig.PURGE_IMPACT_DURATION)
+	# Phase 3: shatter collapse — shrink to zero, spin, fade out
+	t.tween_property(card, "scale", Vector2.ZERO, AnimationConfig.PURGE_COLLAPSE_DURATION).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(card, "rotation_degrees", start_rotation - 30.0, AnimationConfig.PURGE_COLLAPSE_DURATION)
+	t.parallel().tween_property(card, "modulate", Color(5.0, 5.0, 5.0, 0.0), AnimationConfig.PURGE_COLLAPSE_DURATION)
+	t.tween_callback(card.queue_free)
+	return t
+
+
 func discard_card_animated(card: Card, discard_pile_center: Vector2) -> Tween:
 	card.set_interaction_enabled(false)
 	# Reparent to hand_zone so it renders above everything during the flight

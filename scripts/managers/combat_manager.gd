@@ -146,7 +146,7 @@ func _on_start_combat_button_pressed() -> void:
 	# TEST: equip chips to slots so the system is visible
 	var created_slots = command_zone.get_slots_in_command_zone()
 	if created_slots.size() > 0:
-		created_slots[0].plug_chip(load("res://scripts/chips/slot_chips/efficiency_chip.gd").new())
+		created_slots[0].plug_chip(load("res://scripts/chips/slot_chips/rainbow_chip.gd").new())
 	if created_slots.size() > 1:
 		created_slots[1].plug_chip(load("res://scripts/chips/slot_chips/defensive_chip.gd").new())
 	if created_slots.size() > 2:
