@@ -8,31 +8,23 @@ var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").ne
 func _init():
     card_name = "Evasive kick"
     effect_text = "Kicks 3 times. \nCombo (LEG): grants 3 shield."
-    #Slot bonus: +1 extra damage and +1 extra shield."
+    bonus_slot_effect = "Slot bonus: +1 extra kick and +1 extra shield."
     card_type = Types.CardSlotType.LEG
     card_subtype = Card.CardSubtype.ATTACK
+    damage = 3
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-    # Base values
-    var base_damage := 3
+    var effective_damage := damage
     var base_shield := 3
+    if has_bonus():
+        effective_damage += 1
+        base_shield += 1
 
-    # If the card matched the slot (has bonus), both damage and shield become 5
-    #if has_bonus():
-        #base_damage = 4
-        #base_shield = 4
-
-    var final_damage := base_damage
-
-    # Prepare parameters for the kick animation (it will apply the damage)
     var params: Dictionary = {
-        "damage": final_damage,
+        "damage": effective_damage,
     }
 
-    # Play the kick animation which applies damage to the enemy
     await kick_animation.play(_player, _enemy, params)
 
-    # If the previous executed card was of type LEG, grant shield to the player
     if previous_was_type(Types.CardSlotType.LEG):
-        # Use ShieldAnimation which will call player.player_add_shield(amount)
         await shield_animation.play(_player, base_shield)

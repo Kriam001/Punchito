@@ -20,6 +20,10 @@ func on_slot_removed(_slot: Slot) -> void:
 func on_turn_start(_slot: Slot) -> void:
 	await _slot.get_tree().process_frame
 
+# Called immediately before a card executes in this slot (before each repetition).
+func on_before_card_executed(_slot: Slot, _card: Card) -> void:
+	await _slot.get_tree().process_frame
+
 # Called each time a card finishes executing in the slot this chip is in.
 func on_card_executed(_slot: Slot, _card: Card) -> void:
 	await _slot.get_tree().process_frame

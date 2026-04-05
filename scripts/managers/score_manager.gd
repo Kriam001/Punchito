@@ -96,6 +96,8 @@ func process_all_player_commands() -> void:
 		var total_executions: int = base_executions * (2 if had_powered_before else 1)
 
 		for i in range(total_executions):
+			if slot.equipped_chip:
+				await slot.equipped_chip.on_before_card_executed(slot, card)
 			await process_single_command(card)
 			AnimationConfig.sequence_speed *= AnimationConfig.SEQUENCE_SPEEDUP_RATE
 			if slot.equipped_chip:

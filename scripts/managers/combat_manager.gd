@@ -148,7 +148,7 @@ func _on_start_combat_button_pressed() -> void:
 	if created_slots.size() > 0:
 		created_slots[0].plug_chip(load("res://scripts/chips/slot_chips/rainbow_chip.gd").new())
 	if created_slots.size() > 1:
-		created_slots[1].plug_chip(load("res://scripts/chips/slot_chips/defensive_chip.gd").new())
+		created_slots[1].plug_chip(load("res://scripts/chips/slot_chips/offensive_chip.gd").new())
 	if created_slots.size() > 2:
 		created_slots[2].plug_chip(load("res://scripts/chips/slot_chips/recall_chip.gd").new())
 
