@@ -1,0 +1,85 @@
+[gd_scene load_steps=5 format=3 uid="uid://b3s3l182rpt82"]
+
+[ext_resource type="Script" uid="uid://bvlqbydwimbq0" path="res://scripts/shop/shop_manager.gd" id="1_shopmgr"]
+[ext_resource type="PackedScene" path="res://scenes/shop/shop_card_slot.tscn" id="2_cardslot"]
+[ext_resource type="PackedScene" path="res://scenes/shop/shop_chip_slot.tscn" id="3_chipslot"]
+[ext_resource type="PackedScene" path="res://scenes/shop/shop_area.tscn" id="4_shoparea"]
+
+[node name="Shop" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.24272832, 0.562574, 0.49226946, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+offset_top = 15.0
+offset_right = 1280.0
+offset_bottom = 55.0
+theme_override_colors/font_color = Color(0.95, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 28
+text = "SCRAP DEALER"
+horizontal_alignment = 1
+
+[node name="ScrewsLabel" type="Label" parent="."]
+offset_left = 128.0
+offset_top = 16.0
+offset_right = 325.0
+offset_bottom = 46.0
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "Screws: 0"
+horizontal_alignment = 2
+
+[node name="ShopManager" type="Node" parent="."]
+script = ExtResource("1_shopmgr")
+card_slots = Array[NodePath]([NodePath("../CardSlots/CardSlot1"), NodePath("../CardSlots/CardSlot2"), NodePath(""), NodePath("../CardSlots/CardSlot4"), NodePath("../CardSlots/CardSlot5")])
+chip_slots = Array[NodePath]([NodePath("../ChipSlots/ChipSlot1"), NodePath("../ChipSlots/ChipSlot2"), NodePath("../ChipSlots/ChipSlot3"), NodePath("../ChipSlots/ChipSlot4")])
+
+[node name="CardSlots" type="Node2D" parent="."]
+
+[node name="CardSlot1" parent="CardSlots" instance=ExtResource("2_cardslot")]
+position = Vector2(32, 176)
+
+[node name="CardSlot2" parent="CardSlots" instance=ExtResource("2_cardslot")]
+position = Vector2(240, 176)
+
+[node name="CardSlot4" parent="CardSlots" instance=ExtResource("2_cardslot")]
+position = Vector2(32, 448)
+
+[node name="CardSlot5" parent="CardSlots" instance=ExtResource("2_cardslot")]
+position = Vector2(240, 448)
+
+[node name="ChipSlots" type="Node2D" parent="."]
+
+[node name="ChipSlot1" parent="ChipSlots" instance=ExtResource("3_chipslot")]
+position = Vector2(520, 584)
+
+[node name="ChipSlot2" parent="ChipSlots" instance=ExtResource("3_chipslot")]
+position = Vector2(520, 448)
+
+[node name="ChipSlot3" parent="ChipSlots" instance=ExtResource("3_chipslot")]
+position = Vector2(656, 448)
+
+[node name="ChipSlot4" parent="ChipSlots" instance=ExtResource("3_chipslot")]
+position = Vector2(656, 584)
+
+[node name="Areas" type="Node2D" parent="."]
+
+[node name="MerchantArea" parent="Areas" instance=ExtResource("4_shoparea")]
+position = Vector2(520, 64)
+area_title = "Merchant"
+border_color = Color(0.2, 0.85, 0.35, 1)
+
+[node name="ScrapServiceArea" parent="Areas" instance=ExtResource("4_shoparea")]
+position = Vector2(1072, 64)
+area_title = "Scrap Card/Chip Service"
+border_color = Color(0.9, 0.2, 0.2, 1)
+area_size = Vector2(180, 250)
+
+[node name="EnhancementArea" parent="Areas" instance=ExtResource("4_shoparea")]
+position = Vector2(856, 456)
+area_title = "Card Enhancement Area"
+border_color = Color(0.25, 0.45, 0.95, 1)
+area_size = Vector2(400, 240)

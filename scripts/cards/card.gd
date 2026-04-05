@@ -83,15 +83,20 @@ var total_animation_time: float
 
 func _ready() -> void:
 	if card_interaction_manager == null:
-		card_interaction_manager = get_tree().current_scene.get_node("CardInteractionManager")
+		card_interaction_manager = get_tree().current_scene.get_node_or_null("CardInteractionManager")
 	if player == null:
-		player = get_tree().current_scene.get_node("Player")
+		player = get_tree().current_scene.get_node_or_null("Player")
 	if enemy == null:
 		enemy = get_tree().current_scene.get_node_or_null("Enemy")
 	if release_zone == null:
-		release_zone = get_tree().current_scene.get_node("HandZone").get_node("HandZoneArea")
-		default_release_zone = release_zone
+		var hand_zone = get_tree().current_scene.get_node_or_null("HandZone")
+		if hand_zone:
+			release_zone = hand_zone.get_node_or_null("HandZoneArea")
+			default_release_zone = release_zone
 	total_animation_time = up_time + down_time
+	# Ensure the tooltip container always renders above everything else in the scene.
+	_keyword_tooltip_panel.z_as_relative = false
+	_keyword_tooltip_panel.z_index = 500
 	effect_label.mouse_entered.connect(_on_text_label_mouse_entered)
 	effect_label.mouse_exited.connect(_on_text_label_mouse_exited)
 	card_slot_bonus_label.mouse_entered.connect(_on_text_label_mouse_entered)

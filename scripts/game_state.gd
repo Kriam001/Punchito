@@ -4,6 +4,9 @@ extends Node
 # Empty means "use the default starting deck".
 var deck_card_scenes: Array[String] = []
 
+# Currency used in the shop.
+var screws: int = 0
+
 
 func is_initialized() -> bool:
 	return deck_card_scenes.size() > 0

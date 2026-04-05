@@ -1,0 +1,291 @@
+@tool
+extends Node2D
+class_name ShopChipSlot
+
+@export var cost: int = 8:
+	set(v):
+		cost = v
+		if _cost_label: _cost_label.text = "%d screws" % cost
+
+const SLOT_SIZE: float = 100.0
+
+var _border: ColorRect
+var _bg: ColorRect
+var _placeholder_label: Label
+var _cost_label: Label
+var _hover_rect: ColorRect       # receives mouse events
+var _tooltip: PanelContainer
+var _tooltip_title: Label
+var _tooltip_desc: RichTextLabel
+var _tooltip_kw_boxes: HBoxContainer
+var _chip: SlotChip = null
+var is_sold: bool = false
+
+
+func _ready() -> void:
+	_build_visual()
+	if not Engine.is_editor_hint():
+		_build_tooltip()
+
+
+func _build_visual() -> void:
+	_border = ColorRect.new()
+	_border.color = Color(0.45, 0.45, 0.5, 1.0)
+	_border.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_border)
+
+	_bg = ColorRect.new()
+	_bg.color = Color(0.08, 0.08, 0.11, 1.0)
+	_bg.position = Vector2(2.0, 2.0)
+	_bg.size = Vector2(SLOT_SIZE - 4.0, SLOT_SIZE - 4.0)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+
+	_placeholder_label = Label.new()
+	_placeholder_label.text = "Chip"
+	_placeholder_label.position = Vector2.ZERO
+	_placeholder_label.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	_placeholder_label.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	_placeholder_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_placeholder_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_placeholder_label.add_theme_color_override("font_color", Color(0.35, 0.35, 0.4, 1.0))
+	_placeholder_label.add_theme_font_size_override("font_size", 13)
+	_placeholder_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_placeholder_label)
+
+	_cost_label = Label.new()
+	_cost_label.text = "%d screws" % cost
+	_cost_label.position = Vector2(0.0, SLOT_SIZE + 4.0)
+	_cost_label.size = Vector2(SLOT_SIZE, 20.0)
+	_cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cost_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2, 1.0))
+	_cost_label.add_theme_font_size_override("font_size", 11)
+	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cost_label)
+
+	# Transparent rect covering the slot that captures mouse events.
+	_hover_rect = ColorRect.new()
+	_hover_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	_hover_rect.position = Vector2.ZERO
+	_hover_rect.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	_hover_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_hover_rect)
+	if not Engine.is_editor_hint():
+		_hover_rect.mouse_entered.connect(_on_chip_hovered)
+		_hover_rect.mouse_exited.connect(_on_chip_unhovered)
+
+
+func _build_tooltip() -> void:
+	_tooltip = PanelContainer.new()
+	_tooltip.visible = false
+	_tooltip.z_as_relative = false
+	_tooltip.z_index = 500
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.12, 0.15, 0.96)
+	style.border_width_left = 1
+	style.border_width_right = 1
+	style.border_width_top = 1
+	style.border_width_bottom = 1
+	style.border_color = Color(0.45, 0.45, 0.5, 1.0)
+	style.corner_radius_top_left = 3
+	style.corner_radius_top_right = 3
+	style.corner_radius_bottom_left = 3
+	style.corner_radius_bottom_right = 3
+	_tooltip.add_theme_stylebox_override("panel", style)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_bottom", 5)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 2)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(vbox)
+
+	_tooltip_title = Label.new()
+	_tooltip_title.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_TITLE_FONT_SIZE)
+	_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(_tooltip_title)
+
+	_tooltip_desc = RichTextLabel.new()
+	_tooltip_desc.bbcode_enabled = true
+	_tooltip_desc.fit_content = true
+	_tooltip_desc.scroll_active = false
+	_tooltip_desc.meta_underlined = false
+	_tooltip_desc.custom_minimum_size = Vector2(160.0, 0.0)
+	_tooltip_desc.add_theme_font_size_override("normal_font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
+	_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(_tooltip_desc)
+
+	_tooltip_kw_boxes = HBoxContainer.new()
+	_tooltip_kw_boxes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_kw_boxes.add_theme_constant_override("separation", 4)
+	vbox.add_child(_tooltip_kw_boxes)
+
+	add_child(_tooltip)
+
+
+func populate(chip: SlotChip) -> void:
+	_placeholder_label.visible = false
+	_chip = chip
+	_build_chip_visual(chip)
+
+
+func _build_chip_visual(chip: SlotChip) -> void:
+	var dark_color := Color(
+		lerp(chip.color.r, 0.0, 0.55),
+		lerp(chip.color.g, 0.0, 0.55),
+		lerp(chip.color.b, 0.0, 0.55),
+		1.0
+	)
+
+	_border.color = chip.color
+
+	var panel_bg := ColorRect.new()
+	panel_bg.color = dark_color
+	panel_bg.position = Vector2(3.0, 3.0)
+	panel_bg.size = Vector2(SLOT_SIZE - 6.0, SLOT_SIZE - 6.0)
+	panel_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Insert before the hover rect so mouse events still reach it.
+	add_child(panel_bg)
+	move_child(panel_bg, get_child_count() - 2)
+
+	# RichTextLabel + [center] tag guarantees horizontal centering at the paragraph
+	# level, which is more reliable than Label.horizontal_alignment in a Node2D context.
+	var name_rtl := RichTextLabel.new()
+	name_rtl.bbcode_enabled = true
+	name_rtl.fit_content = true
+	name_rtl.scroll_active = false
+	name_rtl.meta_underlined = false
+	# Width must equal SLOT_SIZE so line-breaks happen at the right point.
+	name_rtl.custom_minimum_size = Vector2(SLOT_SIZE, 0.0)
+	name_rtl.size = Vector2(SLOT_SIZE, 0.0)
+	name_rtl.text = "[center]" + chip.chip_name + "[/center]"
+	name_rtl.add_theme_color_override("default_color", chip.color)
+	name_rtl.add_theme_font_size_override("normal_font_size", 10)
+	name_rtl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(name_rtl)
+	move_child(name_rtl, get_child_count() - 2)
+	# Defer vertical centering until after the layout pass sets fit_content height.
+	call_deferred("_do_vertical_center", name_rtl)
+
+
+func _do_vertical_center(lbl: RichTextLabel) -> void:
+	if is_instance_valid(lbl):
+		var h := float(lbl.get_content_height())
+		lbl.position.y = max(0.0, (SLOT_SIZE - h) / 2.0)
+
+
+func _on_chip_hovered() -> void:
+	if _chip == null or _tooltip == null:
+		return
+	_tooltip_title.text = _chip.chip_name
+	_tooltip_title.add_theme_color_override("font_color", _chip.color)
+	_tooltip_desc.text = Keywords.apply_to_text(_chip.description)
+	_build_keyword_boxes(_chip.description)
+	_tooltip.reset_size()
+	# Position tooltip above the chip slot.
+	var tooltip_h: float = _tooltip.get_minimum_size().y
+	_tooltip.position = Vector2(0.0, -tooltip_h - 6.0)
+	_tooltip.visible = true
+
+
+func _on_chip_unhovered() -> void:
+	if _tooltip:
+		_tooltip.visible = false
+
+
+func _build_keyword_boxes(text: String) -> void:
+	for child in _tooltip_kw_boxes.get_children():
+		child.free()
+
+	var found: Array[String] = []
+	for keyword in Keywords.DEFINITIONS:
+		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
+		var pattern: String = entry.get("pattern", keyword)
+		var regex := RegEx.new()
+		regex.compile("(?i)" + pattern)
+		if regex.search(text):
+			found.append(keyword)
+
+	if found.is_empty():
+		return
+
+	const BOX_HEIGHT_ESTIMATE := 75.0
+	const MAX_COLUMN_HEIGHT := 200.0
+	var current_col := _new_keyword_column()
+	_tooltip_kw_boxes.add_child(current_col)
+	var col_height := 0.0
+
+	for keyword in found:
+		if col_height + BOX_HEIGHT_ESTIMATE > MAX_COLUMN_HEIGHT and col_height > 0.0:
+			current_col = _new_keyword_column()
+			_tooltip_kw_boxes.add_child(current_col)
+			col_height = 0.0
+
+		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
+		var kw_color: Color = entry["color"]
+		var kw_desc: String = entry["description"]
+
+		var panel := PanelContainer.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.custom_minimum_size = Vector2(110, 0)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.18, 0.18, 0.21, 1.0)
+		sb.border_width_left = 1; sb.border_width_right = 1
+		sb.border_width_top = 1; sb.border_width_bottom = 1
+		sb.border_color = Color(0.4, 0.4, 0.4, 1.0)
+		panel.add_theme_stylebox_override("panel", sb)
+		current_col.add_child(panel)
+
+		var margin := MarginContainer.new()
+		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		margin.add_theme_constant_override("margin_left", 5)
+		margin.add_theme_constant_override("margin_top", 4)
+		margin.add_theme_constant_override("margin_right", 5)
+		margin.add_theme_constant_override("margin_bottom", 4)
+		panel.add_child(margin)
+
+		var inner := VBoxContainer.new()
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_theme_constant_override("separation", 2)
+		margin.add_child(inner)
+
+		var title_lbl := Label.new()
+		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_lbl.text = keyword
+		title_lbl.add_theme_color_override("font_color", kw_color)
+		title_lbl.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_TITLE_FONT_SIZE)
+		inner.add_child(title_lbl)
+
+		var desc_lbl := Label.new()
+		desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		desc_lbl.text = kw_desc
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.custom_minimum_size = Vector2(100, 0)
+		desc_lbl.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
+		inner.add_child(desc_lbl)
+
+		col_height += BOX_HEIGHT_ESTIMATE
+
+
+func _new_keyword_column() -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 4)
+	return col
+
+
+func get_chip() -> SlotChip:
+	return _chip
+
+
+func get_slot_size() -> Vector2:
+	return Vector2(SLOT_SIZE, SLOT_SIZE)
