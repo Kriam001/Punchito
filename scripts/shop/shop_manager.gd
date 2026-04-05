@@ -8,7 +8,18 @@ const ALL_CHIP_SCRIPTS: Array[String] = [
 	"res://scripts/chips/slot_chips/recall_chip.gd",
 	"res://scripts/chips/slot_chips/rainbow_chip.gd",
 	"res://scripts/chips/slot_chips/offensive_chip.gd",
+	"res://scripts/chips/player_chips/processing_unit_chip.gd",
 ]
+
+# Shop prices per chip script path.
+const CHIP_COSTS: Dictionary = {
+	"res://scripts/chips/slot_chips/defensive_chip.gd": 8,
+	"res://scripts/chips/slot_chips/efficiency_chip.gd": 10,
+	"res://scripts/chips/slot_chips/offensive_chip.gd": 10,
+	"res://scripts/chips/player_chips/processing_unit_chip.gd": 10,
+	"res://scripts/chips/slot_chips/recall_chip.gd": 12,
+	"res://scripts/chips/slot_chips/rainbow_chip.gd": 15,
+}
 
 # Assign these in the editor to the ShopCardSlot nodes in the scene.
 @export var card_slots: Array[NodePath] = []
@@ -27,6 +38,18 @@ func _ready() -> void:
 	call_deferred("_setup_ui")
 
 
+func _setup_ui() -> void:
+	_update_screws_label()
+	if not leave_button_path.is_empty():
+		var btn := get_node_or_null(leave_button_path) as Button
+		if btn:
+			btn.pressed.connect(_on_leave_pressed)
+
+
+func _on_leave_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
+
+
 func _populate_cards() -> void:
 	var available: Array = CardManager.ALL_CARD_SCENES.duplicate()
 	available.shuffle()
@@ -38,21 +61,7 @@ func _populate_cards() -> void:
 			var card: Card = load(available[i]).instantiate()
 			card.scene_path = available[i]
 			slot.populate(card)
-
-
-func _setup_ui() -> void:
-	if not screws_label_path.is_empty():
-		var lbl := get_node_or_null(screws_label_path) as Label
-		if lbl:
-			lbl.text = "Screws: %d" % GameState.screws
-	if not leave_button_path.is_empty():
-		var btn := get_node_or_null(leave_button_path) as Button
-		if btn:
-			btn.pressed.connect(_on_leave_pressed)
-
-
-func _on_leave_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
+			slot.purchased.connect(_on_item_purchased)
 
 
 func _populate_chips() -> void:
@@ -63,5 +72,20 @@ func _populate_chips() -> void:
 			continue
 		var slot: ShopChipSlot = get_node(chip_slots[i])
 		if i < available.size():
-			var chip: SlotChip = load(available[i]).new()
-			slot.populate(chip)
+			var path: String = available[i]
+			var chip: Chip = load(path).new()
+			slot.cost = CHIP_COSTS.get(path, 8)
+			slot.populate(chip, path)
+			slot.purchased.connect(_on_item_purchased)
+
+
+func _on_item_purchased() -> void:
+	_update_screws_label()
+
+
+func _update_screws_label() -> void:
+	if screws_label_path.is_empty():
+		return
+	var lbl := get_node_or_null(screws_label_path) as Label
+	if lbl:
+		lbl.text = "Screws: %d" % GameState.screws

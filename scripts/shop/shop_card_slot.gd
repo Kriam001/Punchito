@@ -2,6 +2,8 @@
 extends Node2D
 class_name ShopCardSlot
 
+signal purchased
+
 @export var cost: int = 10:
 	set(v):
 		cost = v
@@ -14,12 +16,17 @@ var _border: ColorRect
 var _bg: ColorRect
 var _placeholder_label: Label
 var _cost_label: Label
+var _hover_rect: ColorRect
 var _card: Card = null
 var is_sold: bool = false
 
 
 func _ready() -> void:
 	_build_visual()
+	if not Engine.is_editor_hint():
+		_hover_rect.mouse_entered.connect(_on_hover_rect_mouse_entered)
+		_hover_rect.mouse_exited.connect(_on_hover_rect_mouse_exited)
+		_hover_rect.gui_input.connect(_on_hover_rect_gui_input)
 
 
 func _build_visual() -> void:
@@ -56,13 +63,53 @@ func _build_visual() -> void:
 	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cost_label)
 
+	# Transparent rect on top — captures all mouse events for this slot.
+	_hover_rect = ColorRect.new()
+	_hover_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	_hover_rect.position = Vector2.ZERO
+	_hover_rect.size = Vector2(CARD_W, CARD_H)
+	_hover_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hover_rect.z_as_relative = false
+	_hover_rect.z_index = 5
+	add_child(_hover_rect)
+
 
 func populate(card: Card) -> void:
 	_placeholder_label.visible = false
 	_card = card
 	add_child(card)
+	move_child(card, get_child_count() - 2)  # keep hover rect on top
 	card.set_interaction_enabled(false)
 	card.position = Vector2.ZERO
+
+
+func _on_hover_rect_mouse_entered() -> void:
+	if is_sold or _card == null:
+		return
+	_card.highlight()
+
+
+func _on_hover_rect_mouse_exited() -> void:
+	if is_sold or _card == null:
+		return
+	_card.unhighlight()
+
+
+func _on_hover_rect_gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if is_sold or _card == null:
+		return
+	if GameState.screws < cost:
+		return
+	is_sold = true
+	GameState.screws -= cost
+	GameState.add_card(_card.scene_path)
+	_card.unhighlight()
+	_card.highlight2()
+	_cost_label.text = "Added to deck!"
+	_cost_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.45, 1.0))
+	purchased.emit()
 
 
 func get_card() -> Card:

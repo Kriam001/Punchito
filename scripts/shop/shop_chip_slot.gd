@@ -18,8 +18,11 @@ var _tooltip: PanelContainer
 var _tooltip_title: Label
 var _tooltip_desc: RichTextLabel
 var _tooltip_kw_boxes: HBoxContainer
-var _chip: SlotChip = null
+var _chip: Chip = null
+var _chip_script_path: String = ""
 var is_sold: bool = false
+
+signal purchased
 
 
 func _ready() -> void:
@@ -74,6 +77,7 @@ func _build_visual() -> void:
 	if not Engine.is_editor_hint():
 		_hover_rect.mouse_entered.connect(_on_chip_hovered)
 		_hover_rect.mouse_exited.connect(_on_chip_unhovered)
+		_hover_rect.gui_input.connect(_on_hover_rect_gui_input)
 
 
 func _build_tooltip() -> void:
@@ -132,13 +136,14 @@ func _build_tooltip() -> void:
 	add_child(_tooltip)
 
 
-func populate(chip: SlotChip) -> void:
+func populate(chip: Chip, script_path: String = "") -> void:
 	_placeholder_label.visible = false
 	_chip = chip
+	_chip_script_path = script_path
 	_build_chip_visual(chip)
 
 
-func _build_chip_visual(chip: SlotChip) -> void:
+func _build_chip_visual(chip: Chip) -> void:
 	var dark_color := Color(
 		lerp(chip.color.r, 0.0, 0.55),
 		lerp(chip.color.g, 0.0, 0.55),
@@ -186,6 +191,8 @@ func _do_vertical_center(lbl: RichTextLabel) -> void:
 func _on_chip_hovered() -> void:
 	if _chip == null or _tooltip == null:
 		return
+	if not is_sold:
+		_border.color = _chip.color.lightened(0.3)
 	_tooltip_title.text = _chip.chip_name
 	_tooltip_title.add_theme_color_override("font_color", _chip.color)
 	_tooltip_desc.text = Keywords.apply_to_text(_chip.description)
@@ -198,8 +205,28 @@ func _on_chip_hovered() -> void:
 
 
 func _on_chip_unhovered() -> void:
+	if _chip and not is_sold:
+		_border.color = _chip.color
 	if _tooltip:
 		_tooltip.visible = false
+
+
+func _on_hover_rect_gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if is_sold or _chip == null:
+		return
+	if GameState.screws < cost:
+		return
+	is_sold = true
+	GameState.screws -= cost
+	GameState.add_chip(_chip_script_path)
+	_border.color = Color(0.3, 0.85, 0.3, 1.0)
+	_cost_label.text = "Added!"
+	_cost_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.45, 1.0))
+	if _tooltip:
+		_tooltip.visible = false
+	purchased.emit()
 
 
 func _build_keyword_boxes(text: String) -> void:
