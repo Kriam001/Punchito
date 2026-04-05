@@ -7,7 +7,7 @@ script = ExtResource("1_ssw2y")
 
 [node name="CommandZoneRect" type="ColorRect" parent="."]
 offset_left = 128.0
-offset_top = 256.0
+offset_top = 288.0
 offset_right = 1152.0
 offset_bottom = 576.0
 mouse_filter = 2

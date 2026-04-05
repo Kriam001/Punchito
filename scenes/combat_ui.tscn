@@ -18,10 +18,10 @@
 script = ExtResource("1_md4h7")
 
 [node name="Player" parent="." instance=ExtResource("2_gjjrp")]
-position = Vector2(320, 152)
+position = Vector2(320, 216)
 
 [node name="Enemy" parent="." instance=ExtResource("3_3cm6f")]
-position = Vector2(880, 144)
+position = Vector2(880, 208)
 
 [node name="CombatManager" parent="." instance=ExtResource("2_nsqbh")]
 
@@ -157,7 +157,7 @@ offset_left = 1168.0
 offset_top = 384.0
 offset_right = 1264.0
 offset_bottom = 480.0
-text = "Process Commands"
+text = "GO"
 autowrap_mode = 2
 
 [node name="StartCombatButton" type="Button" parent="."]
