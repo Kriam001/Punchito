@@ -11,15 +11,6 @@ const ALL_CHIP_SCRIPTS: Array[String] = [
 	"res://scripts/chips/player_chips/processing_unit_chip.gd",
 ]
 
-# Shop prices per chip script path.
-const CHIP_COSTS: Dictionary = {
-	"res://scripts/chips/slot_chips/defensive_chip.gd": 8,
-	"res://scripts/chips/slot_chips/efficiency_chip.gd": 10,
-	"res://scripts/chips/slot_chips/offensive_chip.gd": 10,
-	"res://scripts/chips/player_chips/processing_unit_chip.gd": 10,
-	"res://scripts/chips/slot_chips/recall_chip.gd": 12,
-	"res://scripts/chips/slot_chips/rainbow_chip.gd": 15,
-}
 
 # Assign these in the editor to the ShopCardSlot nodes in the scene.
 @export var card_slots: Array[NodePath] = []
@@ -60,6 +51,7 @@ func _populate_cards() -> void:
 		if i < available.size():
 			var card: Card = load(available[i]).instantiate()
 			card.scene_path = available[i]
+			slot.cost = randi_range(10, 30)
 			slot.populate(card)
 			slot.purchased.connect(_on_item_purchased)
 
@@ -74,7 +66,7 @@ func _populate_chips() -> void:
 		if i < available.size():
 			var path: String = available[i]
 			var chip: Chip = load(path).new()
-			slot.cost = CHIP_COSTS.get(path, 8)
+			slot.cost = randi_range(10, 30)
 			slot.populate(chip, path)
 			slot.purchased.connect(_on_item_purchased)
 
