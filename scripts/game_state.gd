@@ -18,3 +18,8 @@ func set_deck(scenes: Array[String]) -> void:
 
 func add_card(scene_path: String) -> void:
 	deck_card_scenes.append(scene_path)
+
+
+func reset() -> void:
+	deck_card_scenes = []
+	screws = 0

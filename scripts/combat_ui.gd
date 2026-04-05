@@ -19,17 +19,20 @@ func _ready() -> void:
 
 
 func _on_combat_ended(result: String) -> void:
-	if result != "victory":
-		return
-	var reward := RewardScreen.new()
-	add_child(reward)
-	reward.reward_done.connect(_on_reward_done)
+	if result == "victory":
+		GameState.screws += randi_range(10, 30)
+		var reward := RewardScreen.new()
+		add_child(reward)
+		reward.reward_done.connect(_on_reward_done)
+	else:
+		var game_over := GameOverScreen.new()
+		add_child(game_over)
 
 
 func _on_reward_done(chosen_path: String) -> void:
 	if chosen_path != "":
 		GameState.add_card(chosen_path)
-	get_tree().reload_current_scene()
+	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
 
 
 func _on_pile_counts_changed(draw_count: int, discard_count: int) -> void:

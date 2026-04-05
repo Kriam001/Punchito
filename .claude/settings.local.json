@@ -13,7 +13,9 @@
       "Bash(done)",
       "WebSearch",
       "mcp__godot__get_uid",
-      "Bash(grep -n \"active_chips\\\\|chips_changed\" /d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/*.gd)"
+      "Bash(grep -n \"active_chips\\\\|chips_changed\" /d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/*.gd)",
+      "Bash(find d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scenes -type f -name *.tscn)",
+      "Bash(grep -E \"\\\\.tscn$\")"
     ]
   }
 }

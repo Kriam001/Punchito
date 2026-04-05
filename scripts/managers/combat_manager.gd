@@ -84,6 +84,12 @@ func combat_loop() -> void:
 		start_enemy_turn()
 		#Now waits for the enemy to perform their attack
 		await wait_for_enemy_end_turn()
+
+		# Check if the player died from enemy attacks this turn
+		var player_check: Player = get_parent().get_node("Player")
+		if player_check.player_current_hp <= 0:
+			end_combat("defeat")
+			break
 		
 		
 func start_player_turn() -> void:

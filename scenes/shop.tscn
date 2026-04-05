@@ -36,6 +36,8 @@ horizontal_alignment = 2
 script = ExtResource("1_shopmgr")
 card_slots = Array[NodePath]([NodePath("../CardSlots/CardSlot1"), NodePath("../CardSlots/CardSlot2"), NodePath(""), NodePath("../CardSlots/CardSlot4"), NodePath("../CardSlots/CardSlot5")])
 chip_slots = Array[NodePath]([NodePath("../ChipSlots/ChipSlot1"), NodePath("../ChipSlots/ChipSlot2"), NodePath("../ChipSlots/ChipSlot3"), NodePath("../ChipSlots/ChipSlot4")])
+screws_label_path = NodePath("../ScrewsLabel")
+leave_button_path = NodePath("../LeaveButton")
 
 [node name="CardSlots" type="Node2D" parent="."]
 
@@ -64,6 +66,13 @@ position = Vector2(656, 448)
 
 [node name="ChipSlot4" parent="ChipSlots" instance=ExtResource("3_chipslot")]
 position = Vector2(656, 584)
+
+[node name="LeaveButton" type="Button" parent="."]
+offset_left = 536.0
+offset_top = 344.0
+offset_right = 746.0
+offset_bottom = 394.0
+text = "Leave Scrap Dealer"
 
 [node name="Areas" type="Node2D" parent="."]
 
