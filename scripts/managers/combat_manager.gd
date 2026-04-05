@@ -149,14 +149,12 @@ func _on_start_combat_button_pressed() -> void:
 		command_zone.add_slot_to_command_zone(slot)
 	
 
-	# TEST: equip chips to slots so the system is visible
+	# Apply slot chips from GameState (bought in the shop).
 	var created_slots = command_zone.get_slots_in_command_zone()
-	if created_slots.size() > 0:
-		created_slots[0].plug_chip(load("res://scripts/chips/slot_chips/rainbow_chip.gd").new())
-	if created_slots.size() > 1:
-		created_slots[1].plug_chip(load("res://scripts/chips/slot_chips/offensive_chip.gd").new())
-	if created_slots.size() > 2:
-		created_slots[2].plug_chip(load("res://scripts/chips/slot_chips/recall_chip.gd").new())
+	for i in range(min(created_slots.size(), GameState.slot_chip_assignments.size())):
+		var chip_path: String = GameState.slot_chip_assignments[i]
+		if not chip_path.is_empty():
+			created_slots[i].plug_chip(load(chip_path).new())
 
 	deck.shuffle_deck()
 	# Mark combat active and start the loop

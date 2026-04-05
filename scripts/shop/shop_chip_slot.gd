@@ -23,6 +23,7 @@ var _chip_script_path: String = ""
 var is_sold: bool = false
 
 signal purchased
+signal slot_chip_bought(chip_path: String)
 
 
 func _ready() -> void:
@@ -220,13 +221,16 @@ func _on_hover_rect_gui_input(event: InputEvent) -> void:
 		return
 	is_sold = true
 	GameState.screws -= cost
-	GameState.add_chip(_chip_script_path)
 	_border.color = Color(0.3, 0.85, 0.3, 1.0)
 	_cost_label.text = "Added!"
 	_cost_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.45, 1.0))
 	if _tooltip:
 		_tooltip.visible = false
 	purchased.emit()
+	if _chip is SlotChip:
+		slot_chip_bought.emit(_chip_script_path)
+	else:
+		GameState.add_chip(_chip_script_path)
 
 
 func _build_keyword_boxes(text: String) -> void:

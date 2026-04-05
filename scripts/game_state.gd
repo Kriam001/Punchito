@@ -3,7 +3,10 @@ extends Node
 # Persists the player's deck across scene reloads as a list of scene paths.
 # Empty means "use the default starting deck".
 var deck_card_scenes: Array[String] = []
+# Global / player chips (e.g. ProcessingUnitChip). Applied to the player node.
 var owned_chips: Array[String] = []
+# Slot chip assignments indexed by slot position (3 slots). "" means no chip.
+var slot_chip_assignments: Array[String] = ["", "", ""]
 
 # Currency used in the shop.
 var screws: int = 0
@@ -25,7 +28,13 @@ func add_chip(script_path: String) -> void:
 	owned_chips.append(script_path)
 
 
+func assign_chip_to_slot(slot_idx: int, script_path: String) -> void:
+	if slot_idx >= 0 and slot_idx < slot_chip_assignments.size():
+		slot_chip_assignments[slot_idx] = script_path
+
+
 func reset() -> void:
 	deck_card_scenes = []
 	owned_chips = []
+	slot_chip_assignments = ["", "", ""]
 	screws = 0

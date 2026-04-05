@@ -40,7 +40,8 @@ func _ready() -> void:
 	# Pin the status container to the left of the player's fixed world position.
 	# top_level = true means it won't inherit the player's transform.
 	status_container.global_position = player_original_position + Vector2(-200, -104)
-	equip_chip(load("res://scripts/chips/player_chips/processing_unit_chip.gd").new())
+	for chip_path in GameState.owned_chips:
+		equip_chip(load(chip_path).new())
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

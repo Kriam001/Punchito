@@ -69,10 +69,18 @@ func _populate_chips() -> void:
 			slot.cost = randi_range(10, 30)
 			slot.populate(chip, path)
 			slot.purchased.connect(_on_item_purchased)
+			slot.slot_chip_bought.connect(_on_slot_chip_bought)
 
 
 func _on_item_purchased() -> void:
 	_update_screws_label()
+
+
+func _on_slot_chip_bought(chip_path: String) -> void:
+	var screen := SlotSelectionScreen.new()
+	screen.chip_path = chip_path
+	get_parent().add_child(screen)
+	screen.slot_selected.connect(func(idx: int): GameState.assign_chip_to_slot(idx, chip_path))
 
 
 func _update_screws_label() -> void:
