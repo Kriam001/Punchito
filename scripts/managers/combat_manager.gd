@@ -41,7 +41,7 @@ func combat_loop() -> void:
 		#Waits for player to execute the commands by pressing the button
 		await wait_for_player_end_turn()
 
-		deck.discard_hand()
+		await deck.discard_hand()
 
 		# Reset the riposte flag — it captured whether the enemy hurt the player
 		# last turn. Clear it now so next turn starts fresh, and the enemy's

@@ -9,6 +9,9 @@ var cards_in_deck: Array[Card]
 var cards_in_discard_pile: Array[Card]
 var player: Player
 
+# Center of the discard pile visual — cards animate toward this point.
+const DISCARD_PILE_CENTER := Vector2(1180.0, 665.0)
+
 func _ready() -> void:
 	card_manager = get_parent().get_node("CardManager")
 	hand_zone = get_parent().get_node("HandZone")
@@ -44,15 +47,18 @@ func create_deck():
 	
 func discard_hand() -> void:
 	var cards := hand_zone.get_cards_in_hand()
-	var discarded := false
+	var discarded_any: bool = false
 	for card in cards:
-		if card.is_buffered:
+		if card.is_buffered or card.is_temp_buffered:
 			continue
-		hand_zone.remove_child(card)
+		discarded_any = true
 		cards_in_discard_pile.append(card)
-		discarded = true
-	if discarded:
+		await hand_zone.discard_card_animated(card, DISCARD_PILE_CENTER).finished
+	if discarded_any:
 		pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
+	# Temp buffer only protects for one turn — clear it so the card discards normally next turn.
+	for card in hand_zone.get_cards_in_hand():
+		card.is_temp_buffered = false
 	hand_zone.update_hand_positions()
 
 

@@ -25,7 +25,8 @@ var _hovering_labels: int = 0
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 var is_empowered: bool = false
-var is_buffered: bool = false
+var is_buffered: bool = false      # Permanent: card is never discarded at end of turn (keyword).
+var is_temp_buffered: bool = false # Temporary: protects for one turn only (e.g. Recall chip).
 var is_recalled: bool = false
 
 enum CardSubtype {ATTACK, ABILITY, ENHANCEMENT}

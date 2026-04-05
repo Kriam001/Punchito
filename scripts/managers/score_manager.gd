@@ -116,7 +116,7 @@ func process_all_player_commands() -> void:
 	for slot in slots:
 		slot.was_used_this_turn = false
 
-	command_zone.discard_command_cards()
+	await command_zone.discard_command_cards()
 
 
 func process_turn_start_burn() -> void:

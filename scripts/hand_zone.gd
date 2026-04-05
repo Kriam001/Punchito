@@ -285,6 +285,27 @@ func reinsert_card_in_hand(card: Card) -> void:
 	_base_x_positions.clear()
 
 
+func discard_card_animated(card: Card, discard_pile_center: Vector2) -> Tween:
+	card.set_interaction_enabled(false)
+	# Reparent to hand_zone so it renders above everything during the flight
+	if card.get_parent() != self:
+		card.reparent(self)
+	card.z_index = 999
+	var t := create_tween()
+	t.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_property(card, "scale", Vector2(0.3, 0.3), AnimationConfig.DISCARD_DURATION)
+	t.parallel().tween_property(card, "position",
+		to_local(discard_pile_center) - card.get_card_size() * 0.15,
+		AnimationConfig.DISCARD_DURATION)
+	t.tween_callback(func():
+		if is_instance_valid(card):
+			if card.get_parent():
+				card.get_parent().remove_child(card)
+			card.scale = Vector2.ONE
+	)
+	return t
+
+
 func add_card_to_hand(card: Card) -> void:
 	card.unhighlight()
 	add_child(card)

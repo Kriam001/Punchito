@@ -99,24 +99,28 @@ func add_slot_to_command_zone(slot: Slot) -> void:
 
 
 func discard_command_cards() -> void:
-	var hand_zone = get_parent().get_node("HandZone")
+	var hand_zone: HandZone = get_parent().get_node("HandZone")
 	var slots = get_slots_in_command_zone()
 	for slot in slots:
 		var command_card = slot.get_command_card()
 		if command_card:
-			# Capture global position BEFORE removing from scene tree
 			var from_center: Vector2 = command_card.global_position + command_card.get_card_size() / 2.0
-			slot.remove_child(command_card)
 			slot.command_card = null
 			command_card.current_slot = null
 			if command_card.purge:
+				slot.remove_child(command_card)
 				command_card.queue_free()
 			elif command_card.is_recalled:
 				command_card.is_recalled = false
-				command_card.is_buffered = true
-				hand_zone.add_card_to_hand_animated(command_card, from_center)
+				command_card.is_temp_buffered = true
+				slot.remove_child(command_card)
+				await hand_zone.add_card_to_hand_animated(command_card, from_center)
 			else:
+				# Reparent to hand_zone (keeping global position) so the card
+				# stays in the scene tree and its discard animation is visible.
+				command_card.reparent(hand_zone, true)
 				deck.cards_in_discard_pile.append(command_card)
+				await hand_zone.discard_card_animated(command_card, deck.DISCARD_PILE_CENTER).finished
 	print("Se han descartado los comandos en los slots")
 	print(deck.cards_in_discard_pile)
 	deck.pile_counts_changed.emit(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())

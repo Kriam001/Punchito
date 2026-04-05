@@ -80,3 +80,12 @@ const KICK_JUMP_HEIGHT: float = 20.0
 # How much the player rotates during each kick (radians).
 # 0.3 ≈ ~17 degrees. Raise for a more dramatic spinning look.
 const KICK_TILT_ANGLE: float = 0.3
+
+
+# =============================================================
+# Discard timing
+# =============================================================
+
+# How long one card takes to fly to the discard pile (seconds).
+# Not affected by sequence_speed — discard happens outside the combat sequence.
+const DISCARD_DURATION: float = 0.25
