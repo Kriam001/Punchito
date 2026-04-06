@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://0m5k7w5dm82x" path="res://scenes/managers/slot_interaction_manager.tscn" id="2_kandu"]
 [ext_resource type="PackedScene" uid="uid://u0wci8fmr84x" path="res://scenes/managers/combat_manager.tscn" id="2_nsqbh"]
 [ext_resource type="PackedScene" uid="uid://087sbiqw7yit" path="res://scenes/managers/card_manager.tscn" id="2_y36ax"]
-[ext_resource type="PackedScene" uid="uid://bpga47wopiian" path="res://scenes/enemy.tscn" id="3_3cm6f"]
+[ext_resource type="PackedScene" uid="uid://c9k2m7p4q1n8x" path="res://scenes/enemies/dummy_bot.tscn" id="3_3cm6f"]
 [ext_resource type="PackedScene" uid="uid://cuvtfmnrh7yaa" path="res://scenes/slot.tscn" id="3_l7ixj"]
 [ext_resource type="PackedScene" uid="uid://ce43awqv7lrhs" path="res://scenes/command_zone.tscn" id="6_f0ldj"]
 

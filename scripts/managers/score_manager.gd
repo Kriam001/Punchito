@@ -141,9 +141,8 @@ func process_single_command(card: Card) -> void:
 
 
 func process_all_enemy_commands() -> void:
-	#For now this just only does a single attack animation
 	enemy.reset_combo()
-	await enemy.enemy_generic_attack_animation()
+	await enemy.perform_action()
 	end_enemy_turn.emit()
 	
 

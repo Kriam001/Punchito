@@ -1,11 +1,16 @@
 extends Node2D
 class_name Enemy
 
+enum Intention { ATTACK, DEFEND }
+
 #Enemy logic values
 var enemy_name: String = "Enemigo genérico"
 var enemy_initial_hp: int = 10
 var enemy_current_hp: int
 var enemy_attack: int = 12
+var enemy_defend: int = 8
+var enemy_shield: int = 0
+var current_intention: Intention = Intention.ATTACK
 var pending_death: bool = false
 
 #Enemy animation parameters
@@ -18,8 +23,13 @@ var combo_count: int = 0
 var combo_tween: Tween
 @onready var combo_label: Label = $ComboLabel
 
+# Intention display — built programmatically in _ready
+var _intention_label: Label
+
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
+@onready var enemy_shield_bar: ProgressBar = $EnemyShieldBar
+@onready var enemy_shield_label: Label = $EnemyShieldBar/EnemyShieldLabel
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 @onready var player: Player
 @onready var enemy_sprite: Sprite2D = $EnemySprite
@@ -29,6 +39,77 @@ func _ready() -> void:
 	enemy_original_position = global_position
 	player = get_parent().get_node("Player")
 	set_enemy_initial_health()
+	set_enemy_initial_shield()
+	_build_intention_display()
+	_update_intention_display()
+
+
+func _build_intention_display() -> void:
+	var intention_bg := ColorRect.new()
+	intention_bg.color = Color(0.06, 0.06, 0.10, 0.88)
+	intention_bg.position = Vector2(-55, -172)
+	intention_bg.size = Vector2(110, 22)
+	intention_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(intention_bg)
+
+	_intention_label = Label.new()
+	_intention_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intention_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_intention_label.position = Vector2(-55, -172)
+	_intention_label.size = Vector2(110, 22)
+	_intention_label.add_theme_font_size_override("font_size", 12)
+	_intention_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_intention_label)
+
+
+func _update_intention_display() -> void:
+	if not _intention_label:
+		return
+	match current_intention:
+		Intention.ATTACK:
+			_intention_label.text = "ATTACK  %d" % enemy_attack
+			_intention_label.add_theme_color_override("font_color", Color(0.95, 0.35, 0.25, 1.0))
+		Intention.DEFEND:
+			_intention_label.text = "DEFEND  %d" % enemy_defend
+			_intention_label.add_theme_color_override("font_color", Color(0.35, 0.75, 1.0, 1.0))
+
+
+func _update_shield_display() -> void:
+	if not enemy_shield_bar:
+		return
+	enemy_shield_bar.value = enemy_shield
+	UI_HELPER.update_bar_label(enemy_shield_label, enemy_shield, enemy_initial_hp, true)
+
+
+# Called each enemy turn. Override in subclasses to set the next intention.
+func advance_intention() -> void:
+	pass
+
+
+func perform_action() -> void:
+	# Shield resets at the start of each enemy action (Slay the Spire style).
+	enemy_shield = 0
+	_update_shield_display()
+	match current_intention:
+		Intention.ATTACK:
+			await perform_attack()
+		Intention.DEFEND:
+			await perform_defend()
+	advance_intention()
+	_update_intention_display()
+
+
+func perform_attack() -> void:
+	await enemy_generic_attack_animation()
+
+
+func perform_defend() -> void:
+	enemy_shield += enemy_defend
+	_update_shield_display()
+	var t := create_tween()
+	t.tween_property(enemy_sprite, "modulate", Color(0.4, 0.75, 1.0, 1.0), AnimationConfig.t(0.12))
+	t.tween_property(enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.22))
+	await t.finished
 
 
 func update_combo_display() -> void:
@@ -68,23 +149,44 @@ func set_enemy_initial_health():
 	var fill_style = StyleBoxFlat.new()
 	fill_style.bg_color = Color(0.8, 0.1, 0.1)
 	enemy_health_bar.add_theme_stylebox_override("fill", fill_style)
-	
+
+
+func set_enemy_initial_shield() -> void:
+	enemy_shield = 0
+	enemy_shield_bar.max_value = enemy_initial_hp
+	enemy_shield_bar.value = 0
+	UI_HELPER.update_bar_label(enemy_shield_label, 0, enemy_initial_hp, true)
+
+	var bg_style := StyleBoxFlat.new()
+	bg_style.bg_color = Color(0, 0, 0, 0)
+	enemy_shield_bar.add_theme_stylebox_override("background", bg_style)
+
+	var fill_style2 := StyleBoxFlat.new()
+	fill_style2.bg_color = Color(0.3, 0.7, 1.0)
+	enemy_shield_bar.add_theme_stylebox_override("fill", fill_style2)
+
 
 func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
-	combo_count += amount
-	update_combo_display()
-	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
-	enemy_health_bar.value = enemy_current_hp
-	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
+	# Shield absorbs damage first.
+	if enemy_shield > 0:
+		var absorbed := mini(amount, enemy_shield)
+		enemy_shield -= absorbed
+		amount -= absorbed
+		_update_shield_display()
 
-	# Trigger slow-mo immediately on killing blow, before any animation awaits,
-	# so the current punch tween's remaining steps (recoil, return) are already slowed.
-	if enemy_current_hp == 0 and not pending_death:
-		pending_death = true
-		Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
-		get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+	if amount > 0:
+		combo_count += amount
+		update_combo_display()
+		enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
+		enemy_health_bar.value = enemy_current_hp
+		UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
 
-	# Visual feedback: flash red and shake
+		# Trigger slow-mo immediately on killing blow.
+		if enemy_current_hp == 0 and not pending_death:
+			pending_death = true
+			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
+			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+
 	flash_damage()
 	await enemy_shake_animation(shake_speed)
 
@@ -141,6 +243,10 @@ func enemy_die() -> void:
 		tween.tween_property(enemy_health_bar, "modulate:a", 0.0, duration)
 	if enemy_health_label:
 		tween.tween_property(enemy_health_label, "modulate:a", 0.0, duration)
+	if _intention_label:
+		tween.tween_property(_intention_label, "modulate:a", 0.0, duration)
+	if enemy_shield_bar:
+		tween.tween_property(enemy_shield_bar, "modulate:a", 0.0, duration)
 
 	# Sink
 	tween.tween_property(self , "position:y", 20.0, duration).as_relative()
