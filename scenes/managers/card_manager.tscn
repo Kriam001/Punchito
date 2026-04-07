@@ -1,9 +1,9 @@
 [gd_scene load_steps=5 format=3 uid="uid://087sbiqw7yit"]
 
 [ext_resource type="Script" uid="uid://c6jaaq2ek3y5p" path="res://scripts/managers/card_manager.gd" id="1_lb6jb"]
-[ext_resource type="PackedScene" uid="uid://b106kf60jsho6" path="res://scenes/cards/basic_punch_attack_card.tscn" id="2_r4eom"]
-[ext_resource type="PackedScene" uid="uid://3i5eoomfwx6o" path="res://scenes/cards/multiple_punch_attack_card.tscn" id="3_q6i0p"]
-[ext_resource type="PackedScene" uid="uid://cr7x0f4sxnbxs" path="res://scenes/cards/basic_defense_card.tscn" id="4_u541d"]
+[ext_resource type="PackedScene" uid="uid://b106kf60jsho6" path="res://scenes/cards/arm/attack/basic_punch_attack_card.tscn" id="2_r4eom"]
+[ext_resource type="PackedScene" uid="uid://3i5eoomfwx6o" path="res://scenes/cards/arm/attack/multiple_punch_attack_card.tscn" id="3_q6i0p"]
+[ext_resource type="PackedScene" uid="uid://cr7x0f4sxnbxs" path="res://scenes/cards/arm/ability/basic_defense_card.tscn" id="4_u541d"]
 
 [node name="CardManager" type="Node"]
 script = ExtResource("1_lb6jb")

@@ -16,7 +16,20 @@
       "Bash(grep -n \"active_chips\\\\|chips_changed\" /d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/*.gd)",
       "Bash(find d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scenes -type f -name *.tscn)",
       "Bash(grep -E \"\\\\.tscn$\")",
-      "Bash(find d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/chips -type f -name *.gd)"
+      "Bash(find d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/chips -type f -name *.gd)",
+      "Bash(BASE=\"d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito\")",
+      "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/$BASE/scenes/cards/arm/**)",
+      "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/$BASE/scenes/cards/leg/**)",
+      "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/$BASE/scenes/cards/head/**)",
+      "Bash(sed -i -e 's|res://scenes/cards/basic_punch_attack_card\\\\.tscn|res://scenes/cards/arm/basic_punch_attack_card.tscn|g' -e 's|res://scenes/cards/multiple_punch_attack_card\\\\.tscn|res://scenes/cards/arm/multiple_punch_attack_card.tscn|g' -e 's|res://scenes/cards/basic_defense_card\\\\.tscn|res://scenes/cards/arm/basic_defense_card.tscn|g' -e 's|res://scenes/cards/overloaded_punch_card\\\\.tscn|res://scenes/cards/arm/overloaded_punch_card.tscn|g' -e 's|res://scenes/cards/counterattack_card\\\\.tscn|res://scenes/cards/arm/counterattack_card.tscn|g' -e 's|res://scenes/cards/powered_kick_card\\\\.tscn|res://scenes/cards/leg/powered_kick_card.tscn|g' -e 's|res://scenes/cards/evasive_kick_card\\\\.tscn|res://scenes/cards/leg/evasive_kick_card.tscn|g' -e 's|res://scenes/cards/echo_kick_card\\\\.tscn|res://scenes/cards/leg/echo_kick_card.tscn|g' -e 's|res://scenes/cards/scrap_shield_card\\\\.tscn|res://scenes/cards/head/scrap_shield_card.tscn|g' -e 's|res://scenes/cards/head_shield_card\\\\.tscn|res://scenes/cards/head/head_shield_card.tscn|g' \"$BASE/scripts/managers/card_manager.gd\")",
+      "Bash(__NEW_LINE_63ac486a96be28d4__ echo:*)",
+      "Bash(sed -i -e 's|res://scenes/cards/basic_punch_attack_card\\\\.tscn|res://scenes/cards/arm/basic_punch_attack_card.tscn|g' -e 's|res://scenes/cards/multiple_punch_attack_card\\\\.tscn|res://scenes/cards/arm/multiple_punch_attack_card.tscn|g' -e 's|res://scenes/cards/basic_defense_card\\\\.tscn|res://scenes/cards/arm/basic_defense_card.tscn|g' \"$BASE/scenes/managers/card_manager.tscn\")",
+      "Bash(__NEW_LINE_cf6e90dc35017567__ echo:*)",
+      "Bash(BASE=d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito __NEW_LINE_6db93ad912e06a08__ echo '=== card_manager.gd ALL_CARD_SCENES ===' grep scenes/cards $BASE/scripts/managers/card_manager.gd __NEW_LINE_6db93ad912e06a08__ echo echo '=== card_manager.tscn ===' grep scenes/cards $BASE/scenes/managers/card_manager.tscn __NEW_LINE_6db93ad912e06a08__ echo echo '=== Verify no old paths remain ===' grep -r \"res://scenes/cards/basic_punch\\\\|res://scenes/cards/multiple\\\\|res://scenes/cards/basic_defense\\\\|res://scenes/cards/powered\\\\|res://scenes/cards/evasive\\\\|res://scenes/cards/echo\\\\|res://scenes/cards/scrap\\\\|res://scenes/cards/head_shield\\\\|res://scenes/cards/overloaded\\\\|res://scenes/cards/counterattack\" $BASE --include=*.gd --include=*.tscn)",
+      "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/$BASE/scripts/cards/**)",
+      "Bash(BASE=\"d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/scripts/cards\")",
+      "Read(//d/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito/$BASE/**)",
+      "Bash(BASE=\"d:/DEV/PUNCHITO_JUEGO_GODOT/punchito/Punchito\" __NEW_LINE_ff7d5b0d8dda162c__ echo \"=== Verify no stale paths ===\" grep -rn \"res://scenes/cards/arm/[a-z].*\\\\.tscn\\\\|res://scenes/cards/leg/[a-z].*\\\\.tscn\\\\|res://scenes/cards/head/[a-z].*\\\\.tscn\" \"$BASE/scripts/managers/card_manager.gd\")"
     ]
   }
 }

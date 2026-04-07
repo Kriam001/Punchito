@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://evasive_kick_card"]
 
 [ext_resource type="PackedScene" uid="uid://gtf2m7w6ufvs" path="res://scenes/cards/card.tscn" id="1"]
-[ext_resource type="Script" uid="uid://cj0jqapaha1yg" path="res://scripts/cards/evasive_kick_card.gd" id="2"]
+[ext_resource type="Script" uid="uid://cj0jqapaha1yg" path="res://scripts/cards/leg/attack/evasive_kick_card.gd" id="2"]
 
 [node name="Card" instance=ExtResource("1")]
 script = ExtResource("2")

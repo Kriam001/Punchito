@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://scrap_shield_card"]
 
 [ext_resource type="PackedScene" path="res://scenes/cards/card.tscn" id="1"]
-[ext_resource type="Script" path="res://scripts/cards/scrap_shield_card.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/cards/head/ability/scrap_shield_card.gd" id="2"]
 
 [node name="Card" instance=ExtResource("1")]
 script = ExtResource("2")

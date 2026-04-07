@@ -5,18 +5,17 @@ var kick_animation: FlurryKickAnimation = FlurryKickAnimation.new()
 
 func _init():
     card_name = "Powered kick"
-    effect_text = "Kicks 2 times. \nCombo (ARM): +2 extra kicks."
+    effect_text = "Kicks 4 times. \nCombo (ARM): +3 extra kicks."
     bonus_slot_effect = "Slot bonus: +1 extra kick."
-    damage = 2
+    damage = 4
     card_type = Types.CardSlotType.LEG
     card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
     var effective_damage := damage
-    var extra_on_prev_arm := 2
+    var extra_on_prev_arm := 3
     if has_bonus():
         effective_damage += 1
-        extra_on_prev_arm += 1
     if previous_was_type(Types.CardSlotType.ARM):
         effective_damage += extra_on_prev_arm
 
