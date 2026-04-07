@@ -5,19 +5,18 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Overloaded punch"
-	effect_text = "Punches 10 times. \nBurn x3. \nApplies Short-circuit."
-	damage = 10
+	effect_text = "Punches 8 times. \nBurn x3."
+	bonus_slot_effect = "Slot bonus: +2 damage."
+	damage = 8
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
+	var actual_damage: int = damage + (2 if has_bonus() else 0)
 	var params: Dictionary = {
-		"damage": damage,
+		"damage": actual_damage,
 	}
 	await punch_animation.play(_player, _enemy, params)
 
 	if current_slot:
 		await current_slot.apply_burn(3)
-
-	var ShortCircuitStatusScript = load("res://scripts/statuses/short_circuit_status.gd")
-	_player.add_status(ShortCircuitStatusScript.new(2))

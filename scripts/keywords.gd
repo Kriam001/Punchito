@@ -6,7 +6,7 @@ class_name Keywords
 #   color: Color         — highlight color used in BBCode
 #   pattern: String      — (optional) regex pattern to match; defaults to the keyword name.
 #                          Use this when multiple word forms should map to the same keyword.
-const _COMBO_DESC: String = "This effect triggers if the previous card played was of the matching type."
+const _CHAIN_DESC: String = "This effect triggers if the previous card played was of the matching type."
 
 const DEFINITIONS: Dictionary = {
 	"Slot bonus": {
@@ -22,25 +22,25 @@ const DEFINITIONS: Dictionary = {
 		"color": Color(0.6, 0.3, 1.0, 1.0),
 		"pattern": "empower(?:s|ed)?"
 	},
-	"Combo (ARM)": {
-		"description": _COMBO_DESC,
+	"Chain (ARM)": {
+		"description": _CHAIN_DESC,
 		"color": Color(1.0, 0.6, 0.1, 1.0),
-		"pattern": "Combo \\(ARM\\)"
+		"pattern": "Chain \\(ARM\\)"
 	},
-	"Combo (LEG)": {
-		"description": _COMBO_DESC,
+	"Chain (LEG)": {
+		"description": _CHAIN_DESC,
 		"color": Color(0.4, 0.95, 0.8, 1.0),
-		"pattern": "Combo \\(LEG\\)"
+		"pattern": "Chain \\(LEG\\)"
 	},
-	"Combo (HEAD)": {
-		"description": _COMBO_DESC,
+	"Chain (HEAD)": {
+		"description": _CHAIN_DESC,
 		"color": Color(0.2, 0.4, 0.9, 1.0),
-		"pattern": "Combo \\(HEAD\\)"
+		"pattern": "Chain \\(HEAD\\)"
 	},
-	"Combo (ACCESORY)": {
-		"description": _COMBO_DESC,
+	"Chain (ACCESORY)": {
+		"description": _CHAIN_DESC,
 		"color": Color(1.0, 0.2, 0.2, 1.0),
-		"pattern": "Combo \\(ACCESORY\\)"
+		"pattern": "Chain \\(ACCESORY\\)"
 	},
 	"Burn": {
 		"description": "Burning deals damage at the beginning of the turn. It clears at the end of the turn if no card was executed there.",

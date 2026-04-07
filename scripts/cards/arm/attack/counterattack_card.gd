@@ -5,17 +5,20 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Counterattack"
-	effect_text = "Riposte: punches 10 times.\nOtherwise, does nothing.\nBuffer."
-	damage = 10
+	effect_text = "Riposte: punches 6 times.\nOtherwise, does nothing.\nBuffer."
+	bonus_slot_effect = "Slot bonus: +2 damage."
+	damage = 6
+	is_buffered = true
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK
-	is_buffered = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):
+	var actual_damage: int = damage + (2 if has_bonus() else 0)
+
 	if not _player.took_damage_last_turn:
 		return
 
 	var params: Dictionary = {
-		"damage": damage,
+		"damage": actual_damage,
 	}
 	await punch_animation.play(_player, _enemy, params)

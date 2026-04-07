@@ -7,7 +7,7 @@ var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").ne
 
 func _init():
     card_name = "Evasive kick"
-    effect_text = "Kicks 4 times. \nCombo (LEG): grants 4 shield."
+    effect_text = "Kicks 4 times. \nChain (LEG): grants 4 shield."
     bonus_slot_effect = "Slot bonus: +2 extra kick and +2 extra shield."
     card_type = Types.CardSlotType.LEG
     card_subtype = Card.CardSubtype.ATTACK

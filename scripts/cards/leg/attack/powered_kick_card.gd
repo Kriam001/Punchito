@@ -5,7 +5,7 @@ var kick_animation: FlurryKickAnimation = FlurryKickAnimation.new()
 
 func _init():
     card_name = "Powered kick"
-    effect_text = "Kicks 4 times. \nCombo (ARM): +3 extra kicks."
+    effect_text = "Kicks 4 times. \nChain (ARM): +3 extra kicks."
     bonus_slot_effect = "Slot bonus: +1 extra kick."
     damage = 4
     card_type = Types.CardSlotType.LEG
