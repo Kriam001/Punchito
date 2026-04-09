@@ -78,6 +78,11 @@ const DEFINITIONS: Dictionary = {
 		"description": "A buffered card is not discarded if still in hand at the end of the turn.",
 		"color": Color(0.4, 0.9, 0.5, 1.0),
 		"pattern": "Buffer(?:ed)?"
+	},
+	"Split-second": {
+		"description": "If all cards executed in a sequence have Split-second, the turn does not pass to the enemy.",
+		"color": Color(1.0, 0.95, 0.4, 1.0),
+		"pattern": "Split-second"
 	}
 }
 

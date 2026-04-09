@@ -2,6 +2,7 @@ extends Node
 class_name CardManager
 
 const ALL_CARD_SCENES: Array = [
+	"res://scenes/cards/arm/attack/swift_strike_card.tscn",
 	"res://scenes/cards/arm/attack/basic_punch_attack_card.tscn",
 	"res://scenes/cards/arm/attack/multiple_punch_attack_card.tscn",
 	"res://scenes/cards/arm/ability/basic_defense_card.tscn",
@@ -118,4 +119,10 @@ func create_echo_kick_card():
 		scene = load("res://scenes/cards/leg/attack/echo_kick_card.tscn")
 	var card = scene.instantiate()
 	card.scene_path = "res://scenes/cards/leg/attack/echo_kick_card.tscn"
+	return card
+
+
+func create_swift_strike_card():
+	var card = load("res://scenes/cards/arm/attack/swift_strike_card.tscn").instantiate()
+	card.scene_path = "res://scenes/cards/arm/attack/swift_strike_card.tscn"
 	return card

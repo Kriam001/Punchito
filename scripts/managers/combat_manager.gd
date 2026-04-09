@@ -95,6 +95,7 @@ func combat_loop() -> void:
 func start_player_turn() -> void:
 	print("Comienza el turno del jugador.")
 	is_player_turn = true
+	score_manager.reset_turn_executions()
 	AnimationConfig.reset()
 	var player: Player = get_parent().get_node("Player")
 	player.reset_shield()

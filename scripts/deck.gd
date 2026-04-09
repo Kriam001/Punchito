@@ -27,6 +27,7 @@ func create_deck():
 			cards_in_deck.append(card)
 	else:
 		for i in range(2):
+			cards_in_deck.append(card_manager.create_swift_strike_card())
 			cards_in_deck.append(card_manager.create_basic_punch_attack_card())
 			cards_in_deck.append(card_manager.create_multiple_punch_attack_card())
 			cards_in_deck.append(card_manager.create_basic_defense_card())

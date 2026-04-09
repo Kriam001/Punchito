@@ -60,16 +60,24 @@ func _on_button_pressed() -> void:
 	
 
 #Real functional functions
-func process_all_player_commands() -> void:
+func process_all_player_commands() -> bool:
 	for card in command_zone.get_command_cards_in_slots():
 		card.set_interaction_enabled(false)
 	var slots: Array[Slot] = command_zone.get_slots_in_command_zone()
 
-	# Mark opener and finisher context on the first and last cards to be executed
+	# Collect filled slots and determine if this is a free (split-second only) execution.
 	var filled_slots: Array[Slot] = []
 	for slot in slots:
 		if slot.get_command_card():
 			filled_slots.append(slot)
+
+	var is_free: bool = filled_slots.size() > 0
+	for slot in filled_slots:
+		if not slot.get_command_card().is_split_second:
+			is_free = false
+			break
+
+	# Mark opener / finisher / node context on each card.
 	if filled_slots.size() > 0:
 		filled_slots[0].get_command_card().is_opener = true
 		filled_slots[filled_slots.size() - 1].get_command_card().is_finisher = true
@@ -85,7 +93,7 @@ func process_all_player_commands() -> void:
 		# Remember the slot state BEFORE this card runs.
 		var had_powered_before: bool = slot.has_upgrade(Types.SlotUpgrade.POWERED)
 
-		# Provide context about the previously executed card to each card
+		# Provide context about the previously executed card to each card.
 		card.set_previous_executed_card(previous_card)
 
 		# Calculate total executions:
@@ -109,10 +117,10 @@ func process_all_player_commands() -> void:
 		if had_powered_before:
 			slot.remove_upgrade(Types.SlotUpgrade.POWERED)
 
-		# After all executions for this slot, mark this card as the previous for the next slot
+		# After all executions for this slot, mark this card as the previous for the next slot.
 		previous_card = card
 
-	# Clear burn on slots that weren't used this turn, then reset tracking
+	# Clear burn on slots that weren't used this turn, then reset tracking.
 	for slot in slots:
 		if slot.has_upgrade(Types.SlotUpgrade.BURNED) and not slot.was_used_this_turn:
 			slot.remove_upgrade(Types.SlotUpgrade.BURNED)
@@ -120,13 +128,15 @@ func process_all_player_commands() -> void:
 	for slot in slots:
 		slot.was_used_this_turn = false
 
+	# Check combos — progress persists across sequences until the enemy turn.
 	var played_sequence: Array = []
 	for slot in filled_slots:
 		played_sequence.append(slot.get_command_card().card_type)
 	_check_combos(played_sequence)
-	enemy.reset_combo_progress()
 
 	await command_zone.discard_command_cards()
+
+	return is_free
 
 
 func _check_combos(sequence: Array) -> void:
@@ -155,17 +165,28 @@ func process_single_command(card: Card) -> void:
 
 
 func process_all_enemy_commands() -> void:
+	enemy.reset_combo_progress()
 	enemy.reset_combo()
 	await enemy.perform_action()
 	end_enemy_turn.emit()
 	
 
 var is_executing: bool = false
+var normal_executions_per_turn: int = 1
+var _normal_executions_remaining: int = 1
+
+
+func reset_turn_executions() -> void:
+	_normal_executions_remaining = normal_executions_per_turn
+
 
 func _on_process_commands_button_pressed() -> void:
 	if is_executing:
 		return
 	is_executing = true
-	await process_all_player_commands()
-	end_player_turn.emit()
+	var is_free := await process_all_player_commands()
+	if not is_free:
+		_normal_executions_remaining -= 1
+		if _normal_executions_remaining <= 0:
+			end_player_turn.emit()
 	is_executing = false
