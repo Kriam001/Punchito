@@ -13,3 +13,7 @@ func on_equipped(_player: Player) -> void:
 # Called when the chip is removed from a player.
 func on_removed(_player: Player) -> void:
 	pass
+
+# Called when the player successfully executes a combo sequence.
+func on_combo_triggered(_combo: Array, _player: Player, _enemy: Enemy) -> void:
+	pass

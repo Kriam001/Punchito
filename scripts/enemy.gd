@@ -12,6 +12,12 @@ var enemy_defend: int = 8
 var enemy_shield: int = 0
 var current_intention: Intention = Intention.ATTACK
 var pending_death: bool = false
+var weakness_combo: Array[Types.CardSlotType] = []
+var _weakness_display_nodes: Array[Node] = []
+var _combo_badge_labels: Array[Label] = []
+var _combo_progress: int = 0
+var damage_dealt_this_card: bool = false
+var current_card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
 #Enemy animation parameters
 var enemy_original_position: Vector2
@@ -42,6 +48,7 @@ func _ready() -> void:
 	set_enemy_initial_shield()
 	_build_intention_display()
 	_update_intention_display()
+	_build_weakness_display()
 
 
 func _build_intention_display() -> void:
@@ -60,6 +67,104 @@ func _build_intention_display() -> void:
 	_intention_label.add_theme_font_size_override("font_size", 12)
 	_intention_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_intention_label)
+
+
+func _build_weakness_display() -> void:
+	if weakness_combo.is_empty():
+		return
+
+	var type_colors: Dictionary = {
+		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
+		Types.CardSlotType.LEG:      Color(0.4, 0.95, 0.8, 1.0),
+		Types.CardSlotType.HEAD:     Color(0.2, 0.4, 0.9, 1.0),
+		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
+	}
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.06, 0.06, 0.10, 0.88)
+	bg.position = Vector2(-75, -198)
+	bg.size = Vector2(150, 22)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	_weakness_display_nodes.append(bg)
+
+	var weak_label := Label.new()
+	weak_label.text = "WEAK:"
+	weak_label.position = Vector2(-73, -198)
+	weak_label.size = Vector2(40, 22)
+	weak_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	weak_label.add_theme_font_size_override("font_size", 10)
+	weak_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
+	weak_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(weak_label)
+	_weakness_display_nodes.append(weak_label)
+
+	var x_offset: float = -73.0 + 38.0
+	for slot_type in weakness_combo:
+		var type_name: String = Types.CardSlotType.keys()[slot_type]
+		var full_color: Color = type_colors.get(slot_type, Color(1, 1, 1, 1))
+		var dim_color := Color(full_color.r * 0.35, full_color.g * 0.35, full_color.b * 0.35, 1.0)
+		var badge := Label.new()
+		badge.text = type_name
+		badge.position = Vector2(x_offset, -198)
+		badge.size = Vector2(36, 22)
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		badge.add_theme_font_size_override("font_size", 10)
+		badge.add_theme_color_override("font_color", dim_color)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(badge)
+		_weakness_display_nodes.append(badge)
+		_combo_badge_labels.append(badge)
+		x_offset += 36.0
+
+
+func _try_advance_weakness_combo() -> void:
+	if weakness_combo.is_empty():
+		return
+	if _combo_progress >= weakness_combo.size():
+		return
+	if current_card_type == weakness_combo[_combo_progress]:
+		_set_badge_bright(_combo_progress)
+		_combo_progress += 1
+		if _combo_progress == weakness_combo.size():
+			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
+			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+			await on_weakness_combo_triggered()
+	else:
+		reset_combo_progress()
+
+
+func reset_combo_progress() -> void:
+	_combo_progress = 0
+	var type_colors: Dictionary = {
+		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
+		Types.CardSlotType.LEG:      Color(0.4, 0.95, 0.8, 1.0),
+		Types.CardSlotType.HEAD:     Color(0.2, 0.4, 0.9, 1.0),
+		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
+	}
+	for i in range(_combo_badge_labels.size()):
+		var full_color: Color = type_colors.get(weakness_combo[i], Color(1, 1, 1, 1))
+		var dim_color := Color(full_color.r * 0.35, full_color.g * 0.35, full_color.b * 0.35, 1.0)
+		_combo_badge_labels[i].add_theme_color_override("font_color", dim_color)
+
+
+func _set_badge_bright(index: int) -> void:
+	var type_colors: Dictionary = {
+		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
+		Types.CardSlotType.LEG:      Color(0.4, 0.95, 0.8, 1.0),
+		Types.CardSlotType.HEAD:     Color(0.2, 0.4, 0.9, 1.0),
+		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
+	}
+	var full_color: Color = type_colors.get(weakness_combo[index], Color(1, 1, 1, 1))
+	_combo_badge_labels[index].add_theme_color_override("font_color", full_color)
+
+
+func is_weakness_combo_complete() -> bool:
+	return not weakness_combo.is_empty() and _combo_progress == weakness_combo.size()
+
+
+func on_weakness_combo_triggered() -> void:
+	await get_tree().process_frame
 
 
 func _update_intention_display() -> void:
@@ -167,6 +272,9 @@ func set_enemy_initial_shield() -> void:
 
 
 func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
+	if not damage_dealt_this_card:
+		_try_advance_weakness_combo()
+	damage_dealt_this_card = true
 	# Shield absorbs damage first.
 	if enemy_shield > 0:
 		var absorbed := mini(amount, enemy_shield)
@@ -247,6 +355,8 @@ func enemy_die() -> void:
 		tween.tween_property(_intention_label, "modulate:a", 0.0, duration)
 	if enemy_shield_bar:
 		tween.tween_property(enemy_shield_bar, "modulate:a", 0.0, duration)
+	for node in _weakness_display_nodes:
+		tween.tween_property(node, "modulate:a", 0.0, duration)
 
 	# Sink
 	tween.tween_property(self , "position:y", 20.0, duration).as_relative()

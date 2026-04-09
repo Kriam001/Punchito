@@ -95,6 +95,8 @@ func process_all_player_commands() -> void:
 		var base_executions: int = 2 if card.is_empowered else 1
 		var total_executions: int = base_executions * (2 if had_powered_before else 1)
 
+		enemy.damage_dealt_this_card = false
+		enemy.current_card_type = card.card_type
 		for i in range(total_executions):
 			if slot.equipped_chip:
 				await slot.equipped_chip.on_before_card_executed(slot, card)
@@ -118,7 +120,19 @@ func process_all_player_commands() -> void:
 	for slot in slots:
 		slot.was_used_this_turn = false
 
+	var played_sequence: Array = []
+	for slot in filled_slots:
+		played_sequence.append(slot.get_command_card().card_type)
+	_check_combos(played_sequence)
+	enemy.reset_combo_progress()
+
 	await command_zone.discard_command_cards()
+
+
+func _check_combos(sequence: Array) -> void:
+	if sequence.is_empty():
+		return
+	# Future: iterate player chips and call chip.on_combo_triggered(sequence, player, enemy)
 
 
 func process_turn_start_burn() -> void:
