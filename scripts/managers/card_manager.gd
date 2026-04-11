@@ -1,6 +1,14 @@
 extends Node
 class_name CardManager
 
+# Cards that form the starting deck — excluded from reward and shop pools.
+const STARTER_CARD_SCENES: Array = [
+	"res://scenes/cards/arm/ability/basic_defense_card.tscn",
+	"res://scenes/cards/arm/attack/basic_punch_attack_card.tscn",
+	"res://scenes/cards/leg/attack/powered_kick_card.tscn",
+	"res://scenes/cards/head/attack/headbutt_card.tscn",
+]
+
 const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/arm/attack/swift_strike_card.tscn",
 	"res://scenes/cards/arm/attack/basic_punch_attack_card.tscn",

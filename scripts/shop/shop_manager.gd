@@ -42,7 +42,8 @@ func _on_leave_pressed() -> void:
 
 
 func _populate_cards() -> void:
-	var available: Array = CardManager.ALL_CARD_SCENES.duplicate()
+	var available: Array = CardManager.ALL_CARD_SCENES.filter(
+		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
 	available.shuffle()
 	for i in range(card_slots.size()):
 		if card_slots[i].is_empty():

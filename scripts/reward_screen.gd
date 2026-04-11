@@ -75,8 +75,9 @@ func _build_ui() -> void:
 	title.size = Vector2(VIEWPORT_W, 55)
 	add_child(title)
 
-	# Pick 3 random card scenes from the full pool
-	var pool: Array = CardManager.ALL_CARD_SCENES.duplicate()
+	# Pick 3 random card scenes, excluding starter cards
+	var pool: Array = CardManager.ALL_CARD_SCENES.filter(
+		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
 	pool.shuffle()
 	var picks: Array = pool.slice(0, 3)
 
