@@ -6,8 +6,8 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Strong punch"
-	effect_text = "Punches 3 times. \nFinisher: +3 extra punches."
-	bonus_slot_effect = "Slot bonus: +2 extra punches."
+	effect_text = "Punches 3 times."
+	bonus_slot_effect = "Slot bonus: +2 punches."
 	damage = 3
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK
@@ -17,9 +17,6 @@ func card_special_effect(_player: Player, _enemy: Enemy):
 	var effective_punch: int = self.damage
 	if has_bonus():
 		effective_punch += 2
-		print("WOMBO COMBO")
-	if is_finisher:
-		effective_punch += 3
 	print("Habilidad especial de puñetazo del jugador ", _player.name, " al enemigo ", _enemy.name)
 	print("Es de tipo: ", card_type)
 	print("Hace un daño de: ", effective_punch)

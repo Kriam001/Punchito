@@ -13,6 +13,7 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/arm/attack/overloaded_punch_card.tscn",
 	"res://scenes/cards/arm/attack/counterattack_card.tscn",
 	"res://scenes/cards/leg/attack/echo_kick_card.tscn",
+	"res://scenes/cards/head/attack/headbutt_card.tscn",
 ]
 
 @export var basic_punch_attacK_card: PackedScene
@@ -25,6 +26,7 @@ const ALL_CARD_SCENES: Array = [
 @export var overloaded_punch_card: PackedScene
 @export var counterattack_card: PackedScene
 @export var echo_kick_card: PackedScene
+var headbutt_card: PackedScene
 var all_cards: Array[Card]
 
 # Called when the node enters the scene tree for the first time.
@@ -125,4 +127,13 @@ func create_echo_kick_card():
 func create_swift_strike_card():
 	var card = load("res://scenes/cards/arm/attack/swift_strike_card.tscn").instantiate()
 	card.scene_path = "res://scenes/cards/arm/attack/swift_strike_card.tscn"
+	return card
+
+
+func create_headbutt_card():
+	var scene: PackedScene = headbutt_card
+	if scene == null:
+		scene = load("res://scenes/cards/head/attack/headbutt_card.tscn")
+	var card = scene.instantiate()
+	card.scene_path = "res://scenes/cards/head/attack/headbutt_card.tscn"
 	return card

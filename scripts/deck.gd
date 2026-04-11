@@ -26,18 +26,12 @@ func create_deck():
 			card.scene_path = path
 			cards_in_deck.append(card)
 	else:
-		for i in range(2):
-			cards_in_deck.append(card_manager.create_swift_strike_card())
-			cards_in_deck.append(card_manager.create_basic_punch_attack_card())
-			cards_in_deck.append(card_manager.create_multiple_punch_attack_card())
+		for i in range(3):
 			cards_in_deck.append(card_manager.create_basic_defense_card())
-			#cards_in_deck.append(card_manager.create_powered_kick_card())
-			#cards_in_deck.append(card_manager.create_scrap_shield_card())
-			#cards_in_deck.append(card_manager.create_evasive_kick_card())
-			#cards_in_deck.append(card_manager.create_head_shield_card())
-			cards_in_deck.append(card_manager.create_overloaded_punch_card())
-			cards_in_deck.append(card_manager.create_counterattack_card())
-			#cards_in_deck.append(card_manager.create_echo_kick_card())
+			cards_in_deck.append(card_manager.create_basic_punch_attack_card())
+		for i in range(2):
+			cards_in_deck.append(card_manager.create_powered_kick_card())
+			cards_in_deck.append(card_manager.create_headbutt_card())
 		# Save the starting deck to GameState so it persists across scene reloads
 		var paths: Array[String] = []
 		for card in cards_in_deck:

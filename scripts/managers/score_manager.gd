@@ -108,9 +108,9 @@ func process_all_player_commands() -> bool:
 		var base_executions: int = 2 if card.is_empowered else 1
 		var total_executions: int = base_executions * (2 if had_powered_before else 1)
 
-		enemy.damage_dealt_this_card = false
 		enemy.current_card_type = card.card_type
 		for i in range(total_executions):
+			enemy.damage_dealt_this_card = false
 			if slot.equipped_chip:
 				await slot.equipped_chip.on_before_card_executed(slot, card)
 			await process_single_command(card)

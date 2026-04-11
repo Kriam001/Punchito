@@ -11,7 +11,7 @@ func _init() -> void:
 	enemy_initial_hp = 30
 	enemy_attack = 8
 	enemy_defend = 10
-	weakness_combo = [Types.CardSlotType.ARM, Types.CardSlotType.ARM, Types.CardSlotType.ARM]
+	weakness_combo = [Types.CardSlotType.ARM, Types.CardSlotType.ARM, Types.CardSlotType.LEG]
 
 
 func on_weakness_combo_triggered() -> void:
