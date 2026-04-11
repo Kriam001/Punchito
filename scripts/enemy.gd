@@ -29,8 +29,11 @@ var combo_count: int = 0
 var combo_tween: Tween
 @onready var combo_label: Label = $ComboLabel
 
-# Intention display — built programmatically in _ready
-var _intention_label: Label
+@onready var _name_label: Label = $NameLabel
+@onready var _intention_bg: ColorRect = $IntentionBg
+@onready var _intention_label: Label = $IntentionLabel
+@onready var _weakness_bg: ColorRect = $WeaknessBg
+@onready var _weakness_label: Label = $WeaknessLabel
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
@@ -46,32 +49,21 @@ func _ready() -> void:
 	player = get_parent().get_node("Player")
 	set_enemy_initial_health()
 	set_enemy_initial_shield()
-	_build_intention_display()
+	_name_label.text = enemy_name
 	_update_intention_display()
-	_build_weakness_display()
+	_build_weakness_badges()
 
 
-func _build_intention_display() -> void:
-	var intention_bg := ColorRect.new()
-	intention_bg.color = Color(0.06, 0.06, 0.10, 0.88)
-	intention_bg.position = Vector2(-55, -172)
-	intention_bg.size = Vector2(110, 22)
-	intention_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(intention_bg)
-
-	_intention_label = Label.new()
-	_intention_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_intention_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_intention_label.position = Vector2(-55, -172)
-	_intention_label.size = Vector2(110, 22)
-	_intention_label.add_theme_font_size_override("font_size", 12)
-	_intention_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_intention_label)
-
-
-func _build_weakness_display() -> void:
+func _build_weakness_badges() -> void:
+	# The static bg and "WEAKNESS:" label are already in the scene.
+	# Hide them when the enemy has no weakness combo.
 	if weakness_combo.is_empty():
+		_weakness_bg.visible = false
+		_weakness_label.visible = false
 		return
+
+	_weakness_display_nodes.append(_weakness_bg)
+	_weakness_display_nodes.append(_weakness_label)
 
 	var type_colors: Dictionary = {
 		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
@@ -80,34 +72,18 @@ func _build_weakness_display() -> void:
 		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
 	}
 
-	var bg := ColorRect.new()
-	bg.color = Color(0.06, 0.06, 0.10, 0.88)
-	bg.position = Vector2(-75, -198)
-	bg.size = Vector2(150, 22)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	_weakness_display_nodes.append(bg)
-
-	var weak_label := Label.new()
-	weak_label.text = "WEAK:"
-	weak_label.position = Vector2(-73, -198)
-	weak_label.size = Vector2(40, 22)
-	weak_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	weak_label.add_theme_font_size_override("font_size", 10)
-	weak_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85, 1.0))
-	weak_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(weak_label)
-	_weakness_display_nodes.append(weak_label)
-
-	var x_offset: float = -73.0 + 38.0
+	# Badges are placed relative to the WeaknessLabel right edge.
+	var x_offset: float = _weakness_label.offset_right
 	for slot_type in weakness_combo:
 		var type_name: String = Types.CardSlotType.keys()[slot_type]
 		var full_color: Color = type_colors.get(slot_type, Color(1, 1, 1, 1))
 		var dim_color := Color(full_color.r * 0.35, full_color.g * 0.35, full_color.b * 0.35, 1.0)
 		var badge := Label.new()
 		badge.text = type_name
-		badge.position = Vector2(x_offset, -198)
-		badge.size = Vector2(36, 22)
+		badge.offset_left = x_offset
+		badge.offset_top = _weakness_label.offset_top
+		badge.offset_right = x_offset + 36.0
+		badge.offset_bottom = _weakness_label.offset_bottom
 		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		badge.add_theme_font_size_override("font_size", 10)
 		badge.add_theme_color_override("font_color", dim_color)
@@ -351,8 +327,12 @@ func enemy_die() -> void:
 		tween.tween_property(enemy_health_bar, "modulate:a", 0.0, duration)
 	if enemy_health_label:
 		tween.tween_property(enemy_health_label, "modulate:a", 0.0, duration)
+	if _intention_bg:
+		tween.tween_property(_intention_bg, "modulate:a", 0.0, duration)
 	if _intention_label:
 		tween.tween_property(_intention_label, "modulate:a", 0.0, duration)
+	if _name_label:
+		tween.tween_property(_name_label, "modulate:a", 0.0, duration)
 	if enemy_shield_bar:
 		tween.tween_property(enemy_shield_bar, "modulate:a", 0.0, duration)
 	for node in _weakness_display_nodes:

@@ -20,7 +20,6 @@ var tween: Tween
 @onready var player_health_label: Label = $PlayerHealthBar/PlayerHealthLabel
 @onready var player_shield_label: Label = $PlayerShieldBar/PlayerShieldLabel
 @onready var status_container: VBoxContainer = $StatusContainer
-@onready var enemy: Enemy
 @onready var player_sprite: Sprite2D = $PlayerSprite
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
@@ -34,7 +33,6 @@ signal chips_changed
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	player_original_position = global_position
-	enemy = get_parent().get_node("Enemy")
 	set_player_initial_health()
 	set_player_initial_shield()
 	# Pin the status container to the left of the player's fixed world position.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://65paumbbyyuw"]
+[gd_scene load_steps=13 format=3 uid="uid://65paumbbyyuw"]
 
 [ext_resource type="Script" uid="uid://w64c3jc0m352" path="res://scripts/combat_ui.gd" id="1_md4h7"]
 [ext_resource type="PackedScene" uid="uid://dxft7gcxfcfgk" path="res://scenes/hand_zone.tscn" id="2_34x8n"]
@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" uid="uid://0m5k7w5dm82x" path="res://scenes/managers/slot_interaction_manager.tscn" id="2_kandu"]
 [ext_resource type="PackedScene" uid="uid://u0wci8fmr84x" path="res://scenes/managers/combat_manager.tscn" id="2_nsqbh"]
 [ext_resource type="PackedScene" uid="uid://087sbiqw7yit" path="res://scenes/managers/card_manager.tscn" id="2_y36ax"]
-[ext_resource type="PackedScene" uid="uid://c9k2m7p4q1n8x" path="res://scenes/enemies/dummy_bot.tscn" id="3_3cm6f"]
 [ext_resource type="PackedScene" uid="uid://cuvtfmnrh7yaa" path="res://scenes/slot.tscn" id="3_l7ixj"]
 [ext_resource type="PackedScene" uid="uid://ce43awqv7lrhs" path="res://scenes/command_zone.tscn" id="6_f0ldj"]
 
@@ -19,9 +18,6 @@ script = ExtResource("1_md4h7")
 
 [node name="Player" parent="." instance=ExtResource("2_gjjrp")]
 position = Vector2(320, 216)
-
-[node name="Enemy" parent="." instance=ExtResource("3_3cm6f")]
-position = Vector2(880, 208)
 
 [node name="CombatManager" parent="." instance=ExtResource("2_nsqbh")]
 
@@ -214,5 +210,3 @@ text = "Enemy attack"
 [connection signal="pressed" from="ResetCombatButton" to="." method="_on_reset_combat_button_pressed"]
 [connection signal="pressed" from="DoPlayerDamageButton" to="Player" method="_on_do_player_damage_button_pressed"]
 [connection signal="pressed" from="PlayerAttackAnimationButton" to="Player" method="_on_player_attack_animation_button_pressed"]
-[connection signal="pressed" from="DoEnemyDamageButton" to="Enemy" method="_on_do_enemy_damage_button_pressed"]
-[connection signal="pressed" from="EnemyAttackAnimationButton" to="Enemy" method="_on_enemy_attack_animation_button_pressed"]

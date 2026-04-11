@@ -4,6 +4,11 @@ var is_player_turn: bool = false
 var is_enemy_turn: bool = false
 var combat_active: bool = false
 
+const ENEMY_SCENES: Array = [
+	"res://scenes/enemies/drone_mk1.tscn",
+]
+const ENEMY_SPAWN_POSITION := Vector2(880, 208)
+
 
 signal combat_ended(result)
 
@@ -133,6 +138,14 @@ func wait_for_enemy_end_turn() -> void:
 		await get_tree().process_frame
 
 
+func _spawn_enemy() -> void:
+	var path: String = ENEMY_SCENES[randi() % ENEMY_SCENES.size()]
+	var enemy: Enemy = load(path).instantiate()
+	enemy.name = "Enemy"
+	enemy.position = ENEMY_SPAWN_POSITION
+	get_parent().add_child(enemy)
+
+
 func _on_start_combat_button_pressed() -> void:
 	# Create default slots for the combat (HEAD, LEG, ARM) and clear any existing ones
 	var slot_manager = get_parent().get_node("SlotManager")
@@ -157,6 +170,7 @@ func _on_start_combat_button_pressed() -> void:
 		if not chip_path.is_empty():
 			created_slots[i].plug_chip(load(chip_path).new())
 
+	_spawn_enemy()
 	deck.shuffle_deck()
 	# Mark combat active and start the loop
 	if not combat_active:

@@ -10,7 +10,13 @@ signal end_enemy_turn()
 var command_zone: CommandZone
 var deck: Deck
 var player: Player
-var enemy: Enemy
+
+var _enemy_cache: Enemy = null
+var enemy: Enemy:
+	get:
+		if not is_instance_valid(_enemy_cache):
+			_enemy_cache = get_parent().get_node_or_null("Enemy")
+		return _enemy_cache
 
 var damage: int = 0
 var force: int = 0
@@ -24,7 +30,6 @@ func _ready() -> void:
 	command_zone = get_parent().get_node("CommandZone")
 	deck = get_parent().get_node("Deck")
 	player = get_parent().get_node("Player")
-	enemy = get_parent().get_node("Enemy")
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
