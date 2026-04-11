@@ -8,6 +8,7 @@ var slot_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 var upgrades: Array = [] # List of SlotUpgrade enum ints identifying current slot upgrades/buffs
 var slot_tween: Tween = null
 var burn_amount: int = 0
+var disabled_turns: int = 0  # 0 = permanent, >0 = turns remaining
 var was_used_this_turn: bool = false
 
 # Chip port state
@@ -109,12 +110,19 @@ func update_upgrades_display() -> void:
 			Types.SlotUpgrade.BURNED:
 				text = "Burning x%d" % burn_amount
 				color = Color(1.0, 0.6, 0.4)
+			Types.SlotUpgrade.DISABLED:
+				text = "Disabled %d" % disabled_turns if disabled_turns > 0 else "Disabled"
+				color = Color(0.8, 0.4, 1.0)
 			_:
 				text = str(upg)
 		label.text = text
 		label.modulate = color
 		center.add_child(label)
 		upgrades_container.add_child(center)
+
+	# Reflect disabled state on cross overlay
+	if not is_crossed:
+		cross_overlay.visible = has_upgrade(Types.SlotUpgrade.DISABLED)
 
 
 func add_upgrade(upgrade: int) -> void:
@@ -177,9 +185,34 @@ func play_burn_animation() -> void:
 	await slot_tween.finished
 
 
+func is_disabled() -> bool:
+	return has_upgrade(Types.SlotUpgrade.DISABLED)
+
+
+func apply_disabled(turns: int = 0) -> void:
+	disabled_turns = turns
+	if not has_upgrade(Types.SlotUpgrade.DISABLED):
+		upgrades.append(Types.SlotUpgrade.DISABLED)
+	update_upgrades_display()
+	await play_pulse_animation()
+
+
+func tick_disabled() -> void:
+	if not has_upgrade(Types.SlotUpgrade.DISABLED):
+		return
+	if disabled_turns == 0:  # permanent — never expires
+		return
+	disabled_turns -= 1
+	if disabled_turns == 0:
+		remove_upgrade(Types.SlotUpgrade.DISABLED)
+	else:
+		update_upgrades_display()
+
+
 func set_crossed(crossed: bool) -> void:
 	is_crossed = crossed
-	cross_overlay.visible = crossed
+	# Keep overlay visible when slot is permanently disabled
+	cross_overlay.visible = crossed or has_upgrade(Types.SlotUpgrade.DISABLED)
 
 
 func get_command_card() -> Card:

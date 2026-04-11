@@ -1,0 +1,32 @@
+extends EnemyAction
+class_name EnemyApplyBuffAction
+
+enum BuffType { HEAL }
+
+var buff_type: int = BuffType.HEAL
+# Amount used by the buff (HP restored for HEAL, etc.)
+var amount: int = 10
+
+
+func execute(enemy: Enemy) -> void:
+	# Green flash to telegraph the buff.
+	var t := enemy.create_tween()
+	t.tween_property(enemy.enemy_sprite, "modulate", Color(0.4, 1.0, 0.4, 1.0), AnimationConfig.t(0.12))
+	t.tween_property(enemy.enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.22))
+	await t.finished
+
+	match buff_type:
+		BuffType.HEAL:
+			enemy.enemy_heal(amount)
+
+
+func get_display_text(_enemy: Enemy) -> String:
+	match buff_type:
+		BuffType.HEAL:
+			return "BUFF  +%d HP" % amount
+		_:
+			return "BUFF"
+
+
+func get_display_color() -> Color:
+	return Color(0.4, 1.0, 0.4, 1.0)

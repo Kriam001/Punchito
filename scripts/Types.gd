@@ -10,5 +10,6 @@ enum CardSlotType {
 
 enum SlotUpgrade {
     POWERED,
-    BURNED
+    BURNED,
+    DISABLED
 }

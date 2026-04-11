@@ -1,0 +1,39 @@
+extends EnemyAction
+class_name EnemyApplyDebuffAction
+
+# Which SlotUpgrade debuff to apply. Defaults to DISABLED.
+var debuff_type: int = Types.SlotUpgrade.DISABLED
+# For DISABLED: 0 = permanent for the whole combat.
+var turns: int = 0
+# For BURNED: number of burn stacks to add.
+var burn_amount: int = 1
+
+
+func execute(enemy: Enemy) -> void:
+	var command_zone = enemy.get_parent().get_node_or_null("CommandZone")
+	if not command_zone:
+		return
+	var slots: Array = command_zone.get_slots_in_command_zone()
+	if slots.is_empty():
+		return
+
+	# Purple flash to telegraph the debuff.
+	var t := enemy.create_tween()
+	t.tween_property(enemy.enemy_sprite, "modulate", Color(0.8, 0.4, 1.0, 1.0), AnimationConfig.t(0.12))
+	t.tween_property(enemy.enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.22))
+	await t.finished
+
+	var target_slot: Slot = slots[randi() % slots.size()]
+	match debuff_type:
+		Types.SlotUpgrade.DISABLED:
+			await target_slot.apply_disabled(turns)
+		Types.SlotUpgrade.BURNED:
+			await target_slot.apply_burn(burn_amount)
+
+
+func get_display_text(_enemy: Enemy) -> String:
+	return "DEBUFF"
+
+
+func get_display_color() -> Color:
+	return Color(0.8, 0.4, 1.0, 1.0)

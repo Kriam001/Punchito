@@ -116,8 +116,8 @@ func _on_card_drag_started(card: Card) -> void:
 func _update_crossed_slots(card: Card) -> void:
 	var short_circuited: bool = player.has_status("Short-circuit")
 	for slot in command_zone.get_slots_in_command_zone():
-		var blocked: bool = short_circuited and card.card_type == slot.slot_type and slot.slot_type != Types.CardSlotType.NOTHING
-		slot.set_crossed(blocked)
+		var short_circuit_blocked: bool = short_circuited and card.card_type == slot.slot_type and slot.slot_type != Types.CardSlotType.NOTHING
+		slot.set_crossed(slot.is_disabled() or short_circuit_blocked)
 
 
 func _clear_crossed_slots() -> void:

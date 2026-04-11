@@ -6,6 +6,7 @@ var combat_active: bool = false
 
 const ENEMY_SCENES: Array = [
 	"res://scenes/enemies/drone_mk1.tscn",
+	"res://scenes/enemies/hacker.tscn",
 ]
 const ENEMY_SPAWN_POSITION := Vector2(880, 208)
 
@@ -106,6 +107,7 @@ func start_player_turn() -> void:
 	player.reset_shield()
 	player.tick_statuses()
 	await _process_slot_chip_turn_start()
+	_process_slot_disabled_ticks()
 	await score_manager.process_turn_start_burn()
 	await deck.draw_cards(5 + player.extra_draw_cards)
 
@@ -115,6 +117,12 @@ func _process_slot_chip_turn_start() -> void:
 	for slot in command_zone.get_slots_in_command_zone():
 		if slot.equipped_chip:
 			await slot.equipped_chip.on_turn_start(slot)
+
+
+func _process_slot_disabled_ticks() -> void:
+	var command_zone = get_parent().get_node("CommandZone")
+	for slot in command_zone.get_slots_in_command_zone():
+		slot.tick_disabled()
 
 
 func start_enemy_turn() -> void:

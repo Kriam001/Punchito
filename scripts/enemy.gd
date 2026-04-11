@@ -1,16 +1,15 @@
 extends Node2D
 class_name Enemy
 
-enum Intention { ATTACK, DEFEND }
+enum Intention { ATTACK, DEFEND, DEBUFF, BUFF }
 
-#Enemy logic values
+# Enemy logic values
 var enemy_name: String = "Enemigo genérico"
 var enemy_initial_hp: int = 10
 var enemy_current_hp: int
 var enemy_attack: int = 12
 var enemy_defend: int = 8
 var enemy_shield: int = 0
-var current_intention: Intention = Intention.ATTACK
 var pending_death: bool = false
 var weakness_combo: Array[Types.CardSlotType] = []
 var _weakness_display_nodes: Array[Node] = []
@@ -19,12 +18,19 @@ var _combo_progress: int = 0
 var damage_dealt_this_card: bool = false
 var current_card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
-#Enemy animation parameters
+# Action pattern system.
+# intro_pattern plays once at the start, then loop_pattern repeats.
+var intro_pattern: Array = []
+var loop_pattern: Array = []
+var _action_index: int = 0
+var _intro_done: bool = false
+
+# Enemy animation parameters
 var enemy_original_position: Vector2
 var tween: Tween
 var flash_tween: Tween
 
-#Combo display
+# Combo display
 var combo_count: int = 0
 var combo_tween: Tween
 @onready var combo_label: Label = $ComboLabel
@@ -43,7 +49,7 @@ const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 @onready var player: Player
 @onready var enemy_sprite: Sprite2D = $EnemySprite
 
-# Called when the node enters the scene tree for the first time.
+
 func _ready() -> void:
 	enemy_original_position = global_position
 	player = get_parent().get_node("Player")
@@ -54,9 +60,29 @@ func _ready() -> void:
 	_build_weakness_badges()
 
 
+# ── Pattern helpers ───────────────────────────────────────────────────────────
+
+func _get_current_action():
+	if not _intro_done and not intro_pattern.is_empty():
+		return intro_pattern[_action_index]
+	if loop_pattern.is_empty():
+		return null
+	return loop_pattern[_action_index % loop_pattern.size()]
+
+
+func _advance_action() -> void:
+	if not _intro_done and not intro_pattern.is_empty():
+		_action_index += 1
+		if _action_index >= intro_pattern.size():
+			_intro_done = true
+			_action_index = 0
+	elif not loop_pattern.is_empty():
+		_action_index = (_action_index + 1) % loop_pattern.size()
+
+
+# ── Weakness display ──────────────────────────────────────────────────────────
+
 func _build_weakness_badges() -> void:
-	# The static bg and "WEAKNESS:" label are already in the scene.
-	# Hide them when the enemy has no weakness combo.
 	if weakness_combo.is_empty():
 		_weakness_bg.visible = false
 		_weakness_label.visible = false
@@ -72,7 +98,6 @@ func _build_weakness_badges() -> void:
 		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
 	}
 
-	# Badges are placed relative to the WeaknessLabel right edge.
 	var x_offset: float = _weakness_label.offset_right
 	for slot_type in weakness_combo:
 		var type_name: String = Types.CardSlotType.keys()[slot_type]
@@ -143,17 +168,20 @@ func on_weakness_combo_triggered() -> void:
 	await get_tree().process_frame
 
 
+# ── Intention display ─────────────────────────────────────────────────────────
+
 func _update_intention_display() -> void:
 	if not _intention_label:
 		return
-	match current_intention:
-		Intention.ATTACK:
-			_intention_label.text = "ATTACK  %d" % enemy_attack
-			_intention_label.add_theme_color_override("font_color", Color(0.95, 0.35, 0.25, 1.0))
-		Intention.DEFEND:
-			_intention_label.text = "DEFEND  %d" % enemy_defend
-			_intention_label.add_theme_color_override("font_color", Color(0.35, 0.75, 1.0, 1.0))
+	var action = _get_current_action()
+	if action == null:
+		_intention_label.text = ""
+		return
+	_intention_label.text = action.get_display_text(self)
+	_intention_label.add_theme_color_override("font_color", action.get_display_color())
 
+
+# ── Shield display ────────────────────────────────────────────────────────────
 
 func _update_shield_display() -> void:
 	if not enemy_shield_bar:
@@ -162,36 +190,26 @@ func _update_shield_display() -> void:
 	UI_HELPER.update_bar_label(enemy_shield_label, enemy_shield, enemy_initial_hp, true)
 
 
-# Called each enemy turn. Override in subclasses to set the next intention.
-func advance_intention() -> void:
-	pass
-
+# ── Combat actions ────────────────────────────────────────────────────────────
 
 func perform_action() -> void:
 	# Shield resets at the start of each enemy action (Slay the Spire style).
 	enemy_shield = 0
 	_update_shield_display()
-	match current_intention:
-		Intention.ATTACK:
-			await perform_attack()
-		Intention.DEFEND:
-			await perform_defend()
-	advance_intention()
+	var action = _get_current_action()
+	if action:
+		await action.execute(self)
+	_advance_action()
 	_update_intention_display()
 
 
-func perform_attack() -> void:
-	await enemy_generic_attack_animation()
+func enemy_heal(amount: int) -> void:
+	enemy_current_hp = mini(enemy_current_hp + amount, enemy_initial_hp)
+	enemy_health_bar.value = enemy_current_hp
+	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
 
 
-func perform_defend() -> void:
-	enemy_shield += enemy_defend
-	_update_shield_display()
-	var t := create_tween()
-	t.tween_property(enemy_sprite, "modulate", Color(0.4, 0.75, 1.0, 1.0), AnimationConfig.t(0.12))
-	t.tween_property(enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.22))
-	await t.finished
-
+# ── Combo display ─────────────────────────────────────────────────────────────
 
 func update_combo_display() -> void:
 	combo_label.text = "Combo x%d" % combo_count
@@ -209,24 +227,20 @@ func reset_combo() -> void:
 	combo_label.visible = false
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
+# ── Health ────────────────────────────────────────────────────────────────────
+
 func _process(_delta: float) -> void:
 	pass
-	
+
 
 func set_enemy_initial_health():
 	enemy_current_hp = enemy_initial_hp
 	enemy_health_bar.max_value = enemy_initial_hp
 	enemy_health_bar.value = enemy_current_hp
-	# Update numeric label (use helper)
 	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
-	#This is for testing purposes
-	# Fondo gris
 	var bg_style = StyleBoxFlat.new()
 	bg_style.bg_color = Color(0.2, 0.2, 0.2)
 	enemy_health_bar.add_theme_stylebox_override("background", bg_style)
-	
-	# Relleno rojo
 	var fill_style = StyleBoxFlat.new()
 	fill_style.bg_color = Color(0.8, 0.1, 0.1)
 	enemy_health_bar.add_theme_stylebox_override("fill", fill_style)
@@ -266,7 +280,6 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 		enemy_health_bar.value = enemy_current_hp
 		UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
 
-		# Trigger slow-mo immediately on killing blow.
 		if enemy_current_hp == 0 and not pending_death:
 			pending_death = true
 			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
@@ -284,16 +297,15 @@ func enemy_shake_animation(shake_speed: float = 0.05) -> void:
 
 	var shake_strength: float = 10.0
 
-	tween.tween_property(self , "position:x", enemy_original_position.x + shake_strength, AnimationConfig.t(shake_speed))
-	tween.tween_property(self , "position:x", enemy_original_position.x - shake_strength, AnimationConfig.t(shake_speed))
-	tween.tween_property(self , "position:x", enemy_original_position.x + shake_strength / 2, AnimationConfig.t(shake_speed))
-	tween.tween_property(self , "position", enemy_original_position, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position:x", enemy_original_position.x - shake_strength, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position:x", enemy_original_position.x + shake_strength / 2, AnimationConfig.t(shake_speed))
+	tween.tween_property(self, "position", enemy_original_position, AnimationConfig.t(shake_speed))
 
 	await tween.finished
 
 
 func flash_damage():
-	# Short red tint on enemy sprite when damaged
 	if flash_tween and flash_tween.is_running():
 		flash_tween.kill()
 	enemy_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -318,12 +330,10 @@ func enemy_die() -> void:
 
 	var duration: float = AnimationConfig.t(0.4)
 	tween = create_tween()
-	tween.set_parallel(true) # ¡TODOS LOS TWEENS CORREN AL MISMO TIEMPO!
+	tween.set_parallel(true)
 
-	# Fade sprite
 	tween.tween_property(enemy_sprite, "modulate:a", 0.0, duration)
 
-	# Fade barra y label
 	if enemy_health_bar:
 		tween.tween_property(enemy_health_bar, "modulate:a", 0.0, duration)
 	if enemy_health_label:
@@ -339,15 +349,16 @@ func enemy_die() -> void:
 	for node in _weakness_display_nodes:
 		tween.tween_property(node, "modulate:a", 0.0, duration)
 
-	# Sink
-	tween.tween_property(self , "position:y", 20.0, duration).as_relative()
+	tween.tween_property(self, "position:y", 20.0, duration).as_relative()
 
 	await tween.finished
 	queue_free()
 
 
-#This has to change for every enemy action type (!)
-func enemy_generic_attack_animation() -> void:
+func enemy_generic_attack_animation(damage_to_deal: int = -1) -> void:
+	if damage_to_deal < 0:
+		damage_to_deal = enemy_attack
+
 	if tween and tween.is_running():
 		tween.kill()
 
@@ -356,38 +367,32 @@ func enemy_generic_attack_animation() -> void:
 	var attack_speed := 0.12
 	var impact_speed := 0.06
 	var shake_strength := 10.0
-	var tilt_angle := deg_to_rad(-8) # giro hacia la izquierda por ser enemigo (usar -8 si miras al otro lado)
+	var tilt_angle := deg_to_rad(-8)
 
-	# 1️⃣ Avanza hacia la izquierda (enemigo)
-	tween.tween_property(self , "position:x", enemy_original_position.x + attack_distance, AnimationConfig.t(attack_speed)) \
+	tween.tween_property(self, "position:x", enemy_original_position.x + attack_distance, AnimationConfig.t(attack_speed)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-	# 2️⃣ Giro al impactar (tilt) -- ocurre justo después de haber avanzado
-	tween.tween_property(self , "rotation", tilt_angle, AnimationConfig.t(impact_speed)) \
+	tween.tween_property(self, "rotation", tilt_angle, AnimationConfig.t(impact_speed)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-	#Aqui se tiene que disparar la animacion del jugador al recibir daño
 	tween.tween_callback(func():
 		if player:
-			player.player_take_damage(enemy_attack) # Este daño deberia depender del ataque
+			player.player_take_damage(damage_to_deal)
 	)
 
-	# 3️⃣ Pequeño temblor/impacto relativo mientras está adelantado
-	tween.tween_property(self , "position:x", -shake_strength, AnimationConfig.t(impact_speed)).as_relative() \
+	tween.tween_property(self, "position:x", -shake_strength, AnimationConfig.t(impact_speed)).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self , "position:x", shake_strength * 2, AnimationConfig.t(impact_speed)).as_relative() \
+	tween.tween_property(self, "position:x", shake_strength * 2, AnimationConfig.t(impact_speed)).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self , "position:x", -shake_strength, AnimationConfig.t(impact_speed)).as_relative() \
+	tween.tween_property(self, "position:x", -shake_strength, AnimationConfig.t(impact_speed)).as_relative() \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-	# 4️⃣ Vuelve la rotación a 0 antes de retroceder
-	tween.tween_property(self , "rotation", 0.0, AnimationConfig.t(impact_speed)) \
+	tween.tween_property(self, "rotation", 0.0, AnimationConfig.t(impact_speed)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
-	# 5️⃣ Retrocede a la posición original
-	tween.tween_property(self , "position:x", enemy_original_position.x, AnimationConfig.t(attack_speed * 1.5)) \
+	tween.tween_property(self, "position:x", enemy_original_position.x, AnimationConfig.t(attack_speed * 1.5)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		
+
 	await tween.finished
 
 
