@@ -251,6 +251,9 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 	if not damage_dealt_this_card:
 		_try_advance_weakness_combo()
 	damage_dealt_this_card = true
+	# Count every hit toward the combo meter before shield absorbs it.
+	combo_count += amount
+	update_combo_display()
 	# Shield absorbs damage first.
 	if enemy_shield > 0:
 		var absorbed := mini(amount, enemy_shield)
@@ -259,8 +262,6 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 		_update_shield_display()
 
 	if amount > 0:
-		combo_count += amount
-		update_combo_display()
 		enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
 		enemy_health_bar.value = enemy_current_hp
 		UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)

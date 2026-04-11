@@ -8,6 +8,17 @@ extends CanvasLayer
 @onready var combat_manager: Node = $CombatManager
 @onready var player: Player = $Player
 
+# Execution pips displayed above the GO button.
+const PIP_SIZE := 14.0
+const PIP_GAP := 6.0
+const PIP_COLOR_ON  := Color(1.0, 1.0, 1.0, 1.0)
+const PIP_COLOR_OFF := Color(0.35, 0.35, 0.35, 1.0)
+# GO button centre-x=1216, top y=384 — pips sit 24px above the button.
+const PIP_AREA_CENTER_X := 1216.0
+const PIP_AREA_Y := 358.0
+
+var _pip_nodes: Array[ColorRect] = []
+
 func _ready() -> void:
 	deck.pile_counts_changed.connect(_on_pile_counts_changed)
 	_on_pile_counts_changed(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
@@ -16,6 +27,34 @@ func _ready() -> void:
 	var chip_display: ChipDisplay = ChipDisplay.new()
 	add_child(chip_display)
 	chip_display.setup(player)
+
+	var score_manager: ScoreManager = $ScoreManager
+	score_manager.executions_changed.connect(_on_executions_changed)
+
+
+func _rebuild_pips(total: int) -> void:
+	for pip in _pip_nodes:
+		pip.queue_free()
+	_pip_nodes.clear()
+	if total <= 0:
+		return
+	var row_w := total * PIP_SIZE + (total - 1) * PIP_GAP
+	var start_x := PIP_AREA_CENTER_X - row_w / 2.0
+	for i in range(total):
+		var pip := ColorRect.new()
+		pip.size = Vector2(PIP_SIZE, PIP_SIZE)
+		pip.position = Vector2(start_x + i * (PIP_SIZE + PIP_GAP), PIP_AREA_Y)
+		pip.color = PIP_COLOR_ON
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(pip)
+		_pip_nodes.append(pip)
+
+
+func _on_executions_changed(remaining: int, total: int) -> void:
+	if _pip_nodes.size() != total:
+		_rebuild_pips(total)
+	for i in range(_pip_nodes.size()):
+		_pip_nodes[i].color = PIP_COLOR_ON if i < remaining else PIP_COLOR_OFF
 
 
 func _on_combat_ended(result: String) -> void:

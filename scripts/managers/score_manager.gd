@@ -6,6 +6,7 @@ class_name ScoreManager
 
 signal end_player_turn()
 signal end_enemy_turn()
+signal executions_changed(remaining: int, total: int)
 
 var command_zone: CommandZone
 var deck: Deck
@@ -183,15 +184,37 @@ var _normal_executions_remaining: int = 1
 
 func reset_turn_executions() -> void:
 	_normal_executions_remaining = normal_executions_per_turn
+	executions_changed.emit(_normal_executions_remaining, normal_executions_per_turn)
 
 
 func _on_process_commands_button_pressed() -> void:
 	if is_executing:
 		return
 	is_executing = true
-	var is_free := await process_all_player_commands()
-	if not is_free:
+	# Peek at whether this will be a free execution before running animations,
+	# so pips can dim immediately when the button is pressed.
+	var filled_slots: Array[Slot] = []
+	for slot in command_zone.get_slots_in_command_zone():
+		if slot.get_command_card():
+			filled_slots.append(slot)
+
+	# Nothing to execute and nothing in hand — player is stuck, end the turn.
+	if filled_slots.is_empty() and deck.hand_zone.get_cards_in_hand().is_empty():
+		end_player_turn.emit()
+		is_executing = false
+		return
+
+	var will_be_free := filled_slots.size() > 0
+	for slot in filled_slots:
+		if not slot.get_command_card().is_split_second:
+			will_be_free = false
+			break
+	if not will_be_free and filled_slots.size() > 0:
 		_normal_executions_remaining -= 1
-		if _normal_executions_remaining <= 0:
-			end_player_turn.emit()
+		executions_changed.emit(_normal_executions_remaining, normal_executions_per_turn)
+
+	var is_free := await process_all_player_commands()
+	var enemy_dead := enemy != null and enemy.is_pending_death()
+	if enemy_dead or (not is_free and _normal_executions_remaining <= 0):
+		end_player_turn.emit()
 	is_executing = false
