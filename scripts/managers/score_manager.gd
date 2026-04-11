@@ -134,6 +134,14 @@ func process_all_player_commands() -> bool:
 	for slot in slots:
 		slot.was_used_this_turn = false
 
+	# Echo phase — re-execute any echo cards after the full sequence completes.
+	for slot in filled_slots:
+		var card: Card = slot.get_command_card()
+		if card and card.is_echo:
+			enemy.damage_dealt_this_card = false
+			enemy.current_card_type = card.card_type
+			await process_single_command(card)
+
 	# Check combos — progress persists across sequences until the enemy turn.
 	var played_sequence: Array = []
 	for slot in filled_slots:

@@ -5,12 +5,12 @@ var kick_animation: FlurryKickAnimation = FlurryKickAnimation.new()
 
 func _init():
 	card_name = "Echo kick"
-	effect_text = "Kicks 3 times.\nEmpowered."
+	effect_text = "Kicks 3 times.\nEcho."
 	bonus_slot_effect = "Slot bonus: +1 extra kicks."
 	damage = 3
 	card_type = Types.CardSlotType.LEG
 	card_subtype = Card.CardSubtype.ATTACK
-	is_empowered = true
+	is_echo = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	var effective_damage := damage

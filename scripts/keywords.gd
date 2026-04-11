@@ -83,6 +83,11 @@ const DEFINITIONS: Dictionary = {
 		"description": "If all cards executed in a sequence have Split-second, the turn does not pass to the enemy.",
 		"color": Color(1.0, 0.95, 0.4, 1.0),
 		"pattern": "Split-second"
+	},
+	"Echo": {
+		"description": "After the full sequence finishes, this card triggers one additional time.",
+		"color": Color(0.5, 0.85, 1.0, 1.0),
+		"pattern": "Echo"
 	}
 }
 

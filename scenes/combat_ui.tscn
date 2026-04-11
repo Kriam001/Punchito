@@ -200,6 +200,12 @@ offset_right = 1152.0
 offset_bottom = 256.0
 text = "Enemy attack"
 
+[node name="DebugAddCardButton" type="Button" parent="."]
+offset_top = 192.0
+offset_right = 141.0
+offset_bottom = 224.0
+text = "Add card to hand"
+
 [connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
 [connection signal="pressed" from="CheckZIndexButton" to="HandZone" method="_on_check_z_index_pressed"]
@@ -210,3 +216,4 @@ text = "Enemy attack"
 [connection signal="pressed" from="ResetCombatButton" to="." method="_on_reset_combat_button_pressed"]
 [connection signal="pressed" from="DoPlayerDamageButton" to="Player" method="_on_do_player_damage_button_pressed"]
 [connection signal="pressed" from="PlayerAttackAnimationButton" to="Player" method="_on_player_attack_animation_button_pressed"]
+[connection signal="pressed" from="DebugAddCardButton" to="." method="_on_debug_add_card_button_pressed"]

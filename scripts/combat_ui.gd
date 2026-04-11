@@ -94,5 +94,21 @@ func _on_reset_combat_button_pressed() -> void:
 func _on_add_slot_button_pressed() -> void:
 	var random_type = randi_range(0, Types.CardSlotType.size() - 1)
 	var slot = slot_manager.create_slot(random_type)
-	#var slot = slot_manager.create_slot(Types.CardSlotType.ARM)
 	command_zone.add_slot_to_command_zone(slot)
+
+
+func _on_debug_add_card_button_pressed() -> void:
+	var picker = load("res://scripts/debug_card_picker_screen.gd").new()
+	add_child(picker)
+	picker.card_picked.connect(_on_debug_card_picked)
+
+
+func _on_debug_card_picked(scene_path: String) -> void:
+	if scene_path.is_empty():
+		return
+	var card: Card = load(scene_path).instantiate()
+	card.scene_path = scene_path
+	# Add to the deck's discard pile so it becomes part of the deck permanently,
+	# then put it directly in hand via the hand zone.
+	deck.cards_in_discard_pile.append(card)
+	await deck.hand_zone.add_card_to_hand_animated(card, Vector2(640, 400))
