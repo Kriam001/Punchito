@@ -14,7 +14,7 @@ func _init():
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective punch for this execution without mutating the base value
-	var effective_punch: int = self.damage
+	var effective_punch: int = self.damage + get_strength_bonus(_player)
 	if has_bonus():
 		effective_punch += 1
 		print("WOMBO COMBO MULTIPLE")

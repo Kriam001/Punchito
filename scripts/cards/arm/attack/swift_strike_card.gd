@@ -13,7 +13,7 @@ func _init():
 	is_split_second = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var hits: int = damage + (1 if has_bonus() else 0)
+	var hits: int = damage + (1 if has_bonus() else 0) + get_strength_bonus(_player)
 	var params: Dictionary = {
 		"damage": hits,
 	}

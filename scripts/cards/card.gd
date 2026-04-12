@@ -123,6 +123,10 @@ func set_interaction_enabled(enabled: bool) -> void:
 	card_selection_area.input_pickable = enabled
 
 
+func get_strength_bonus(p: Player) -> int:
+	return p.strength if p != null else 0
+
+
 func has_bonus() -> bool:
 	if current_slot == null:
 		return false

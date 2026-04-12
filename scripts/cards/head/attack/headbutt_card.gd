@@ -13,6 +13,6 @@ func _init():
 
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var hits: int = damage + (4 if has_bonus() else 0)
+	var hits: int = damage + (4 if has_bonus() else 0) + get_strength_bonus(_player)
 	var params: Dictionary = {"damage": hits}
 	await headbutt_animation.play(_player, _enemy, params)

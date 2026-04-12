@@ -13,7 +13,7 @@ func _init():
 	is_echo = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var effective_damage := damage
+	var effective_damage: int = damage + get_strength_bonus(_player)
 	if has_bonus():
 		effective_damage += 1
 

@@ -88,6 +88,11 @@ const DEFINITIONS: Dictionary = {
 		"description": "After the full sequence finishes, this card triggers one additional time.",
 		"color": Color(0.5, 0.85, 1.0, 1.0),
 		"pattern": "Echo"
+	},
+	"Strength": {
+		"description": "Increases the damage of every attack by the indicated amount. Stacks.",
+		"color": Color(1.0, 0.7, 0.2, 1.0),
+		"pattern": "Strength"
 	}
 }
 

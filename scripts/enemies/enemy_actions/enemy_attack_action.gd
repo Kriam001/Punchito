@@ -6,12 +6,12 @@ var damage: int = -1
 
 
 func execute(enemy: Enemy) -> void:
-	var dmg := damage if damage >= 0 else enemy.enemy_attack
+	var dmg: int = (damage if damage >= 0 else enemy.enemy_attack) + enemy.strength
 	await enemy.enemy_generic_attack_animation(dmg)
 
 
 func get_display_text(enemy: Enemy) -> String:
-	var dmg := damage if damage >= 0 else enemy.enemy_attack
+	var dmg: int = (damage if damage >= 0 else enemy.enemy_attack) + enemy.strength
 	return "ATTACK  %d" % dmg
 
 

@@ -14,7 +14,7 @@ func _init():
     damage = 4
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-    var effective_damage := damage
+    var effective_damage: int = damage + get_strength_bonus(_player)
     var base_shield := 4
     if has_bonus():
         effective_damage += 2

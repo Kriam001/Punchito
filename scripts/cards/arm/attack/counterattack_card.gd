@@ -13,7 +13,7 @@ func _init():
 	card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var actual_damage: int = damage + (2 if has_bonus() else 0)
+	var actual_damage: int = damage + (2 if has_bonus() else 0) + get_strength_bonus(_player)
 
 	if not _player.took_damage_last_turn:
 		return

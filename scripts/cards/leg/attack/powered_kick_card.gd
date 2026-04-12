@@ -12,7 +12,7 @@ func _init():
     card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-    var effective_damage := damage
+    var effective_damage: int = damage + get_strength_bonus(_player)
     var extra_on_prev_arm := 3
     if has_bonus():
         effective_damage += 1

@@ -10,6 +10,7 @@ var enemy_current_hp: int
 var enemy_attack: int = 12
 var enemy_defend: int = 8
 var enemy_shield: int = 0
+var strength: int = 0
 var pending_death: bool = false
 var weakness_combo: Array[Types.CardSlotType] = []
 var _weakness_display_nodes: Array[Node] = []

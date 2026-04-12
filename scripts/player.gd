@@ -25,6 +25,7 @@ const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
 var active_statuses: Array[PlayerStatus] = []
 var took_damage_last_turn: bool = false
+var strength: int = 0
 
 var active_chips: Array[Chip] = []
 var extra_draw_cards: int = 0
@@ -192,6 +193,29 @@ func flash_burn() -> void:
 	t.tween_property(player_sprite, "modulate", Color(1.0, 0.55, 0.05, 1.0), AnimationConfig.t(0.08))
 	t.tween_property(player_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.18))
 	await t.finished
+
+
+func add_strength(amount: int) -> void:
+	strength += amount
+	# Update existing Strength status display, or create one if it doesn't exist yet.
+	for s in active_statuses:
+		if s.status_name == "Strength":
+			s.description = "+%d damage to all attacks." % strength
+			_update_status_display()
+			await _bulk_up_anim.play(self, amount)
+			return
+	var status := PlayerStatus.new(
+		"Strength",
+		"+%d damage to all attacks." % strength,
+		Color(1.0, 0.7, 0.2, 1.0),
+		-1  # permanent for the whole combat
+	)
+	active_statuses.append(status)
+	_update_status_display()
+	await _bulk_up_anim.play(self, amount)
+
+
+var _bulk_up_anim: BulkUpAnimation = BulkUpAnimation.new()
 
 
 func add_status(status: PlayerStatus) -> void:

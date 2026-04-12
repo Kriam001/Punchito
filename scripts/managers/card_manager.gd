@@ -22,6 +22,7 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/arm/attack/counterattack_card.tscn",
 	"res://scenes/cards/leg/attack/echo_kick_card.tscn",
 	"res://scenes/cards/head/attack/headbutt_card.tscn",
+	"res://scenes/cards/accesory/ability/dumbell_lift_card.tscn",
 ]
 
 @export var basic_punch_attacK_card: PackedScene
@@ -135,6 +136,12 @@ func create_echo_kick_card():
 func create_swift_strike_card():
 	var card = load("res://scenes/cards/arm/attack/swift_strike_card.tscn").instantiate()
 	card.scene_path = "res://scenes/cards/arm/attack/swift_strike_card.tscn"
+	return card
+
+
+func create_dumbell_lift_card():
+	var card = load("res://scenes/cards/accesory/ability/dumbell_lift_card.tscn").instantiate()
+	card.scene_path = "res://scenes/cards/accesory/ability/dumbell_lift_card.tscn"
 	return card
 
 
