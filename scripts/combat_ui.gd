@@ -112,3 +112,30 @@ func _on_debug_card_picked(scene_path: String) -> void:
 	# then put it directly in hand via the hand zone.
 	deck.cards_in_discard_pile.append(card)
 	await deck.hand_zone.add_card_to_hand_animated(card, Vector2(640, 400))
+
+
+func _on_debug_add_chip_button_pressed() -> void:
+	var picker = load("res://scripts/debug_chip_picker_screen.gd").new()
+	add_child(picker)
+	picker.chip_picked.connect(_on_debug_chip_picked)
+
+
+func _on_debug_chip_picked(script_path: String) -> void:
+	if script_path.is_empty():
+		return
+	var chip: Chip = (load(script_path) as GDScript).new()
+	if chip is SlotChip:
+		var screen := SlotSelectionScreen.new()
+		screen.chip_path = script_path
+		add_child(screen)
+		screen.slot_selected.connect(func(idx: int): _on_debug_slot_chip_slot_selected(idx, script_path))
+	else:
+		GameState.add_chip(script_path)
+		player.equip_chip((load(script_path) as GDScript).new())
+
+
+func _on_debug_slot_chip_slot_selected(slot_idx: int, script_path: String) -> void:
+	GameState.assign_chip_to_slot(slot_idx, script_path)
+	var slots: Array[Slot] = $CommandZone.get_slots_in_command_zone()
+	if slot_idx < slots.size():
+		slots[slot_idx].plug_chip((load(script_path) as GDScript).new())

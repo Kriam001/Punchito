@@ -44,6 +44,8 @@ var force: int = 0
 var uppercut_bonus: int = 0
 var shield: int = 0
 var purge: bool = false
+# Set by chips/effects to remove this card for the current combat only (not permanently).
+var combat_purge: bool = false
 var bonus_slot_effect: String = ""
 
 # Context set by ScoreManager before executing each card in a sequence.
