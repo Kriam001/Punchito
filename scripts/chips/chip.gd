@@ -17,3 +17,7 @@ func on_removed(_player: Player) -> void:
 # Called when the player successfully executes a combo sequence.
 func on_combo_triggered(_combo: Array, _player: Player, _enemy: Enemy) -> void:
 	pass
+
+# Called when the player triggers an enemy's weakness combo.
+func on_weakness_combo_triggered(_player: Player) -> void:
+	pass

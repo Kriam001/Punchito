@@ -11,6 +11,12 @@ var slot_chip_assignments: Array[String] = ["", "", ""]
 # Currency used in the shop.
 var screws: int = 0
 
+# Player HP carried between combats. -1 means uninitialised (use full HP).
+var player_hp: int = -1
+
+# Permanent strength bonus accumulated across combats (e.g. from Combo Breaker Chip).
+var permanent_strength: int = 0
+
 
 func is_initialized() -> bool:
 	return deck_card_scenes.size() > 0
@@ -38,3 +44,5 @@ func reset() -> void:
 	owned_chips = []
 	slot_chip_assignments = ["", "", ""]
 	screws = 0
+	player_hp = -1
+	permanent_strength = 0

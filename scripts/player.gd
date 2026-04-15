@@ -41,6 +41,8 @@ func _ready() -> void:
 	status_container.global_position = player_original_position + Vector2(-200, -104)
 	for chip_path in GameState.owned_chips:
 		equip_chip(load(chip_path).new())
+	if GameState.permanent_strength > 0:
+		_apply_permanent_strength(GameState.permanent_strength)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -49,7 +51,7 @@ func _process(_delta: float) -> void:
 
 
 func set_player_initial_health():
-	player_current_hp = player_initial_hp
+	player_current_hp = GameState.player_hp if GameState.player_hp > 0 else player_initial_hp
 	player_health_bar.max_value = player_initial_hp
 	player_health_bar.value = player_current_hp
 	# Update numeric label (use helper)
@@ -146,6 +148,7 @@ func player_add_shield(amount: int) -> void:
 func update_player_hp_display() -> void:
 	player_health_bar.value = player_current_hp
 	UI_HELPER.update_bar_label(player_health_label, player_current_hp, player_initial_hp)
+	GameState.player_hp = player_current_hp
 
 func update_player_shield_display() -> void:
 	player_shield_bar.value = player_current_shield
@@ -216,6 +219,24 @@ func add_strength(amount: int) -> void:
 
 
 var _bulk_up_anim: BulkUpAnimation = BulkUpAnimation.new()
+
+
+# Applies permanent strength silently (no animation) — used on scene load.
+func _apply_permanent_strength(amount: int) -> void:
+	strength += amount
+	for s in active_statuses:
+		if s.status_name == "Strength":
+			s.description = "+%d damage to all attacks." % strength
+			_update_status_display()
+			return
+	var status := PlayerStatus.new(
+		"Strength",
+		"+%d damage to all attacks." % strength,
+		Color(1.0, 0.7, 0.2, 1.0),
+		-1
+	)
+	active_statuses.append(status)
+	_update_status_display()
 
 
 func add_status(status: PlayerStatus) -> void:

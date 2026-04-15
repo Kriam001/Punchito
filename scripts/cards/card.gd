@@ -304,17 +304,25 @@ func _new_tooltip_column() -> VBoxContainer:
 	return col
 
 
+func show_keyword_tooltip() -> void:
+	_build_keyword_boxes()
+	_keyword_tooltip_panel.visible = true
+
+
+func hide_keyword_tooltip() -> void:
+	_keyword_tooltip_panel.visible = false
+
+
 func _on_text_label_mouse_entered() -> void:
 	_hovering_labels += 1
 	if _hovering_labels == 1:
-		_build_keyword_boxes()
-		_keyword_tooltip_panel.visible = true
+		show_keyword_tooltip()
 
 
 func _on_text_label_mouse_exited() -> void:
 	_hovering_labels = max(0, _hovering_labels - 1)
 	if _hovering_labels == 0:
-		_keyword_tooltip_panel.visible = false
+		hide_keyword_tooltip()
 
 
 func get_card_size() -> Vector2:

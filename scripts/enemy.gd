@@ -3,6 +3,8 @@ class_name Enemy
 
 enum Intention { ATTACK, DEFEND, DEBUFF, BUFF }
 
+signal weakness_combo_triggered
+
 # Enemy logic values
 var enemy_name: String = "Enemigo genérico"
 var enemy_initial_hp: int = 10
@@ -54,6 +56,7 @@ const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 func _ready() -> void:
 	enemy_original_position = global_position
 	player = get_parent().get_node("Player")
+	weakness_combo_triggered.connect(_on_weakness_combo_triggered_chips)
 	set_enemy_initial_health()
 	set_enemy_initial_shield()
 	_name_label.text = enemy_name
@@ -131,6 +134,7 @@ func _try_advance_weakness_combo() -> void:
 		if _combo_progress == weakness_combo.size():
 			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
 			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+			weakness_combo_triggered.emit()
 			await on_weakness_combo_triggered()
 	else:
 		reset_combo_progress()
@@ -167,6 +171,13 @@ func is_weakness_combo_complete() -> bool:
 
 func on_weakness_combo_triggered() -> void:
 	await get_tree().process_frame
+
+
+func _on_weakness_combo_triggered_chips() -> void:
+	if player == null:
+		return
+	for chip in player.active_chips:
+		chip.on_weakness_combo_triggered(player)
 
 
 # ── Intention display ─────────────────────────────────────────────────────────

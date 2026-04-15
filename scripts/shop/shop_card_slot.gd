@@ -87,12 +87,14 @@ func _on_hover_rect_mouse_entered() -> void:
 	if is_sold or _card == null:
 		return
 	_card.highlight()
+	_card.show_keyword_tooltip()
 
 
 func _on_hover_rect_mouse_exited() -> void:
 	if is_sold or _card == null:
 		return
 	_card.unhighlight()
+	_card.hide_keyword_tooltip()
 
 
 func _on_hover_rect_gui_input(event: InputEvent) -> void:
