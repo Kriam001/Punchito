@@ -1,14 +1,15 @@
 extends Enemy
 class_name DummyBot
 
-# Pattern: Attack → Defend → repeat (10 each).
+# Pattern: Attack → Defend → repeat.
+# Regular opponent on the run map, so it is kept light (player HP carries over).
 
 
 func _init() -> void:
 	enemy_name = "Dummy Bot"
-	enemy_initial_hp = 100
-	enemy_attack = 10
-	enemy_defend = 10
+	enemy_initial_hp = 30
+	enemy_attack = 5
+	enemy_defend = 5
 	weakness_combo = [Types.CardSlotType.ARM, Types.CardSlotType.ARM, Types.CardSlotType.ARM]
 	loop_pattern = [
 		EnemyAttackAction.new(),

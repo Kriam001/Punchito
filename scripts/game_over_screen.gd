@@ -41,4 +41,4 @@ func _build_ui() -> void:
 
 func _on_restart_pressed() -> void:
 	GameState.reset()
-	get_tree().change_scene_to_file("res://scenes/combat_ui.tscn")
+	get_tree().change_scene_to_file("res://scenes/map.tscn")

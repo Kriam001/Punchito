@@ -17,6 +17,21 @@ var player_hp: int = -1
 # Permanent strength bonus accumulated across combats (e.g. from Combo Breaker Chip).
 var permanent_strength: int = 0
 
+# ── Run map ───────────────────────────────────────────────────────────────────
+# Each node: {id:int, col:int, type:String ("combat"|"shop"|"boss"), pos:Vector2, next:Array[int]}
+const MAP_COLUMNS := 7
+const MAP_X_RANGE := Vector2(150, 1130)
+const MAP_Y_RANGE := Vector2(215, 615)
+const DUMMY_SCENE := "res://scenes/enemies/dummy_bot.tscn"
+const BOSS_SCENE := "res://scenes/enemies/hacker.tscn"
+
+var map_nodes: Array = []
+var map_current: int = -1          # -1 = not on the map yet (start, left of column 0)
+var map_visited: Array[int] = []
+# Set by the map before loading the combat scene.
+var current_enemy_scene: String = ""
+var is_boss_fight: bool = false
+
 
 func is_initialized() -> bool:
 	return deck_card_scenes.size() > 0
@@ -46,3 +61,126 @@ func reset() -> void:
 	screws = 0
 	player_hp = -1
 	permanent_strength = 0
+	map_nodes = []
+	map_current = -1
+	map_visited = []
+	current_enemy_scene = ""
+	is_boss_fight = false
+
+
+# ── Map generation ────────────────────────────────────────────────────────────
+
+func ensure_map() -> void:
+	if map_nodes.is_empty():
+		generate_map()
+
+
+func generate_map() -> void:
+	map_nodes = []
+	map_current = -1
+	map_visited = []
+	var columns: Array = []  # Array of Array[int] (node ids per column)
+	for col in range(MAP_COLUMNS):
+		var count: int
+		if col == MAP_COLUMNS - 1:
+			count = 1
+		elif col == 0:
+			count = randi_range(2, 3)
+		else:
+			count = randi_range(2, 4)
+		var ids: Array = []
+		var x: float = lerpf(MAP_X_RANGE.x, MAP_X_RANGE.y, float(col) / (MAP_COLUMNS - 1))
+		for i in range(count):
+			var type := "combat"
+			if col == MAP_COLUMNS - 1:
+				type = "boss"
+			elif col > 1 and randf() < 0.25:
+				type = "shop"
+			var y: float
+			if count == 1:
+				y = (MAP_Y_RANGE.x + MAP_Y_RANGE.y) / 2.0
+			else:
+				y = lerpf(MAP_Y_RANGE.x, MAP_Y_RANGE.y, float(i) / (count - 1))
+				y += randf_range(-25.0, 25.0)
+			var jitter_x: float = 0.0
+			if col > 0 and col < MAP_COLUMNS - 1:
+				jitter_x = randf_range(-18.0, 18.0)
+			var node := {
+				"id": map_nodes.size(), "col": col, "type": type,
+				"pos": Vector2(x + jitter_x, y),
+				"next": [],
+			}
+			map_nodes.append(node)
+			ids.append(node.id)
+		columns.append(ids)
+
+	# Guarantee at least one shop in the middle of the run.
+	var has_shop := map_nodes.any(func(n): return n.type == "shop")
+	if not has_shop:
+		var col: int = randi_range(2, MAP_COLUMNS - 2)
+		var pick: int = columns[col][randi() % columns[col].size()]
+		map_nodes[pick].type = "shop"
+
+	# Connect each column to the next one without crossing lines.
+	for col in range(MAP_COLUMNS - 1):
+		var a: Array = columns[col]
+		var b: Array = columns[col + 1]
+		var straight: Array = []
+		for i in range(a.size()):
+			# Proportional "straight ahead" target...
+			var t: float = 0.0 if a.size() == 1 else float(i) / (a.size() - 1)
+			var j: int = roundi(t * (b.size() - 1))
+			straight.append(j)
+			_link(a[i], b[j])
+		for i in range(a.size()):
+			# ...plus sometimes a fork to a neighbour.
+			if randf() < 0.45:
+				var k: int = straight[i] + (1 if randf() < 0.5 else -1)
+				if k >= 0 and k < b.size() and not _crosses(a, b, i, k):
+					_link(a[i], b[k])
+		# Every node in the next column must be reachable.
+		for j in range(b.size()):
+			var reached := false
+			for i in a:
+				if map_nodes[i].next.has(b[j]):
+					reached = true
+					break
+			if not reached:
+				var tb: float = 0.0 if b.size() == 1 else float(j) / (b.size() - 1)
+				_link(a[roundi(tb * (a.size() - 1))], b[j])
+
+
+# True if an edge a[i] -> b[k] would cross an existing edge between the two columns.
+func _crosses(a: Array, b: Array, i: int, k: int) -> bool:
+	for i2 in range(a.size()):
+		for to_id in map_nodes[a[i2]].next:
+			var k2: int = b.find(to_id)
+			if (i2 - i) * (k2 - k) < 0:
+				return true
+	return false
+
+
+func _link(from_id: int, to_id: int) -> void:
+	if not map_nodes[from_id].next.has(to_id):
+		map_nodes[from_id].next.append(to_id)
+
+
+# Nodes the player can travel to right now.
+func get_available_nodes() -> Array[int]:
+	var result: Array[int] = []
+	if map_current < 0:
+		for n in map_nodes:
+			if n.col == 0:
+				result.append(n.id)
+	else:
+		for id in map_nodes[map_current].next:
+			result.append(id)
+	return result
+
+
+func enter_map_node(id: int) -> void:
+	map_current = id
+	map_visited.append(id)
+	var node: Dictionary = map_nodes[id]
+	is_boss_fight = node.type == "boss"
+	current_enemy_scene = BOSS_SCENE if is_boss_fight else DUMMY_SCENE

@@ -32,6 +32,10 @@ func _ready() -> void:
 	var score_manager: ScoreManager = $ScoreManager
 	score_manager.executions_changed.connect(_on_executions_changed)
 
+	# Combat starts straight away (the map already picked the opponent).
+	$StartCombatButton.hide()
+	combat_manager.call_deferred("_on_start_combat_button_pressed")
+
 
 func _rebuild_pips(total: int) -> void:
 	for pip in _pip_nodes:
@@ -91,7 +95,10 @@ func _on_combat_ended(result: String) -> void:
 func _on_reward_done(chosen_path: String) -> void:
 	if chosen_path != "":
 		GameState.add_card(chosen_path)
-	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
+	if GameState.is_boss_fight:
+		add_child(RunCompleteScreen.new())
+	else:
+		get_tree().change_scene_to_file("res://scenes/map.tscn")
 
 
 func _on_pile_counts_changed(draw_count: int, discard_count: int) -> void:

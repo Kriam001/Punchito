@@ -42,7 +42,7 @@ func _setup_ui() -> void:
 
 
 func _on_leave_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
+	get_tree().change_scene_to_file("res://scenes/map.tscn")
 
 
 func _populate_cards() -> void:

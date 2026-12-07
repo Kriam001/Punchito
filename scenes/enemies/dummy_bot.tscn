@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://c9k2m7p4q1n8x"]
 
 [ext_resource type="PackedScene" uid="uid://bpga47wopiian" path="res://scenes/enemy.tscn" id="1_base"]
-[ext_resource type="Script" uid="uid://bx5n3r8k2t6y7" path="res://scripts/enemies/dummy_bot.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://cgfq4fhpwxbik" path="res://scripts/enemies/dummy_bot.gd" id="2_script"]
 
 [node name="Enemy" instance=ExtResource("1_base")]
 script = ExtResource("2_script")

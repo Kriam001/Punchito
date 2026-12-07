@@ -4,10 +4,8 @@ var is_player_turn: bool = false
 var is_enemy_turn: bool = false
 var combat_active: bool = false
 
-const ENEMY_SCENES: Array = [
-	"res://scenes/enemies/drone_mk1.tscn",
-	"res://scenes/enemies/hacker.tscn",
-]
+# Fallback when the combat scene is opened directly (not from the map).
+const DEFAULT_ENEMY_SCENE := "res://scenes/enemies/dummy_bot.tscn"
 const ENEMY_SPAWN_POSITION := Vector2(880, 208)
 
 
@@ -153,7 +151,10 @@ func wait_for_enemy_end_turn() -> void:
 
 
 func _spawn_enemy() -> void:
-	var path: String = ENEMY_SCENES[randi() % ENEMY_SCENES.size()]
+	# The map decides the opponent: Dummy Bot for normal fights, the Hacker for the boss.
+	var path: String = GameState.current_enemy_scene
+	if path.is_empty():
+		path = DEFAULT_ENEMY_SCENE
 	var enemy: Enemy = load(path).instantiate()
 	enemy.name = "Enemy"
 	enemy.position = ENEMY_SPAWN_POSITION
