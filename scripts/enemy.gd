@@ -386,6 +386,9 @@ func enemy_generic_attack_animation(damage_to_deal: int = -1) -> void:
 
 	tween.tween_callback(func():
 		if player:
+			var pr := CombatFX.sprite_rect(player.player_sprite)
+			var hit_at := pr.get_center() + Vector2(randf_range(0, pr.size.x * 0.3), randf_range(-pr.size.y * 0.2, pr.size.y * 0.1))
+			CombatFX.impact(get_parent(), hit_at, CombatFX.ENEMY_HIT_COL, 1.2)
 			player.player_take_damage(damage_to_deal)
 	)
 

@@ -25,6 +25,13 @@ func execute(enemy: Enemy) -> void:
 	await t.finished
 
 	var target_slot: Slot = slots[randi() % slots.size()]
+	# A cursed energy orb flies from the enemy into the slot.
+	var host := enemy.get_parent()
+	var from := CombatFX.sprite_rect(enemy.enemy_sprite).get_center()
+	var to := target_slot.slot_root.global_position
+	var o := CombatFX.orb(host, from, to, CombatFX.DEBUFF_COL)
+	await o.arrived
+	CombatFX.impact(host, to, CombatFX.DEBUFF_COL, 1.2)
 	match debuff_type:
 		Types.SlotUpgrade.DISABLED:
 			await target_slot.apply_disabled(turns)

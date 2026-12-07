@@ -1,15 +1,15 @@
 extends Resource
 class_name FlurryHeadbuttAnimation
 
-# Headbutt animation: player charges close, then bobs head down into the enemy
-# on each hit (dipping forward-low instead of lunging horizontally like punches).
+# Headbutt flurry: Punchito ducks forward and its robot head shoots out on a
+# spring neck, crashing into the enemy with an impact burst (see CombatFX).
 # params:
 #   damage          : int   — number of headbutt hits
 #   attack_distance : float — how far the player advances before striking
 #   attack_speed    : float — speed of the advance and retreat
-#   hit_duration    : float — duration of one full headbutt dip cycle
-#   dip_distance    : float — how far forward the player dips on each hit
-#   dip_height      : float — how far downward the player dips on each hit
+#   hit_duration    : float — rhythm of the hits (lower = faster)
+#   dip_distance    : float — how far forward the body dips on each hit
+#   dip_height      : float — how far down the body dips on each hit
 
 func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var damage: int = params.get("damage", 1)
@@ -28,44 +28,33 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 
 	var combat_x := player.position.x
 	var combat_y := player.position.y
+	var shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
 
-	# 2. One headbutt dip per damage point
+	# 2. One headbutt per damage point
 	for i in range(damage):
 		var tilt_dir := 1.0 if i % 2 == 0 else -1.0
-		var hit_tween := player.create_tween()
-		hit_tween.set_parallel(false)
+		var dip := player.create_tween().set_parallel(true)
+		dip.tween_property(player, "position",
+			Vector2(combat_x + dip_distance * randf_range(0.7, 1.3), combat_y + dip_height * randf_range(0.6, 1.2)),
+			AnimationConfig.t(hit_duration * 0.15)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		dip.tween_property(player, "rotation", deg_to_rad(10.0 + tilt_dir * 4.0),
+			AnimationConfig.t(hit_duration * 0.12)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-		# Dip forward-and-down with a tilt — simulate driving the head into the enemy
-		hit_tween.tween_property(player, "position",
-			Vector2(combat_x + dip_distance, combat_y + dip_height),
-			AnimationConfig.t(hit_duration * 0.15)) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		hit_tween.tween_property(player, "rotation",
-			deg_to_rad(tilt_dir * 12.0), AnimationConfig.t(hit_duration * 0.1)) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var s := CombatFX.strike("headbutt", player, enemy, i)
+		await s.arrived
+		CombatFX.land("headbutt", player, enemy, s, shake_speed)
 
-		# Deal damage at the lowest point
-		var per_hit_shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
-		hit_tween.tween_callback(func():
-			AudioManager.play_sfx("headbutt")
-			if enemy:
-				enemy.enemy_take_damage(1, per_hit_shake_speed)
-		)
-
-		# Snap back up to combat position
-		hit_tween.tween_property(player, "position",
-			Vector2(combat_x, combat_y),
-			AnimationConfig.t(hit_duration * 0.15)) \
+		var back := player.create_tween().set_parallel(true)
+		back.tween_property(player, "position", Vector2(combat_x, combat_y),
+			AnimationConfig.t(hit_duration * 0.15)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		back.tween_property(player, "rotation", 0.0, AnimationConfig.t(hit_duration * 0.12)) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		hit_tween.tween_property(player, "rotation",
-			0.0, AnimationConfig.t(hit_duration * 0.1)) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-
-		await hit_tween.finished
+		await player.get_tree().create_timer(AnimationConfig.t(hit_duration * 0.38)).timeout
 
 	# 3. Retreat
 	var retreat_tween := player.create_tween()
-	retreat_tween.tween_property(player, "position:x",
-		player.player_original_position.x, AnimationConfig.t(attack_speed * 1.5)) \
+	retreat_tween.tween_property(player, "position",
+		Vector2(player.player_original_position.x, combat_y), AnimationConfig.t(attack_speed * 1.5)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	retreat_tween.parallel().tween_property(player, "rotation", 0.0, AnimationConfig.t(attack_speed))
 	await retreat_tween.finished

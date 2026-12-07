@@ -1,15 +1,16 @@
 extends Resource
 class_name FlurryAnimation
 
-# Each point of damage is one individual hit animation.
+# Punch flurry: each point of damage is one fist that shoots out of Punchito on a
+# spring arm, hits the enemy with an impact burst and snaps back (see CombatFX).
 # params:
-#   damage        : int   — hits per burst
-#   burst_count   : int   — number of bursts (default 1, used by multi-hit cards)
+#   damage          : int   — hits per burst
+#   burst_count     : int   — number of bursts (default 1, used by multi-hit cards)
 #   attack_distance : float — how far the player advances before the flurry
-#   attack_speed  : float — speed of the advance and retreat
-#   hit_duration  : float — total duration of one individual hit (lunge + return)
-#   hit_distance  : float — how far each individual lunge travels
-#   burst_pause   : float — pause between bursts when burst_count > 1
+#   attack_speed    : float — speed of the advance and retreat
+#   hit_duration    : float — rhythm of the hits (lower = faster)
+#   hit_distance    : float — how far the body leans into each punch
+#   burst_pause     : float — pause between bursts when burst_count > 1
 
 func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var damage: int = params.get("damage", 1)
@@ -20,7 +21,7 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var hit_distance: float = params.get("hit_distance", AnimationConfig.PUNCH_HIT_DISTANCE)
 	var burst_pause: float = params.get("burst_pause", AnimationConfig.BURST_PAUSE)
 
-	# 1. Advance to combat range once
+	# 1. Step into range once
 	var advance_tween := player.create_tween()
 	advance_tween.tween_property(player, "position:x",
 		player.player_original_position.x + attack_distance, AnimationConfig.t(attack_speed)) \
@@ -28,47 +29,40 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	await advance_tween.finished
 
 	var combat_x := player.position.x
+	var shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
+	var n := 0
 
 	# 2. Flurry bursts
 	for burst in range(burst_count):
 		for i in range(damage):
-			var hit_tween := player.create_tween()
-			var tilt_dir := 1.0 if i % 2 == 0 else -1.0
+			var tilt_dir := 1.0 if n % 2 == 0 else -1.0
+			# Body leans into the punch while the fist flies.
+			var lean := player.create_tween().set_parallel(true)
+			lean.tween_property(player, "position:x", combat_x + hit_distance * randf_range(0.7, 1.3),
+				AnimationConfig.t(hit_duration * 0.12)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			lean.tween_property(player, "rotation", deg_to_rad(tilt_dir * randf_range(4.0, 7.0)),
+				AnimationConfig.t(hit_duration * 0.12)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-			# Quick lunge forward with slight tilt
-			hit_tween.set_parallel(false)
-			hit_tween.tween_property(player, "position:x",
-				combat_x + hit_distance, AnimationConfig.t(hit_duration * 0.15)) \
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			hit_tween.tween_property(player, "rotation",
-				deg_to_rad(tilt_dir * 5.0), AnimationConfig.t(hit_duration * 0.15)) \
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			var s := CombatFX.strike("punch", player, enemy, n)
+			await s.arrived
+			CombatFX.land("punch", player, enemy, s, shake_speed)
 
-			# Deal 1 damage on impact
-			var per_hit_shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
-			hit_tween.tween_callback(func():
-				AudioManager.play_sfx("punch")
-				if enemy:
-					enemy.enemy_take_damage(1, per_hit_shake_speed)
-			)
-
-			# Return to combat position
-			hit_tween.tween_property(player, "position:x",
-				combat_x, AnimationConfig.t(hit_duration * 0.15)) \
+			var back := player.create_tween().set_parallel(true)
+			back.tween_property(player, "position:x", combat_x, AnimationConfig.t(hit_duration * 0.15)) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-			hit_tween.tween_property(player, "rotation",
-				0.0, AnimationConfig.t(hit_duration * 0.15)) \
+			back.tween_property(player, "rotation", 0.0, AnimationConfig.t(hit_duration * 0.15)) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			# The next fist leaves while this one is still springing back.
+			await player.get_tree().create_timer(AnimationConfig.t(hit_duration * 0.3)).timeout
+			n += 1
 
-			await hit_tween.finished
-
-		# Brief pause between bursts (skip after the last burst)
 		if burst < burst_count - 1:
 			await player.get_tree().create_timer(AnimationConfig.t(burst_pause)).timeout
 
-	# 3. Retreat to original position once
+	# 3. Retreat once
 	var retreat_tween := player.create_tween()
 	retreat_tween.tween_property(player, "position:x",
 		player.player_original_position.x, AnimationConfig.t(attack_speed * 1.5)) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	retreat_tween.parallel().tween_property(player, "rotation", 0.0, AnimationConfig.t(attack_speed))
 	await retreat_tween.finished

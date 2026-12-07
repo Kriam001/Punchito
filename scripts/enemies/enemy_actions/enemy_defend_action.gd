@@ -10,9 +10,11 @@ func execute(enemy: Enemy) -> void:
 	AudioManager.play_sfx("enemy_defend")
 	enemy.enemy_shield += amount
 	enemy._update_shield_display()
+	CombatFX.shield_fx(enemy.get_parent(), enemy.enemy_sprite, amount, Color(0.35, 0.75, 1.0))
 	var t := enemy.create_tween()
 	t.tween_property(enemy.enemy_sprite, "modulate", Color(0.4, 0.75, 1.0, 1.0), AnimationConfig.t(0.12))
 	t.tween_property(enemy.enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.22))
+	t.tween_interval(AnimationConfig.t(0.4))
 	await t.finished
 
 

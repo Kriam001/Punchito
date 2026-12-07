@@ -18,7 +18,9 @@ func execute(enemy: Enemy) -> void:
 
 	match buff_type:
 		BuffType.HEAL:
+			CombatFX.heal_fx(enemy.get_parent(), enemy.enemy_sprite, amount)
 			enemy.enemy_heal(amount)
+			await enemy.get_tree().create_timer(AnimationConfig.t(0.5)).timeout
 
 
 func get_display_text(_enemy: Enemy) -> String:
