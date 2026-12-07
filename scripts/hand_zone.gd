@@ -286,6 +286,7 @@ func reinsert_card_in_hand(card: Card) -> void:
 
 
 func purge_card_animated(card: Card) -> Tween:
+	AudioManager.play_sfx("purge")
 	card.set_interaction_enabled(false)
 	if card.get_parent() != self:
 		card.reparent(self, true)
@@ -306,6 +307,7 @@ func purge_card_animated(card: Card) -> Tween:
 
 
 func discard_card_animated(card: Card, discard_pile_center: Vector2) -> Tween:
+	AudioManager.play_sfx("card_discard")
 	card.set_interaction_enabled(false)
 	# Reparent to hand_zone so it renders above everything during the flight
 	if card.get_parent() != self:
@@ -334,6 +336,7 @@ func add_card_to_hand(card: Card) -> void:
 
 
 func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
+	AudioManager.play_sfx("card_draw")
 	card.unhighlight()
 	add_child(card)
 	card.set_interaction_enabled(false)

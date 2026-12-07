@@ -6,6 +6,8 @@ const STRENGTH_COLOR := Color(1.0, 0.7, 0.2, 1.0)
 func play(player: Player, amount: int) -> void:
 	var original_scale := player.player_sprite.scale
 
+	AudioManager.play_sfx("strength")
+
 	# 1. Flash golden and puff up.
 	var t := player.create_tween()
 	t.set_parallel(true)

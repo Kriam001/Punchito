@@ -17,6 +17,7 @@ func execute(enemy: Enemy) -> void:
 	if slots.is_empty():
 		return
 
+	AudioManager.play_sfx("enemy_debuff")
 	# Purple flash to telegraph the debuff.
 	var t := enemy.create_tween()
 	t.tween_property(enemy.enemy_sprite, "modulate", Color(0.8, 0.4, 1.0, 1.0), AnimationConfig.t(0.12))

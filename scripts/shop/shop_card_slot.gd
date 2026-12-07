@@ -104,6 +104,7 @@ func _on_hover_rect_gui_input(event: InputEvent) -> void:
 	if GameState.screws < cost:
 		return
 	is_sold = true
+	AudioManager.play_sfx("card_place")
 	GameState.screws -= cost
 	GameState.add_card(_card.scene_path)
 	_card.unhighlight()

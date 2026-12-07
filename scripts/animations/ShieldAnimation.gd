@@ -7,6 +7,7 @@ func play(player: Player, amount: int) -> void:
 	var original_scale := player.scale
 	
 	print("ANIMACION DE ESCUDO")
+	AudioManager.play_sfx("shield")
 
 	# === TWEEN PRINCIPAL: BRILLO + ESCALA ===
 	var tween = player.create_tween()

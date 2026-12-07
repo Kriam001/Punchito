@@ -134,6 +134,7 @@ func _try_advance_weakness_combo() -> void:
 		if _combo_progress == weakness_combo.size():
 			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
 			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+			AudioManager.play_sfx("weakness_combo")
 			weakness_combo_triggered.emit()
 			await on_weakness_combo_triggered()
 	else:
@@ -268,6 +269,7 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 	if not damage_dealt_this_card:
 		_try_advance_weakness_combo()
 	damage_dealt_this_card = true
+	AudioManager.play_sfx("enemy_hurt")
 	# Count every hit toward the combo meter before shield absorbs it.
 	combo_count += amount
 	update_combo_display()
@@ -365,6 +367,7 @@ func enemy_generic_attack_animation(damage_to_deal: int = -1) -> void:
 	if tween and tween.is_running():
 		tween.kill()
 
+	AudioManager.play_sfx("enemy_attack")
 	tween = create_tween()
 	var attack_distance := -100.0
 	var attack_speed := 0.12

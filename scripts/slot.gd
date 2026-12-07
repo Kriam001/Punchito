@@ -180,6 +180,8 @@ func add_upgrade(upgrade: int) -> void:
 	# Adds an upgrade (enum int) to this slot and updates the UI
 	upgrades.append(upgrade)
 	update_upgrades_display()
+	if upgrade == Types.SlotUpgrade.POWERED:
+		AudioManager.play_sfx("empower")
 	# Play a small pulse to indicate the slot received an upgrade
 	await play_pulse_animation()
 
@@ -220,6 +222,7 @@ func get_slot_position() -> Vector2:
 
 func apply_burn(amount: int) -> void:
 	burn_amount += amount
+	AudioManager.play_sfx("burn")
 	if not has_upgrade(Types.SlotUpgrade.BURNED):
 		upgrades.append(Types.SlotUpgrade.BURNED)
 	update_upgrades_display()
@@ -227,6 +230,7 @@ func apply_burn(amount: int) -> void:
 
 
 func play_burn_animation() -> void:
+	AudioManager.play_sfx("burn")
 	if slot_tween and slot_tween.is_running():
 		slot_tween.kill()
 	slot_tween = create_tween()

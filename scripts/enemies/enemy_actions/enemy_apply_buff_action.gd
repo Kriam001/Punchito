@@ -9,6 +9,7 @@ var amount: int = 10
 
 
 func execute(enemy: Enemy) -> void:
+	AudioManager.play_sfx("empower", 0.0, 0.8)
 	# Green flash to telegraph the buff.
 	var t := enemy.create_tween()
 	t.tween_property(enemy.enemy_sprite, "modulate", Color(0.4, 1.0, 0.4, 1.0), AnimationConfig.t(0.12))

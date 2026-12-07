@@ -20,6 +20,7 @@ const PIP_AREA_Y := 358.0
 var _pip_nodes: Array[Panel] = []
 
 func _ready() -> void:
+	AudioManager.play_music("combat")
 	deck.pile_counts_changed.connect(_on_pile_counts_changed)
 	_on_pile_counts_changed(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
 	combat_manager.combat_ended.connect(_on_combat_ended)
@@ -75,11 +76,14 @@ func _set_pip_color(pip: Panel, color: Color) -> void:
 
 func _on_combat_ended(result: String) -> void:
 	if result == "victory":
+		AudioManager.play_music("menu")
 		GameState.screws += randi_range(10, 30)
 		var reward := RewardScreen.new()
 		add_child(reward)
 		reward.reward_done.connect(_on_reward_done)
 	else:
+		AudioManager.stop_music()
+		AudioManager.play_sfx("defeat")
 		var game_over := GameOverScreen.new()
 		add_child(game_over)
 

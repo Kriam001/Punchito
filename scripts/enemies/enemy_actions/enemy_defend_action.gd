@@ -7,6 +7,7 @@ var shield_amount: int = -1
 
 func execute(enemy: Enemy) -> void:
 	var amount := shield_amount if shield_amount >= 0 else enemy.enemy_defend
+	AudioManager.play_sfx("enemy_defend")
 	enemy.enemy_shield += amount
 	enemy._update_shield_display()
 	var t := enemy.create_tween()

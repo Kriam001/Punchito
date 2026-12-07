@@ -209,6 +209,7 @@ func _on_process_commands_button_pressed() -> void:
 	if combat_manager and not combat_manager.is_player_turn:
 		return
 	is_executing = true
+	AudioManager.play_sfx("go_button")
 	# Peek at whether this will be a free execution before running animations,
 	# so pips can dim immediately when the button is pressed.
 	var filled_slots: Array[Slot] = []

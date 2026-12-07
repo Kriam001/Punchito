@@ -6,6 +6,7 @@ const BACKGROUND_SCENE := preload("res://scenes/ui/arena_background.tscn")
 
 
 func _ready() -> void:
+	AudioManager.play_music("menu")
 	_build_ui()
 
 

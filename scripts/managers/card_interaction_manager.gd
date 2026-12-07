@@ -144,6 +144,7 @@ func _on_card_drag_ended(card: Card) -> void:
 		hand_zone.update_hand_positions(AnimationConfig.t(0.2))
 		return
 	if card.release_zone and card.release_zone.is_in_group("SlotZone"):
+		AudioManager.play_sfx("card_place")
 		var slot: Slot = card.release_zone.get_parent().get_parent()
 		var slot_index: int = command_zone.get_slot_index(slot)
 		var displaced_card: Card = slot.command_card

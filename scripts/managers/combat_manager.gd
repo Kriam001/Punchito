@@ -87,7 +87,8 @@ func combat_loop() -> void:
 			elif enemy_node.has_method("is_dead"):
 				should_finalize_death = enemy_node.is_dead()
 			if should_finalize_death:
-				# finalize death and end combat
+				# finalize death and end combat: ring the boxing bell
+				AudioManager.play_sfx("boxing_bell")
 				await enemy_node.enemy_die()
 				end_combat("victory")
 				break

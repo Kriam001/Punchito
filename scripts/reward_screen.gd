@@ -122,6 +122,7 @@ func _build_ui() -> void:
 
 func _on_card_pressed(idx: int) -> void:
 	_chosen = true
+	AudioManager.play_sfx("card_draw", 4.0)
 	_feedback_labels[idx].visible = true
 	_cards[idx].highlight2()
 	await get_tree().create_timer(0.9).timeout

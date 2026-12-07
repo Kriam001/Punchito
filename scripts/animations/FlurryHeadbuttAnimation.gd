@@ -47,6 +47,7 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 		# Deal damage at the lowest point
 		var per_hit_shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
 		hit_tween.tween_callback(func():
+			AudioManager.play_sfx("headbutt")
 			if enemy:
 				enemy.enemy_take_damage(1, per_hit_shake_speed)
 		)

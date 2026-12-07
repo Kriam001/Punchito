@@ -88,6 +88,7 @@ func player_take_damage(amount: int) -> void:
 		player_current_hp = clamp(player_current_hp - amount, 0, player_initial_hp)
 		update_player_hp_display()
 		took_damage_last_turn = true
+		AudioManager.play_sfx("player_hurt")
 		# Visual feedback: flash red and shake
 		flash_damage()
 		player_shake_animation()
@@ -95,6 +96,7 @@ func player_take_damage(amount: int) -> void:
 	# If amount was 0 but shield was reduced, still show a small flash
 	elif amount == 0:
 		# Non-blocking flash for shield-only hits
+		AudioManager.play_sfx("enemy_defend", -2.0, 1.4)
 		flash_damage()
 	
 	

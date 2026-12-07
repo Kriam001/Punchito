@@ -26,6 +26,7 @@ const ALL_CHIP_SCRIPTS: Array[String] = [
 
 
 func _ready() -> void:
+	AudioManager.play_music("menu")
 	# Defer so all sibling nodes have run their _ready first.
 	call_deferred("_populate_cards")
 	call_deferred("_populate_chips")
