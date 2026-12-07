@@ -84,6 +84,12 @@ func process_all_player_commands() -> bool:
 			break
 
 	# Mark opener / finisher / node context on each card.
+	# Reset first: cards are reused across turns, so flags from a previous sequence must not linger.
+	for slot in filled_slots:
+		var c: Card = slot.get_command_card()
+		c.is_opener = false
+		c.is_finisher = false
+		c.is_node = false
 	if filled_slots.size() > 0:
 		filled_slots[0].get_command_card().is_opener = true
 		filled_slots[filled_slots.size() - 1].get_command_card().is_finisher = true
@@ -197,6 +203,10 @@ func reset_turn_executions() -> void:
 
 func _on_process_commands_button_pressed() -> void:
 	if is_executing:
+		return
+	# Ignore the button outside the player's turn (before combat starts, during the enemy turn...).
+	var combat_manager := get_parent().get_node_or_null("CombatManager")
+	if combat_manager and not combat_manager.is_player_turn:
 		return
 	is_executing = true
 	# Peek at whether this will be a free execution before running animations,

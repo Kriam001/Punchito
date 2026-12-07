@@ -1,9 +1,7 @@
 extends Enemy
 class_name DummyBot
 
-# Alternates between attacking and defending for 10 each turn.
-
-var _action_index: int = 0
+# Pattern: Attack → Defend → repeat (10 each).
 
 
 func _init() -> void:
@@ -12,12 +10,11 @@ func _init() -> void:
 	enemy_attack = 10
 	enemy_defend = 10
 	weakness_combo = [Types.CardSlotType.ARM, Types.CardSlotType.ARM, Types.CardSlotType.ARM]
+	loop_pattern = [
+		EnemyAttackAction.new(),
+		EnemyDefendAction.new(),
+	]
 
 
 func on_weakness_combo_triggered() -> void:
 	await enemy_take_damage(10)
-
-
-func advance_intention() -> void:
-	_action_index = (_action_index + 1) % 2
-	current_intention = Intention.ATTACK if _action_index == 0 else Intention.DEFEND

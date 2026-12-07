@@ -44,6 +44,12 @@ func combat_loop() -> void:
 		#Player's turn start
 		await start_player_turn()
 
+		# Burn damage at the start of the turn can kill the player.
+		var player_after_burn: Player = get_parent().get_node("Player")
+		if player_after_burn.player_current_hp <= 0:
+			end_combat("defeat")
+			break
+
 		#Waits for player to execute the commands by pressing the button
 		await wait_for_player_end_turn()
 
