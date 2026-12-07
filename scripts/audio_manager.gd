@@ -14,7 +14,7 @@ const MUSIC_FADE_TIME := 1.0
 # Base volume (dB) per sound, so the mix is balanced without touching the files.
 const SFX_VOLUME := {
 	"punch": -4.0,
-	"kick": -3.0,
+	"kick": -1.5,
 	"headbutt": -5.0,
 	"shield": -6.0,
 	"strength": -6.0,
@@ -32,15 +32,21 @@ const SFX_VOLUME := {
 	"card_place": -6.0,
 	"go_button": -5.0,
 	"ui_click": -10.0,
-	"boxing_bell": -2.0,
+	"boxing_bell": 0.0,
+	"enemy_death": -3.0,
 	"defeat": -5.0,
 }
 
-# Sounds that get a small random pitch change so repeated hits don't sound identical.
+# Every sound gets a small random pitch and volume change so repeats never sound identical.
+# Pitch variation is a fraction (0.08 = ±8%); sounds not listed use DEFAULT_PITCH_VARIATION.
+const DEFAULT_PITCH_VARIATION := 0.05
 const PITCH_VARIATION := {
-	"punch": 0.08, "kick": 0.06, "headbutt": 0.06, "enemy_hurt": 0.1,
-	"card_draw": 0.08, "card_discard": 0.08, "card_place": 0.05, "ui_click": 0.05,
+	"punch": 0.09, "kick": 0.08, "headbutt": 0.1, "enemy_death": 0.08, "enemy_hurt": 0.1,
+	"card_draw": 0.08, "card_discard": 0.08, "card_place": 0.06, "ui_click": 0.05,
+	# Long tonal sounds: keep the change subtle so they stay in tune.
+	"boxing_bell": 0.025, "defeat": 0.02,
 }
+const VOLUME_VARIATION_DB := 1.5
 
 # Base bus levels (dB) at 100% on the volume sliders.
 const MUSIC_BASE_DB := -14.0
@@ -97,8 +103,8 @@ func play_sfx(sound: String, volume_offset_db: float = 0.0, pitch: float = 1.0) 
 	var player := _sfx_players[_next_player]
 	_next_player = (_next_player + 1) % _sfx_players.size()
 	player.stream = variants[randi() % variants.size()]
-	player.volume_db = SFX_VOLUME.get(sound, 0.0) + volume_offset_db
-	var variation: float = PITCH_VARIATION.get(sound, 0.0)
+	player.volume_db = SFX_VOLUME.get(sound, 0.0) + volume_offset_db + randf_range(-VOLUME_VARIATION_DB, VOLUME_VARIATION_DB)
+	var variation: float = PITCH_VARIATION.get(sound, DEFAULT_PITCH_VARIATION)
 	player.pitch_scale = pitch * (1.0 + randf_range(-variation, variation))
 	player.play()
 

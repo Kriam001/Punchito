@@ -19,7 +19,8 @@ var permanent_strength: int = 0
 
 # ── Run map ───────────────────────────────────────────────────────────────────
 # Each node: {id:int, col:int, type:String ("combat"|"shop"|"boss"), pos:Vector2, next:Array[int]}
-const MAP_COLUMNS := 7
+# Start column + 3 middle columns + boss column.
+const MAP_COLUMNS := 5
 const MAP_X_RANGE := Vector2(150, 1130)
 const MAP_Y_RANGE := Vector2(215, 615)
 const DUMMY_SCENE := "res://scenes/enemies/dummy_bot.tscn"
@@ -31,6 +32,26 @@ var map_visited: Array[int] = []
 # Set by the map before loading the combat scene.
 var current_enemy_scene: String = ""
 var is_boss_fight: bool = false
+
+
+# Same composition Deck.create_deck() builds on the first combat.
+const STARTER_DECK_COUNTS := {
+	"res://scenes/cards/arm/ability/basic_defense_card.tscn": 3,
+	"res://scenes/cards/arm/attack/basic_punch_attack_card.tscn": 3,
+	"res://scenes/cards/leg/attack/powered_kick_card.tscn": 2,
+	"res://scenes/cards/head/attack/headbutt_card.tscn": 2,
+}
+
+
+# Scene paths of every card in the player's deck (the starter deck before the first combat).
+func get_deck_paths() -> Array[String]:
+	if is_initialized():
+		return deck_card_scenes.duplicate()
+	var paths: Array[String] = []
+	for path in STARTER_DECK_COUNTS:
+		for i in range(STARTER_DECK_COUNTS[path]):
+			paths.append(path)
+	return paths
 
 
 func is_initialized() -> bool:
@@ -94,7 +115,7 @@ func generate_map() -> void:
 			var type := "combat"
 			if col == MAP_COLUMNS - 1:
 				type = "boss"
-			elif col > 1 and randf() < 0.25:
+			elif col >= 1 and randf() < 0.25:
 				type = "shop"
 			var y: float
 			if count == 1:
@@ -117,7 +138,7 @@ func generate_map() -> void:
 	# Guarantee at least one shop in the middle of the run.
 	var has_shop := map_nodes.any(func(n): return n.type == "shop")
 	if not has_shop:
-		var col: int = randi_range(2, MAP_COLUMNS - 2)
+		var col: int = randi_range(1, MAP_COLUMNS - 2)
 		var pick: int = columns[col][randi() % columns[col].size()]
 		map_nodes[pick].type = "shop"
 

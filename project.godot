@@ -20,7 +20,7 @@ config/icon="res://icon.svg"
 Types="*res://scripts/Types.gd"
 GameState="*res://scripts/game_state.gd"
 AudioManager="*res://scripts/audio_manager.gd"
-AudioSettingsMenu="*res://scripts/ui/audio_settings_menu.gd"
+OptionsMenu="*res://scripts/ui/options_menu.gd"
 
 [display]
 

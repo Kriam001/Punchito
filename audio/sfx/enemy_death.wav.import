@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cldo1ioctha64"
-path="res://.godot/imported/boxing_bell.wav-5fa2a1ea9374241e99d327a1fdaf15a2.sample"
+uid="uid://c2exi0snheqlj"
+path="res://.godot/imported/enemy_death.wav-06736aa76d37ccfc370080a6c8bb6304.sample"
 
 [deps]
 
-source_file="res://audio/sfx/boxing_bell.wav"
-dest_files=["res://.godot/imported/boxing_bell.wav-5fa2a1ea9374241e99d327a1fdaf15a2.sample"]
+source_file="res://audio/sfx/enemy_death.wav"
+dest_files=["res://.godot/imported/enemy_death.wav-06736aa76d37ccfc370080a6c8bb6304.sample"]
 
 [params]
 

@@ -289,6 +289,7 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 			pending_death = true
 			# Knockout: ring the boxing bell right on the killing blow.
 			AudioManager.play_sfx("boxing_bell")
+			AudioManager.play_sfx("enemy_death")
 			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
 			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
 

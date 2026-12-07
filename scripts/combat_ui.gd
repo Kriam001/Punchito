@@ -20,7 +20,8 @@ const PIP_AREA_Y := 358.0
 var _pip_nodes: Array[Panel] = []
 
 func _ready() -> void:
-	AudioManager.play_music("combat")
+	# The boss fight has its own track; it loops until the combat ends.
+	AudioManager.play_music("boss" if GameState.is_boss_fight else "combat")
 	deck.pile_counts_changed.connect(_on_pile_counts_changed)
 	_on_pile_counts_changed(deck.cards_in_deck.size(), deck.cards_in_discard_pile.size())
 	combat_manager.combat_ended.connect(_on_combat_ended)
