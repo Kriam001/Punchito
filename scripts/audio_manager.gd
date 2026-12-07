@@ -42,14 +42,16 @@ const PITCH_VARIATION := {
 	"card_draw": 0.08, "card_discard": 0.08, "card_place": 0.05, "ui_click": 0.05,
 }
 
-var music_volume_db: float = -14.0:
-	set(v):
-		music_volume_db = v
-		_set_bus_volume("Music", v)
-var sfx_volume_db: float = 0.0:
-	set(v):
-		sfx_volume_db = v
-		_set_bus_volume("SFX", v)
+# Base bus levels (dB) at 100% on the volume sliders.
+const MUSIC_BASE_DB := -14.0
+const SFX_BASE_DB := 0.0
+const SETTINGS_PATH := "user://settings.cfg"
+
+signal volumes_changed
+
+# User volume levels, 0.0 (muted) to 1.0 (full). Saved to SETTINGS_PATH.
+var music_volume: float = 0.8
+var sfx_volume: float = 0.8
 
 var _sfx_cache: Dictionary = {}       # base name -> Array[AudioStream] (variants)
 var _sfx_players: Array[AudioStreamPlayer] = []
@@ -65,8 +67,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_bus("Music")
 	_ensure_bus("SFX")
-	_set_bus_volume("Music", music_volume_db)
-	_set_bus_volume("SFX", sfx_volume_db)
+	_load_settings()
+	_apply_volumes()
 
 	for i in range(SFX_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
@@ -158,6 +160,49 @@ func _fade(incoming: AudioStreamPlayer, outgoing: AudioStreamPlayer) -> void:
 		_music_tween.chain().tween_callback(outgoing.stop)
 
 
+# ── Volume settings ───────────────────────────────────────────────────────────
+
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+
+func _apply_volumes() -> void:
+	_set_bus_level("Music", music_volume, MUSIC_BASE_DB)
+	_set_bus_level("SFX", sfx_volume, SFX_BASE_DB)
+	volumes_changed.emit()
+
+
+func _set_bus_level(bus_name: String, level: float, base_db: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		return
+	AudioServer.set_bus_mute(idx, level <= 0.001)
+	AudioServer.set_bus_volume_db(idx, base_db + linear_to_db(maxf(level, 0.001)))
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		music_volume = clampf(float(cfg.get_value("audio", "music_volume", music_volume)), 0.0, 1.0)
+		sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", sfx_volume)), 0.0, 1.0)
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)  # Keep any other sections that may exist.
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
+	cfg.save(SETTINGS_PATH)
+
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 func _on_node_added(node: Node) -> void:
@@ -172,8 +217,3 @@ func _ensure_bus(bus_name: String) -> void:
 		AudioServer.set_bus_name(idx, bus_name)
 		AudioServer.set_bus_send(idx, "Master")
 
-
-func _set_bus_volume(bus_name: String, db: float) -> void:
-	var idx := AudioServer.get_bus_index(bus_name)
-	if idx != -1:
-		AudioServer.set_bus_volume_db(idx, db)
