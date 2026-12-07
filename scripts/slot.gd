@@ -142,38 +142,159 @@ func _update_slot_frame(main_color: Color, dark_variant: Color, light_variant: C
 	_slot_inner_style.border_color = Color(main_color, 0.25)
 
 
+const _STATUS_SHADER := preload("res://shaders/slot_status.gdshader")
+const _FX_MARGIN := 26.0
+const _SLOT_SIZE := Vector2(208.0, 256.0)
+const _BURN_COLOR := Color(1.0, 0.5, 0.12)
+const _POWER_COLOR := Color(0.65, 0.4, 1.0)
+const _LOCK_COLOR := Color(1.0, 0.35, 0.35)
+
+var _fx_burn: ColorRect = null
+var _fx_power: ColorRect = null
+var _fx_lock: ColorRect = null
+var _lock_glyph: StatusGlyph = null
+var _lock_turns: Label = null
+var _badges: HBoxContainer = null
+
+
+# Shows the slot's status effects over the whole slot (also over a card placed in it):
+#   Burning   -> the slot is on fire; badge with the burn amount.
+#   Empowered -> electric arcs crawl around the frame; badge with a bolt.
+#   Disabled  -> the slot is shut with hazard stripes and a padlock (and turns left).
 func update_upgrades_display() -> void:
-	# Clear existing UI children
 	for child in upgrades_container.get_children():
 		child.queue_free()
+	_ensure_status_nodes()
 
-	# Add a label per upgrade (simple textual badges)
-	for upg in upgrades:
-		# upg is an int from Types.SlotUpgrade
-		var center := CenterContainer.new()
-		var label := Label.new()
-		var text := ""
-		var color := Color(1, 1, 1)
-		match upg:
-			Types.SlotUpgrade.POWERED:
-				text = "Empowered"
-				color = Color(0.6, 1.0, 0.6)
-			Types.SlotUpgrade.BURNED:
-				text = "Burning x%d" % burn_amount
-				color = Color(1.0, 0.6, 0.4)
-			Types.SlotUpgrade.DISABLED:
-				text = "Disabled %d" % disabled_turns if disabled_turns > 0 else "Disabled"
-				color = Color(0.8, 0.4, 1.0)
-			_:
-				text = str(upg)
-		label.text = text
-		label.modulate = color
-		center.add_child(label)
-		upgrades_container.add_child(center)
+	var burning := has_upgrade(Types.SlotUpgrade.BURNED)
+	var powered := has_upgrade(Types.SlotUpgrade.POWERED)
+	var locked := has_upgrade(Types.SlotUpgrade.DISABLED)
+	_fx_burn.visible = burning
+	(_fx_burn.material as ShaderMaterial).set_shader_parameter("strength", clampf(0.8 + burn_amount * 0.12, 0.8, 1.6))
+	_fx_power.visible = powered
+	_fx_lock.visible = locked
+	_lock_glyph.visible = locked
+	_lock_turns.visible = locked and disabled_turns > 0
+	_lock_turns.text = "%d turn%s" % [disabled_turns, "" if disabled_turns == 1 else "s"]
 
-	# Reflect disabled state on cross overlay
-	if not is_crossed:
-		cross_overlay.visible = has_upgrade(Types.SlotUpgrade.DISABLED)
+	for child in _badges.get_children():
+		child.queue_free()
+	if burning:
+		_badges.add_child(_make_badge("flame", "x%d" % burn_amount, _BURN_COLOR))
+	if powered:
+		var stacks := upgrades.count(Types.SlotUpgrade.POWERED)
+		_badges.add_child(_make_badge("bolt", "x%d" % stacks if stacks > 1 else "", _POWER_COLOR))
+
+	# The red X is only for "you can't drop a card here" while dragging; the padlock covers Disabled.
+	cross_overlay.visible = is_crossed
+
+
+func _ensure_status_nodes() -> void:
+	if _fx_burn:
+		return
+	_fx_burn = _make_status_fx(0)
+	_fx_power = _make_status_fx(1)
+	_fx_lock = _make_status_fx(2)
+
+	_lock_glyph = StatusGlyph.new()
+	_lock_glyph.kind = "lock"
+	_lock_glyph.color = _LOCK_COLOR
+	_lock_glyph.position = Vector2(-50, -60)
+	_lock_glyph.size = Vector2(100, 100)
+	_lock_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lock_glyph.z_index = 111
+	slot_root.add_child(_lock_glyph)
+
+	_lock_turns = Label.new()
+	_lock_turns.position = Vector2(-50, 42)
+	_lock_turns.size = Vector2(100, 30)
+	_lock_turns.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lock_turns.add_theme_font_size_override("font_size", 20)
+	_lock_turns.add_theme_color_override("font_color", Color(1.0, 0.85, 0.8))
+	_lock_turns.add_theme_constant_override("outline_size", 5)
+	_lock_turns.add_theme_color_override("font_outline_color", Color(0.15, 0.0, 0.0))
+	_lock_turns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lock_turns.z_index = 111
+	slot_root.add_child(_lock_turns)
+
+	_badges = HBoxContainer.new()
+	_badges.alignment = BoxContainer.ALIGNMENT_CENTER
+	_badges.add_theme_constant_override("separation", 6)
+	_badges.offset_left = -104.0
+	_badges.offset_right = 104.0
+	_badges.offset_top = 128.0 - 13.0
+	_badges.offset_bottom = 128.0 + 13.0
+	_badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badges.z_index = 112
+	slot_root.add_child(_badges)
+
+
+func _make_status_fx(mode: int) -> ColorRect:
+	var fx := ColorRect.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = _STATUS_SHADER
+	mat.set_shader_parameter("mode", mode)
+	mat.set_shader_parameter("rect_size", _SLOT_SIZE)
+	mat.set_shader_parameter("margin", _FX_MARGIN)
+	fx.material = mat
+	fx.position = -_SLOT_SIZE / 2.0 - Vector2(_FX_MARGIN, _FX_MARGIN)
+	fx.size = _SLOT_SIZE + Vector2(_FX_MARGIN, _FX_MARGIN) * 2.0
+	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.z_index = 110   # Above a card placed in the slot (cards use z_index 100).
+	fx.visible = false
+	slot_root.add_child(fx)
+	return fx
+
+
+func _make_badge(kind: String, text: String, col: Color) -> PanelContainer:
+	var badge := PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.04, 0.07, 0.95)
+	style.border_color = col
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.shadow_color = Color(col, 0.5)
+	style.shadow_size = 5
+	style.content_margin_left = 6
+	style.content_margin_right = 8 if text != "" else 6
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	style.anti_aliasing = true
+	badge.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(row)
+	var glyph := StatusGlyph.new()
+	glyph.kind = kind
+	glyph.color = col
+	glyph.custom_minimum_size = Vector2(20, 20)
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(glyph)
+	if text != "":
+		var lbl := Label.new()
+		lbl.text = text
+		lbl.add_theme_font_size_override("font_size", 14)
+		lbl.add_theme_color_override("font_color", col.lerp(Color.WHITE, 0.5))
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(lbl)
+	return badge
+
+
+# Small neon symbol for slot statuses (flame, bolt, padlock).
+class StatusGlyph extends Control:
+	var kind: String = "flame"
+	var color: Color = Color.WHITE
+
+	func _draw() -> void:
+		var s := minf(size.x, size.y) / 70.0
+		var xf := Transform2D(0.0, Vector2(s, s), 0.0, size / 2.0)
+		match kind:
+			"flame": IconPainter.flame(self, xf, color)
+			"bolt": IconPainter.bolt(self, xf, color)
+			"lock": IconPainter.padlock(self, xf * IconPainter.T(Vector2(0, -6)), color)
+		IconPainter.reset(self)
 
 
 func add_upgrade(upgrade: int) -> void:
@@ -266,8 +387,8 @@ func tick_disabled() -> void:
 
 func set_crossed(crossed: bool) -> void:
 	is_crossed = crossed
-	# Keep overlay visible when slot is permanently disabled
-	cross_overlay.visible = crossed or has_upgrade(Types.SlotUpgrade.DISABLED)
+	# Disabled slots show a padlock instead; the X only marks "can't drop here" while dragging.
+	cross_overlay.visible = crossed
 
 
 func get_command_card() -> Card:
@@ -348,7 +469,7 @@ func _rebuild_port_visuals() -> void:
 
 func _create_port_visual(chip: SlotChip) -> PanelContainer:
 	var port := PanelContainer.new()
-	port.custom_minimum_size = Vector2(24.0, 14.0)
+	port.custom_minimum_size = Vector2(32.0, 21.0)
 
 	var style := StyleBoxFlat.new()
 	style.set_corner_radius_all(4)
@@ -366,12 +487,7 @@ func _create_port_visual(chip: SlotChip) -> PanelContainer:
 		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		port.add_child(center)
 
-		var lbl := Label.new()
-		lbl.text = chip.chip_name.left(2).to_upper()
-		lbl.add_theme_font_size_override("font_size", 7)
-		lbl.add_theme_color_override("font_color", chip.color)
-		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		center.add_child(lbl)
+		center.add_child(ChipIcon.make(chip, Vector2(20.0, 20.0)))
 
 		port.mouse_entered.connect(_on_chip_port_hovered)
 		port.mouse_exited.connect(_on_chip_port_unhovered)

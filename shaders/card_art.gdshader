@@ -5,6 +5,7 @@ shader_type canvas_item;
 //   emblem 0 = ATTACK  (spiky burst)
 //   emblem 1 = ABILITY (shield)
 //   emblem 2 = ENHANCEMENT (gear)
+//   emblem -1 = none (cards draw their own illustration on top with CardArtIcon)
 
 uniform vec4 main_color : source_color = vec4(1.0, 0.6, 0.1, 1.0);
 uniform int emblem = 0;
@@ -55,9 +56,11 @@ void fragment() {
 	float sweep = exp(-pow((UV.y - fract(t * 0.15)) * 12.0, 2.0));
 	col += base * sweep * 0.12;
 
-	// Emblem.
-	float d;
-	if (emblem == 0) {
+	// Emblem (none when emblem < 0: a soft spotlight sits behind the drawn illustration).
+	float d = 10.0;
+	if (emblem < 0) {
+		col += base * exp(-r * r * 9.0) * 0.25;
+	} else if (emblem == 0) {
 		d = sd_star(p, 0.36, 8.0, 0.45 + 0.03 * sin(t * 2.0));
 	} else if (emblem == 1) {
 		d = sd_shield(p);

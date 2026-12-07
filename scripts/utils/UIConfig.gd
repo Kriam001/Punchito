@@ -21,7 +21,7 @@ const CARD_TYPE_FONT_SIZE: int = 11
 
 # --- Chips ---
 
-# Two-letter abbreviation shown inside each chip icon box.
+# (Unused since chips draw a symbol with ChipIcon; kept for reference.)
 const CHIP_ICON_FONT_SIZE: int = 11
 
 

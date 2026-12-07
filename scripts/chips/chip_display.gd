@@ -131,12 +131,7 @@ func _add_chip_box(chip: Chip) -> void:
 	center.mouse_filter = MOUSE_FILTER_IGNORE
 	panel.add_child(center)
 
-	var icon_label := Label.new()
-	icon_label.text = chip.chip_name.left(2).to_upper()
-	icon_label.add_theme_font_size_override("font_size", UIConfig.CHIP_ICON_FONT_SIZE)
-	icon_label.add_theme_color_override("font_color", chip.color)
-	icon_label.mouse_filter = MOUSE_FILTER_IGNORE
-	center.add_child(icon_label)
+	center.add_child(ChipIcon.make(chip, Vector2(CHIP_SIZE - 8, CHIP_SIZE - 8)))
 
 	panel.mouse_entered.connect(_on_chip_hovered.bind(chip, panel))
 	panel.mouse_exited.connect(_on_chip_unhovered)

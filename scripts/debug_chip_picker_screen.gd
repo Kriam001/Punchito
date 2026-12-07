@@ -97,12 +97,9 @@ func _build_ui() -> void:
 		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(hbox)
 
-		# Colour swatch on the left edge.
-		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(8, 0)
-		swatch.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		swatch.color = chip.color
-		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Chip symbol on the left edge.
+		var swatch := ChipIcon.make(chip, Vector2(40, 40))
+		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		hbox.add_child(swatch)
 
 		# Name + description column, takes all available space.

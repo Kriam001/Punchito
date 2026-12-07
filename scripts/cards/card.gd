@@ -208,7 +208,9 @@ func update_card_display():
 	if _art_rect and _art_rect.material:
 		var mat := _art_rect.material as ShaderMaterial
 		mat.set_shader_parameter("main_color", main_color)
-		mat.set_shader_parameter("emblem", int(card_subtype))
+		mat.set_shader_parameter("emblem", -1)   # The CardArtIcon draws the illustration.
+	if _art_icon:
+		_art_icon.setup(card_name, card_type, card_subtype, main_color)
 
 	# All text is white against the dark backgrounds.
 	name_label.modulate = Color(1, 1, 1, 1)
@@ -388,6 +390,7 @@ const _HIGHLIGHT_FORBIDDEN := Color(1.0, 0.2, 0.2, 1.0)
 var _frame_style: StyleBoxFlat = null
 var _frame_base_border: Color = Color(0.5, 0.5, 0.6, 1.0)
 var _art_rect: ColorRect = null
+var _art_icon: CardArtIcon = null
 
 
 # Builds the rounded frame (drawn behind the card boxes) and the animated
@@ -420,6 +423,12 @@ func _build_card_visuals() -> void:
 	mat.set_shader_parameter("seed", randf())
 	_art_rect.material = mat
 	card_art_box.add_child(_art_rect)
+
+	# Illustration that matches the card's name (drawn over the animated backdrop).
+	_art_icon = CardArtIcon.new()
+	_art_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art_icon.size = card_art_box.size
+	card_art_box.add_child(_art_icon)
 
 
 func _apply_frame_state(border: Color, glow: Color, glow_size: int) -> void:

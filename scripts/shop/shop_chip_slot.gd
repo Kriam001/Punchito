@@ -176,6 +176,12 @@ func _build_chip_visual(chip: Chip) -> void:
 	name_rtl.text = "[center]" + chip.chip_name + "[/center]"
 	name_rtl.add_theme_color_override("default_color", chip.color)
 	name_rtl.add_theme_font_size_override("normal_font_size", 10)
+
+	# Chip symbol in the upper part of the box; the name sits underneath.
+	var icon := ChipIcon.make(chip, Vector2(58.0, 58.0))
+	icon.position = Vector2((SLOT_SIZE - 58.0) / 2.0, 6.0)
+	add_child(icon)
+	move_child(icon, get_child_count() - 2)
 	name_rtl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(name_rtl)
 	move_child(name_rtl, get_child_count() - 2)
@@ -186,7 +192,8 @@ func _build_chip_visual(chip: Chip) -> void:
 func _do_vertical_center(lbl: RichTextLabel) -> void:
 	if is_instance_valid(lbl):
 		var h := float(lbl.get_content_height())
-		lbl.position.y = max(0.0, (SLOT_SIZE - h) / 2.0)
+		# Name at the bottom of the box, under the chip symbol.
+		lbl.position.y = max(0.0, SLOT_SIZE - h - 6.0)
 
 
 func _on_chip_hovered() -> void:
