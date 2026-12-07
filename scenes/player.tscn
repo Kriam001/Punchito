@@ -1,12 +1,40 @@
-[gd_scene load_steps=3 format=3 uid="uid://cdoa33mimyfnd"]
+[gd_scene load_steps=7 format=3 uid="uid://cdoa33mimyfnd"]
 
 [ext_resource type="Script" uid="uid://dpmcjo8w2fubi" path="res://scripts/player.gd" id="1_3vyb7"]
 [ext_resource type="Texture2D" uid="uid://c4w4odc3rjyno" path="res://sprites/Punchito_player.png" id="2_g2els"]
 
+[ext_resource type="Shader" path="res://shaders/ink_sprite.gdshader" id="3_ink"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ink"]
+shader = ExtResource("3_ink")
+shader_parameter/ink_color = Color(0.88, 0.97, 1, 1)
+shader_parameter/keep_original_hue = false
+shader_parameter/glow_color = Color(0.3, 0.8, 1, 1)
+shader_parameter/glow_radius = 5.0
+shader_parameter/glow_strength = 0.9
+shader_parameter/ink_threshold = 0.15
+
+[sub_resource type="Gradient" id="Gradient_shadow"]
+colors = PackedColorArray(0, 0, 0, 0.6, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
+gradient = SubResource("Gradient_shadow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="Player" type="Node2D"]
 script = ExtResource("1_3vyb7")
 
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 62)
+scale = Vector2(0.9, 0.18)
+texture = SubResource("GradientTexture2D_shadow")
+
 [node name="PlayerSprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_ink")
 scale = Vector2(0.3617021, 0.4425087)
 texture = ExtResource("2_g2els")
 

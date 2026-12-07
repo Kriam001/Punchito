@@ -32,6 +32,10 @@ CommandZone=""
 HandZone=""
 SlotZone=""
 
+[gui]
+
+theme/custom="res://themes/punchito_theme.tres"
+
 [input]
 
 left_click={

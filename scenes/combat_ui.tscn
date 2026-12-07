@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://65paumbbyyuw"]
+[gd_scene load_steps=16 format=3 uid="uid://65paumbbyyuw"]
 
 [ext_resource type="Script" uid="uid://w64c3jc0m352" path="res://scripts/combat_ui.gd" id="1_md4h7"]
 [ext_resource type="PackedScene" uid="uid://dxft7gcxfcfgk" path="res://scenes/hand_zone.tscn" id="2_34x8n"]
@@ -13,8 +13,42 @@
 [ext_resource type="PackedScene" uid="uid://cuvtfmnrh7yaa" path="res://scenes/slot.tscn" id="3_l7ixj"]
 [ext_resource type="PackedScene" uid="uid://ce43awqv7lrhs" path="res://scenes/command_zone.tscn" id="6_f0ldj"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/arena_background.tscn" id="7_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pile"]
+bg_color = Color(0.09, 0.11, 0.18, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.5, 0.75, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_discard"]
+bg_color = Color(0.14, 0.09, 0.12, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.4, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
 [node name="CombatUI" type="CanvasLayer"]
 script = ExtResource("1_md4h7")
+
+[node name="ArenaBackground" parent="." instance=ExtResource("7_bg")]
 
 [node name="Player" parent="." instance=ExtResource("2_gjjrp")]
 position = Vector2(320, 216)
@@ -42,27 +76,28 @@ SlotScene = ExtResource("3_l7ixj")
 
 [node name="DrawPile" type="Node" parent="PileDisplays"]
 
-[node name="DrawCardBorder" type="ColorRect" parent="PileDisplays/DrawPile"]
+[node name="DrawCardBorder" type="Panel" parent="PileDisplays/DrawPile"]
 offset_left = 65.0
 offset_top = 615.0
 offset_right = 135.0
 offset_bottom = 715.0
-color = Color(0.18, 0.22, 0.52, 1)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pile")
 
 [node name="DrawCardInner" type="ColorRect" parent="PileDisplays/DrawPile"]
 offset_left = 68.0
 offset_top = 618.0
 offset_right = 132.0
 offset_bottom = 712.0
-color = Color(0.05, 0.07, 0.28, 1)
+visible = false
 
 [node name="DrawTitleLabel" type="Label" parent="PileDisplays/DrawPile"]
 offset_left = 65.0
 offset_top = 618.0
 offset_right = 135.0
 offset_bottom = 635.0
-theme_override_colors/font_color = Color(0.7, 0.7, 0.9, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.75, 0.8, 0.95, 1)
+theme_override_font_sizes/font_size = 11
 text = "DRAW"
 horizontal_alignment = 1
 
@@ -72,34 +107,36 @@ offset_top = 645.0
 offset_right = 135.0
 offset_bottom = 695.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 30
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="DiscardPile" type="Node" parent="PileDisplays"]
 
-[node name="DiscardCardBorder" type="ColorRect" parent="PileDisplays/DiscardPile"]
+[node name="DiscardCardBorder" type="Panel" parent="PileDisplays/DiscardPile"]
 offset_left = 1145.0
 offset_top = 615.0
 offset_right = 1215.0
 offset_bottom = 715.0
-color = Color(0.18, 0.22, 0.52, 1)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_discard")
 
 [node name="DiscardCardInner" type="ColorRect" parent="PileDisplays/DiscardPile"]
 offset_left = 1148.0
 offset_top = 618.0
 offset_right = 1212.0
 offset_bottom = 712.0
-color = Color(0.05, 0.07, 0.28, 1)
+visible = false
 
 [node name="DiscardTitleLabel" type="Label" parent="PileDisplays/DiscardPile"]
 offset_left = 1145.0
 offset_top = 618.0
 offset_right = 1215.0
 offset_bottom = 635.0
-theme_override_colors/font_color = Color(0.7, 0.7, 0.9, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.75, 0.8, 0.95, 1)
+theme_override_font_sizes/font_size = 11
 text = "DISCARD"
 horizontal_alignment = 1
 
@@ -109,7 +146,8 @@ offset_top = 645.0
 offset_right = 1215.0
 offset_bottom = 695.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 30
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -135,6 +173,7 @@ offset_bottom = 128.0
 text = "Check z_index"
 
 [node name="AddSlotButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
 offset_top = 160.0
 offset_right = 128.0
 offset_bottom = 192.0
@@ -149,6 +188,7 @@ text = "Damage and shield"
 autowrap_mode = 2
 
 [node name="ProcessCommandsButton" type="Button" parent="."]
+theme_type_variation = &"GoButton"
 offset_left = 1168.0
 offset_top = 384.0
 offset_right = 1264.0
@@ -157,12 +197,14 @@ text = "GO"
 autowrap_mode = 2
 
 [node name="StartCombatButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
 offset_top = 96.0
 offset_right = 128.0
 offset_bottom = 128.0
 text = "Start Combat"
 
 [node name="ResetCombatButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
 offset_top = 128.0
 offset_right = 128.0
 offset_bottom = 159.0
@@ -201,12 +243,14 @@ offset_bottom = 256.0
 text = "Enemy attack"
 
 [node name="DebugAddCardButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
 offset_top = 192.0
 offset_right = 141.0
 offset_bottom = 224.0
 text = "Add card to hand"
 
 [node name="DebugAddChipButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
 offset_top = 224.0
 offset_right = 141.0
 offset_bottom = 256.0

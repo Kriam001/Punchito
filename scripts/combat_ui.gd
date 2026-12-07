@@ -11,13 +11,13 @@ extends CanvasLayer
 # Execution pips displayed above the GO button.
 const PIP_SIZE := 14.0
 const PIP_GAP := 6.0
-const PIP_COLOR_ON  := Color(1.0, 1.0, 1.0, 1.0)
-const PIP_COLOR_OFF := Color(0.35, 0.35, 0.35, 1.0)
+const PIP_COLOR_ON  := Color(1.0, 0.72, 0.25, 1.0)
+const PIP_COLOR_OFF := Color(0.12, 0.13, 0.17, 1.0)
 # GO button centre-x=1216, top y=384 — pips sit 24px above the button.
 const PIP_AREA_CENTER_X := 1216.0
 const PIP_AREA_Y := 358.0
 
-var _pip_nodes: Array[ColorRect] = []
+var _pip_nodes: Array[Panel] = []
 
 func _ready() -> void:
 	deck.pile_counts_changed.connect(_on_pile_counts_changed)
@@ -41,10 +41,15 @@ func _rebuild_pips(total: int) -> void:
 	var row_w := total * PIP_SIZE + (total - 1) * PIP_GAP
 	var start_x := PIP_AREA_CENTER_X - row_w / 2.0
 	for i in range(total):
-		var pip := ColorRect.new()
+		var pip := Panel.new()
 		pip.size = Vector2(PIP_SIZE, PIP_SIZE)
 		pip.position = Vector2(start_x + i * (PIP_SIZE + PIP_GAP), PIP_AREA_Y)
-		pip.color = PIP_COLOR_ON
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(int(PIP_SIZE / 2.0))
+		style.set_border_width_all(2)
+		style.anti_aliasing = true
+		pip.add_theme_stylebox_override("panel", style)
+		_set_pip_color(pip, PIP_COLOR_ON)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(pip)
 		_pip_nodes.append(pip)
@@ -54,7 +59,18 @@ func _on_executions_changed(remaining: int, total: int) -> void:
 	if _pip_nodes.size() != total:
 		_rebuild_pips(total)
 	for i in range(_pip_nodes.size()):
-		_pip_nodes[i].color = PIP_COLOR_ON if i < remaining else PIP_COLOR_OFF
+		_set_pip_color(_pip_nodes[i], PIP_COLOR_ON if i < remaining else PIP_COLOR_OFF)
+
+
+func _set_pip_color(pip: Panel, color: Color) -> void:
+	var style := pip.get_theme_stylebox("panel") as StyleBoxFlat
+	if style == null:
+		return
+	var lit := color == PIP_COLOR_ON
+	style.bg_color = color
+	style.border_color = color.lightened(0.4) if lit else Color(0.2, 0.22, 0.28)
+	style.shadow_color = Color(color, 0.6) if lit else Color(0, 0, 0, 0)
+	style.shadow_size = 6 if lit else 0
 
 
 func _on_combat_ended(result: String) -> void:

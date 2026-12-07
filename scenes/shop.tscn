@@ -1,24 +1,23 @@
-[gd_scene load_steps=5 format=3 uid="uid://b3s3l182rpt82"]
+[gd_scene load_steps=6 format=3 uid="uid://b3s3l182rpt82"]
 
 [ext_resource type="Script" uid="uid://bvlqbydwimbq0" path="res://scripts/shop/shop_manager.gd" id="1_shopmgr"]
 [ext_resource type="PackedScene" path="res://scenes/shop/shop_card_slot.tscn" id="2_cardslot"]
 [ext_resource type="PackedScene" path="res://scenes/shop/shop_chip_slot.tscn" id="3_chipslot"]
 [ext_resource type="PackedScene" path="res://scenes/shop/shop_area.tscn" id="4_shoparea"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/arena_background.tscn" id="5_bg"]
+
 [node name="Shop" type="Node2D"]
 
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 1280.0
-offset_bottom = 720.0
-mouse_filter = 2
-color = Color(0.24272832, 0.562574, 0.49226946, 1)
+[node name="Background" parent="." instance=ExtResource("5_bg")]
 
 [node name="TitleLabel" type="Label" parent="."]
 offset_top = 15.0
 offset_right = 1280.0
 offset_bottom = 55.0
-theme_override_colors/font_color = Color(0.95, 0.85, 0.5, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
 text = "SCRAP DEALER"
 horizontal_alignment = 1
 
@@ -28,7 +27,8 @@ offset_top = 16.0
 offset_right = 325.0
 offset_bottom = 46.0
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
 text = "Screws: 0"
 horizontal_alignment = 2
 

@@ -12,8 +12,7 @@ signal purchased
 const CARD_W: float = 176.0
 const CARD_H: float = 240.0
 
-var _border: ColorRect
-var _bg: ColorRect
+var _frame: Panel
 var _placeholder_label: Label
 var _cost_label: Label
 var _hover_rect: ColorRect
@@ -30,18 +29,17 @@ func _ready() -> void:
 
 
 func _build_visual() -> void:
-	_border = ColorRect.new()
-	_border.color = Color(0.45, 0.45, 0.5, 1.0)
-	_border.size = Vector2(CARD_W, CARD_H)
-	_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_border)
-
-	_bg = ColorRect.new()
-	_bg.color = Color(0.08, 0.08, 0.11, 1.0)
-	_bg.position = Vector2(2.0, 2.0)
-	_bg.size = Vector2(CARD_W - 4.0, CARD_H - 4.0)
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_bg)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.08, 0.11, 0.9)
+	style.border_color = Color(0.35, 0.38, 0.48, 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.anti_aliasing = true
+	_frame = Panel.new()
+	_frame.size = Vector2(CARD_W, CARD_H)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_theme_stylebox_override("panel", style)
+	add_child(_frame)
 
 	_placeholder_label = Label.new()
 	_placeholder_label.text = "Card"
@@ -59,7 +57,8 @@ func _build_visual() -> void:
 	_cost_label.position = Vector2(0.0, CARD_H + 6.0)
 	_cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cost_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2, 1.0))
-	_cost_label.add_theme_font_size_override("font_size", 12)
+	_cost_label.add_theme_font_size_override("font_size", 14)
+	_cost_label.add_theme_constant_override("outline_size", 3)
 	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cost_label)
 

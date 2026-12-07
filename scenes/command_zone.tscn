@@ -1,9 +1,31 @@
-[gd_scene load_steps=2 format=3 uid="uid://ce43awqv7lrhs"]
+[gd_scene load_steps=3 format=3 uid="uid://ce43awqv7lrhs"]
 
 [ext_resource type="Script" uid="uid://svfpvqy0d125" path="res://scripts/command_zone.gd" id="1_ssw2y"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cz"]
+bg_color = Color(0.05, 0.06, 0.1, 0.55)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.38, 0.55, 0.7)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+
 [node name="CommandZone" type="Node2D"]
 script = ExtResource("1_ssw2y")
+
+[node name="CommandZonePanel" type="Panel" parent="."]
+offset_left = 128.0
+offset_top = 262.0
+offset_right = 1152.0
+offset_bottom = 584.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cz")
 
 [node name="CommandZoneRect" type="ColorRect" parent="."]
 offset_left = 128.0
@@ -11,3 +33,4 @@ offset_top = 288.0
 offset_right = 1152.0
 offset_bottom = 576.0
 mouse_filter = 2
+color = Color(1, 1, 1, 0)

@@ -59,7 +59,7 @@ func _input(event: InputEvent) -> void:
 func _build_ui() -> void:
 	# Semi-transparent dark overlay — blocks all clicks on the combat UI behind it
 	var bg := ColorRect.new()
-	bg.color = Color(0.0, 0.0, 0.0, 0.82)
+	bg.color = Color(0.02, 0.03, 0.06, 0.85)
 	bg.position = Vector2.ZERO
 	bg.size = Vector2(VIEWPORT_W, VIEWPORT_H)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -70,7 +70,8 @@ func _build_ui() -> void:
 	title.text = "Choose a reward!"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", UIConfig.REWARD_TITLE_FONT_SIZE)
-	title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4, 1.0))
+	title.add_theme_constant_override("outline_size", 6)
 	title.position = Vector2(0, 60)
 	title.size = Vector2(VIEWPORT_W, 55)
 	add_child(title)

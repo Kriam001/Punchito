@@ -1,12 +1,66 @@
-[gd_scene load_steps=3 format=3 uid="uid://bpga47wopiian"]
+[gd_scene load_steps=9 format=3 uid="uid://bpga47wopiian"]
 
 [ext_resource type="Script" uid="uid://cnsk1teslwqh2" path="res://scripts/enemy.gd" id="1_7p1mj"]
 [ext_resource type="Texture2D" uid="uid://dqhhxnb0rrdj1" path="res://sprites/Punchito_generic_enemy.png" id="2_md0e3"]
 
+[ext_resource type="Shader" path="res://shaders/ink_sprite.gdshader" id="3_ink"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ink"]
+shader = ExtResource("3_ink")
+shader_parameter/ink_color = Color(1, 0.55, 0.6, 1)
+shader_parameter/keep_original_hue = true
+shader_parameter/glow_color = Color(1, 0.25, 0.4, 1)
+shader_parameter/glow_radius = 5.0
+shader_parameter/glow_strength = 0.9
+shader_parameter/ink_threshold = 0.15
+
+[sub_resource type="Gradient" id="Gradient_shadow"]
+colors = PackedColorArray(0, 0, 0, 0.6, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shadow"]
+gradient = SubResource("Gradient_shadow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intent"]
+bg_color = Color(0.07, 0.08, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.35, 0.3, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_weak"]
+bg_color = Color(0.07, 0.08, 0.12, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.8, 0.3, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="Enemy" type="Node2D"]
 script = ExtResource("1_7p1mj")
 
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 70)
+scale = Vector2(1.6, 0.22)
+texture = SubResource("GradientTexture2D_shadow")
+
 [node name="EnemySprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_ink")
 scale = Vector2(0.73617023, 0.49825785)
 texture = ExtResource("2_md0e3")
 
@@ -53,7 +107,9 @@ offset_top = -71.0
 offset_right = 235.0
 offset_bottom = -40.0
 theme_override_colors/font_color = Color(1, 0.85, 0.1, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_outline_color = Color(0.35, 0.1, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
 text = "Combo x0"
 
 [node name="NameLabel" type="Label" parent="."]
@@ -62,39 +118,43 @@ offset_top = -136.0
 offset_right = 78.0
 offset_bottom = -116.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
 text = "Enemy Name"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="IntentionBg" type="ColorRect" parent="."]
+[node name="IntentionBg" type="Panel" parent="."]
 offset_left = -55.0
 offset_top = -160.0
 offset_right = 55.0
 offset_bottom = -138.0
 mouse_filter = 2
-color = Color(0.06, 0.06, 0.1, 0.88)
+theme_override_styles/panel = SubResource("StyleBoxFlat_intent")
 
 [node name="IntentionLabel" type="Label" parent="."]
 offset_left = -55.0
 offset_top = -160.0
 offset_right = 55.0
 offset_bottom = -138.0
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
 text = "ATTACK 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="WeaknessBg" type="ColorRect" parent="."]
+[node name="WeaknessBg" type="Panel" parent="."]
 offset_left = -88.0
 offset_top = -184.0
 offset_right = 92.0
 offset_bottom = -162.0
 mouse_filter = 2
-color = Color(0.06, 0.06, 0.1, 0.88)
+theme_override_styles/panel = SubResource("StyleBoxFlat_weak")
 
 [node name="WeaknessLabel" type="Label" parent="."]
-offset_left = -88.0
+offset_left = -82.0
 offset_top = -184.0
 offset_right = -22.0
 offset_bottom = -162.0

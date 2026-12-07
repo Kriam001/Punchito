@@ -39,9 +39,9 @@ var combo_tween: Tween
 @onready var combo_label: Label = $ComboLabel
 
 @onready var _name_label: Label = $NameLabel
-@onready var _intention_bg: ColorRect = $IntentionBg
+@onready var _intention_bg: Control = $IntentionBg
 @onready var _intention_label: Label = $IntentionLabel
-@onready var _weakness_bg: ColorRect = $WeaknessBg
+@onready var _weakness_bg: Control = $WeaknessBg
 @onready var _weakness_label: Label = $WeaknessLabel
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
@@ -250,12 +250,8 @@ func set_enemy_initial_health():
 	enemy_health_bar.max_value = enemy_initial_hp
 	enemy_health_bar.value = enemy_current_hp
 	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
-	var bg_style = StyleBoxFlat.new()
-	bg_style.bg_color = Color(0.2, 0.2, 0.2)
-	enemy_health_bar.add_theme_stylebox_override("background", bg_style)
-	var fill_style = StyleBoxFlat.new()
-	fill_style.bg_color = Color(0.8, 0.1, 0.1)
-	enemy_health_bar.add_theme_stylebox_override("fill", fill_style)
+	UI_HELPER.style_bar(enemy_health_bar, Color(0.85, 0.18, 0.25))
+	UI_HELPER.style_bar_label(enemy_health_label)
 
 
 func set_enemy_initial_shield() -> void:
@@ -264,13 +260,8 @@ func set_enemy_initial_shield() -> void:
 	enemy_shield_bar.value = 0
 	UI_HELPER.update_bar_label(enemy_shield_label, 0, enemy_initial_hp, true)
 
-	var bg_style := StyleBoxFlat.new()
-	bg_style.bg_color = Color(0, 0, 0, 0)
-	enemy_shield_bar.add_theme_stylebox_override("background", bg_style)
-
-	var fill_style2 := StyleBoxFlat.new()
-	fill_style2.bg_color = Color(0.3, 0.7, 1.0)
-	enemy_shield_bar.add_theme_stylebox_override("fill", fill_style2)
+	UI_HELPER.style_bar(enemy_shield_bar, Color(0.25, 0.65, 1.0), true)
+	UI_HELPER.style_bar_label(enemy_shield_label)
 
 
 func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:

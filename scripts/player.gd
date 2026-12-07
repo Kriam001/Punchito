@@ -57,16 +57,8 @@ func set_player_initial_health():
 	# Update numeric label (use helper)
 	UI_HELPER.update_bar_label(player_health_label, player_current_hp, player_initial_hp)
 	
-	#This is for testing purposes
-	# Fondo gris
-	var bg_style = StyleBoxFlat.new()
-	bg_style.bg_color = Color(0.2, 0.2, 0.2)
-	player_health_bar.add_theme_stylebox_override("background", bg_style)
-	
-	# Relleno rojo
-	var fill_style = StyleBoxFlat.new()
-	fill_style.bg_color = Color(0.8, 0.1, 0.1)
-	player_health_bar.add_theme_stylebox_override("fill", fill_style)
+	UI_HELPER.style_bar(player_health_bar, Color(0.85, 0.18, 0.25))
+	UI_HELPER.style_bar_label(player_health_label)
 	
 	
 func set_player_initial_shield() -> void:
@@ -76,16 +68,8 @@ func set_player_initial_shield() -> void:
 	# Update numeric label (use helper, hide when zero)
 	UI_HELPER.update_bar_label(player_shield_label, player_current_shield, player_max_shield, true)
 
-	# === ESTILO DE FONDO: TRANSPARENTE ===
-	var bg_style = StyleBoxFlat.new()
-	bg_style.bg_color = Color(0, 0, 0, 0) # Totalmente transparente
-	player_shield_bar.add_theme_stylebox_override("background", bg_style)
-
-	# === ESTILO DE RELLENO: AZUL CLARO ===
-	var fill_style = StyleBoxFlat.new()
-	fill_style.bg_color = Color(0.3, 0.7, 1.0) # Azul claro (ajusta si quieres más claro)
-	fill_style.border_color = Color(0.1, 0.5, 0.9) # Borde más oscuro
-	player_shield_bar.add_theme_stylebox_override("fill", fill_style)
+	UI_HELPER.style_bar(player_shield_bar, Color(0.25, 0.65, 1.0), true)
+	UI_HELPER.style_bar_label(player_shield_label)
 	
 
 func player_take_damage(amount: int) -> void:

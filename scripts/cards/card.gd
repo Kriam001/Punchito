@@ -101,6 +101,7 @@ func _ready() -> void:
 	# Ensure the tooltip container always renders above everything else in the scene.
 	_keyword_tooltip_panel.z_as_relative = false
 	_keyword_tooltip_panel.z_index = 500
+	_build_card_visuals()
 	effect_label.mouse_entered.connect(_on_text_label_mouse_entered)
 	effect_label.mouse_exited.connect(_on_text_label_mouse_exited)
 	card_slot_bonus_label.mouse_entered.connect(_on_text_label_mouse_entered)
@@ -198,6 +199,16 @@ func update_card_display():
 	if card_type_label:
 		card_type_label.text = (type_name + " " + subtype_name) if not type_name.is_empty() else subtype_name
 		card_type_label.add_theme_font_size_override("font_size", UIConfig.CARD_TYPE_FONT_SIZE)
+
+	# Rounded frame and illustration follow the card type colour.
+	_frame_base_border = main_color.lerp(Color.WHITE, 0.15)
+	if _frame_style:
+		_frame_style.bg_color = card_color.darkened(0.55)
+		_apply_frame_state(_frame_base_border, Color(0, 0, 0, 0.55), 6)
+	if _art_rect and _art_rect.material:
+		var mat := _art_rect.material as ShaderMaterial
+		mat.set_shader_parameter("main_color", main_color)
+		mat.set_shader_parameter("emblem", int(card_subtype))
 
 	# All text is white against the dark backgrounds.
 	name_label.modulate = Color(1, 1, 1, 1)
@@ -367,30 +378,78 @@ func get_card_position() -> Vector2:
 	return card_background.global_position
 	
 	
+# ── Card frame visuals ────────────────────────────────────────────────────────
+
+const _CARD_ART_SHADER := preload("res://shaders/card_art.gdshader")
+const _HIGHLIGHT_HOVER := Color(1.0, 0.62, 0.15, 1.0)
+const _HIGHLIGHT_SLOT := Color(0.45, 1.0, 0.3, 1.0)
+const _HIGHLIGHT_FORBIDDEN := Color(1.0, 0.2, 0.2, 1.0)
+
+var _frame_style: StyleBoxFlat = null
+var _frame_base_border: Color = Color(0.5, 0.5, 0.6, 1.0)
+var _art_rect: ColorRect = null
+
+
+# Builds the rounded frame (drawn behind the card boxes) and the animated
+# placeholder illustration inside the art box. CardBackground is kept for its
+# size/position (used by the layout code) but is no longer drawn.
+func _build_card_visuals() -> void:
+	card_background.color = Color(0, 0, 0, 0)
+
+	_frame_style = StyleBoxFlat.new()
+	_frame_style.set_corner_radius_all(12)
+	_frame_style.set_border_width_all(3)
+	_frame_style.anti_aliasing = true
+	var frame := Panel.new()
+	frame.name = "CardFrame"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.offset_left = card_background.offset_left
+	frame.offset_top = card_background.offset_top
+	frame.offset_right = card_background.offset_right
+	frame.offset_bottom = card_background.offset_bottom
+	frame.add_theme_stylebox_override("panel", _frame_style)
+	card_root.add_child(frame)
+	card_root.move_child(frame, 0)
+
+	_art_rect = ColorRect.new()
+	_art_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art_rect.size = card_art_box.size
+	var mat := ShaderMaterial.new()
+	mat.shader = _CARD_ART_SHADER
+	mat.set_shader_parameter("aspect", card_art_box.size.x / max(card_art_box.size.y, 1.0))
+	mat.set_shader_parameter("seed", randf())
+	_art_rect.material = mat
+	card_art_box.add_child(_art_rect)
+
+
+func _apply_frame_state(border: Color, glow: Color, glow_size: int) -> void:
+	if not _frame_style:
+		return
+	_frame_style.border_color = border
+	_frame_style.shadow_color = glow
+	_frame_style.shadow_size = glow_size
+	_frame_style.shadow_offset = Vector2(0, 4) if glow.r + glow.g + glow.b < 0.1 else Vector2.ZERO
+
+
 func highlight():
-	# When hovered, set the CardBackground to orange (replace black)
-	if card_background:
-		card_background.color = Color(1, 0.5, 0.1, 1)
+	# Hovered: orange border with a warm glow.
+	_apply_frame_state(_HIGHLIGHT_HOVER, Color(_HIGHLIGHT_HOVER, 0.6), 12)
 
 
 func highlight2():
-	# When entering a SlotZone, set the CardBackground to green
-	if card_background:
-		card_background.color = Color(0.4, 0.8, 0.0, 1.0)
+	# Over a valid slot (or chosen): green border and glow.
+	_apply_frame_state(_HIGHLIGHT_SLOT, Color(_HIGHLIGHT_SLOT, 0.55), 14)
 
 
 func highlight_forbidden():
-	# When hovering over a forbidden slot, set the CardBackground to red
-	if card_background:
-		card_background.color = Color(0.9, 0.1, 0.1, 1.0)
-	
+	# Over a blocked slot: red border and glow.
+	_apply_frame_state(_HIGHLIGHT_FORBIDDEN, Color(_HIGHLIGHT_FORBIDDEN, 0.6), 14)
+
 
 func unhighlight():
 	if is_dragging:
 		return
-	# Restore card background to black
-	if card_background:
-		card_background.color = Color(0, 0, 0, 1)
+	_apply_frame_state(_frame_base_border, Color(0, 0, 0, 0.55), 6)
 
 
 func is_card_in_hand() -> bool:

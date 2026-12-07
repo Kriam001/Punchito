@@ -25,7 +25,8 @@ var port_count: int = 1
 var is_crossed: bool = false
 
 # Chip port UI nodes (built in _ready)
-var _chip_ports_header: ColorRect = null
+var _chip_ports_header: Panel = null
+var _chip_ports_header_style: StyleBoxFlat = null
 var _chip_ports_row: HBoxContainer = null
 var _chip_tooltip: PanelContainer = null
 var _chip_tooltip_title: Label = null
@@ -69,16 +70,20 @@ func update_slot_display() -> void:
 	var dark_variant := Color(lerp(main_color.r, 0.0, 0.6), lerp(main_color.g, 0.0, 0.6), lerp(main_color.b, 0.0, 0.6), main_color.a)
 	var light_variant := Color(lerp(main_color.r, 0.0, 0.35), lerp(main_color.g, 0.0, 0.35), lerp(main_color.b, 0.0, 0.35), main_color.a)
 
-	# Apply colors if nodes exist
+	# The ColorRects only define size/position now; a rounded "socket" panel is drawn instead.
 	if slot_background:
-		slot_background.color = dark_variant
+		slot_background.color = Color(0, 0, 0, 0)
 	if slot_background2:
-		slot_background2.color = light_variant
+		slot_background2.color = Color(0, 0, 0, 0)
+	_update_slot_frame(main_color, dark_variant, light_variant)
 
-	# White text against dark backgrounds.
+	# Type name shown as a faint watermark (cards placed on top cover it).
 	if slot_type_label:
 		slot_type_label.modulate = Color(1, 1, 1, 1)
-		slot_type_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+		slot_type_label.add_theme_color_override("font_color", Color(main_color, 0.45))
+		slot_type_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+		slot_type_label.add_theme_constant_override("outline_size", 4)
+		slot_type_label.add_theme_font_size_override("font_size", 26)
 
 	# Update chip ports header color to match slot type if it exists
 	if _chip_ports_header:
@@ -88,7 +93,53 @@ func update_slot_display() -> void:
 			lerp(main_color.b, 0.0, 0.75),
 			1.0
 		)
-		_chip_ports_header.color = header_color
+		_chip_ports_header_style.bg_color = header_color
+		_chip_ports_header_style.border_color = Color(main_color, 0.45)
+
+
+var _slot_frame_style: StyleBoxFlat = null
+var _slot_inner_style: StyleBoxFlat = null
+
+
+func _update_slot_frame(main_color: Color, dark_variant: Color, light_variant: Color) -> void:
+	if _slot_frame_style == null:
+		_slot_frame_style = StyleBoxFlat.new()
+		_slot_frame_style.set_corner_radius_all(14)
+		_slot_frame_style.set_border_width_all(3)
+		_slot_frame_style.anti_aliasing = true
+		_slot_frame_style.shadow_size = 8
+		var frame := Panel.new()
+		frame.name = "SlotFrame"
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.offset_left = slot_background.offset_left
+		frame.offset_top = slot_background.offset_top
+		frame.offset_right = slot_background.offset_right
+		frame.offset_bottom = slot_background.offset_bottom
+		frame.add_theme_stylebox_override("panel", _slot_frame_style)
+		slot_root.add_child(frame)
+		slot_root.move_child(frame, 0)
+
+		# Inner recessed area where the card sits.
+		_slot_inner_style = StyleBoxFlat.new()
+		_slot_inner_style.set_corner_radius_all(10)
+		_slot_inner_style.set_border_width_all(1)
+		_slot_inner_style.anti_aliasing = true
+		var inner := Panel.new()
+		inner.name = "SlotInner"
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.offset_left = slot_background2.offset_left
+		inner.offset_top = slot_background2.offset_top
+		inner.offset_right = slot_background2.offset_right
+		inner.offset_bottom = slot_background2.offset_bottom
+		inner.add_theme_stylebox_override("panel", _slot_inner_style)
+		slot_root.add_child(inner)
+		slot_root.move_child(inner, 1)
+
+	_slot_frame_style.bg_color = Color(dark_variant.darkened(0.3), 0.92)
+	_slot_frame_style.border_color = light_variant.lerp(main_color, 0.5)
+	_slot_frame_style.shadow_color = Color(main_color, 0.18)
+	_slot_inner_style.bg_color = Color(0.02, 0.025, 0.04, 0.75)
+	_slot_inner_style.border_color = Color(main_color, 0.25)
 
 
 func update_upgrades_display() -> void:
@@ -249,12 +300,19 @@ func _build_chip_ports_ui() -> void:
 	var strip_bottom: float = -128.0 - _PORT_STRIP_GAP
 	var strip_top: float    = strip_bottom - _PORT_STRIP_H
 
-	_chip_ports_header = ColorRect.new()
-	_chip_ports_header.offset_left   = -104.0
+	_chip_ports_header = Panel.new()
+	_chip_ports_header.offset_left   = -70.0
 	_chip_ports_header.offset_top    = strip_top
-	_chip_ports_header.offset_right  =  104.0
+	_chip_ports_header.offset_right  =  70.0
 	_chip_ports_header.offset_bottom = strip_bottom
-	_chip_ports_header.color = header_color
+	_chip_ports_header_style = StyleBoxFlat.new()
+	_chip_ports_header_style.bg_color = header_color
+	_chip_ports_header_style.set_border_width_all(1)
+	_chip_ports_header_style.border_color = Color(main_color, 0.45)
+	_chip_ports_header_style.corner_radius_top_left = 8
+	_chip_ports_header_style.corner_radius_top_right = 8
+	_chip_ports_header_style.anti_aliasing = true
+	_chip_ports_header.add_theme_stylebox_override("panel", _chip_ports_header_style)
 	_chip_ports_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chip_ports_header.z_index = 5
 	slot_root.add_child(_chip_ports_header)
@@ -289,10 +347,8 @@ func _create_port_visual(chip: SlotChip) -> PanelContainer:
 	port.custom_minimum_size = Vector2(24.0, 14.0)
 
 	var style := StyleBoxFlat.new()
-	style.corner_radius_top_left    = 2
-	style.corner_radius_top_right   = 2
-	style.corner_radius_bottom_left = 2
-	style.corner_radius_bottom_right = 2
+	style.set_corner_radius_all(4)
+	style.anti_aliasing = true
 	style.border_width_left   = 1
 	style.border_width_right  = 1
 	style.border_width_top    = 1
