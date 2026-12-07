@@ -252,7 +252,7 @@ func _build_keyword_boxes() -> void:
 	# Card height is 240px. Estimate each box height to decide when to start a new column.
 	# Estimate: title (~12px) + desc (~10px per line, ~12 chars/line at 100px wide, 8px font) + margins (8px) + separation (4px)
 	const MAX_COLUMN_HEIGHT := 230.0
-	const BOX_HEIGHT_ESTIMATE := 75.0
+	const BOX_HEIGHT_ESTIMATE := 88.0
 
 	var current_col := _new_tooltip_column()
 	_keyword_tooltip_panel.add_child(current_col)
@@ -270,23 +270,16 @@ func _build_keyword_boxes() -> void:
 
 		var panel := PanelContainer.new()
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.custom_minimum_size = Vector2(110, 0)
-		var stylebox := StyleBoxFlat.new()
-		stylebox.bg_color = Color(0.22, 0.22, 0.25, 1.0)
-		stylebox.border_width_left = 1
-		stylebox.border_width_right = 1
-		stylebox.border_width_top = 1
-		stylebox.border_width_bottom = 1
-		stylebox.border_color = Color(0.4, 0.4, 0.4, 1.0)
-		panel.add_theme_stylebox_override("panel", stylebox)
+		panel.custom_minimum_size = Vector2(136, 0)
+		panel.add_theme_stylebox_override("panel", UIStyle.keyword_style(kw_color))
 		current_col.add_child(panel)
 
 		var margin := MarginContainer.new()
 		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		margin.add_theme_constant_override("margin_left", 5)
-		margin.add_theme_constant_override("margin_top", 4)
-		margin.add_theme_constant_override("margin_right", 5)
-		margin.add_theme_constant_override("margin_bottom", 4)
+		margin.add_theme_constant_override("margin_left", 9)
+		margin.add_theme_constant_override("margin_top", 5)
+		margin.add_theme_constant_override("margin_right", 7)
+		margin.add_theme_constant_override("margin_bottom", 6)
 		panel.add_child(margin)
 
 		var inner_vbox := VBoxContainer.new()
@@ -305,7 +298,7 @@ func _build_keyword_boxes() -> void:
 		desc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		desc_label.text = kw_desc
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_label.custom_minimum_size = Vector2(100, 0)
+		desc_label.custom_minimum_size = Vector2(120, 0)
 		desc_label.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
 		inner_vbox.add_child(desc_label)
 

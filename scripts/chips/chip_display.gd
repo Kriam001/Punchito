@@ -46,14 +46,7 @@ func _build_tooltip() -> void:
 	_tooltip.mouse_filter = MOUSE_FILTER_IGNORE
 	_tooltip.z_index = 100
 
-	var stylebox := StyleBoxFlat.new()
-	stylebox.bg_color = Color(0.22, 0.22, 0.25, 1.0)
-	stylebox.border_width_left = 1
-	stylebox.border_width_right = 1
-	stylebox.border_width_top = 1
-	stylebox.border_width_bottom = 1
-	stylebox.border_color = Color(0.45, 0.45, 0.5, 1.0)
-	_tooltip.add_theme_stylebox_override("panel", stylebox)
+	_tooltip.add_theme_stylebox_override("panel", UIStyle.tooltip_style())
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 8)
@@ -141,6 +134,7 @@ func _add_chip_box(chip: Chip) -> void:
 
 func _on_chip_hovered(chip: Chip, chip_panel: Control) -> void:
 	_tooltip_title.text = chip.chip_name
+	_tooltip.add_theme_stylebox_override("panel", UIStyle.tooltip_style(chip.color))
 	_tooltip_title.add_theme_color_override("font_color", chip.color)
 	_tooltip_desc.text = Keywords.apply_to_text(chip.description)
 	_build_keyword_boxes(chip.description)
@@ -175,7 +169,7 @@ func _build_keyword_boxes(text: String) -> void:
 	if found.is_empty():
 		return
 
-	const BOX_HEIGHT_ESTIMATE := 75.0
+	const BOX_HEIGHT_ESTIMATE := 88.0
 	const MAX_COLUMN_HEIGHT := 200.0
 
 	var current_col := _new_keyword_column()
@@ -194,23 +188,16 @@ func _build_keyword_boxes(text: String) -> void:
 
 		var panel := PanelContainer.new()
 		panel.mouse_filter = MOUSE_FILTER_IGNORE
-		panel.custom_minimum_size = Vector2(110, 0)
-		var stylebox := StyleBoxFlat.new()
-		stylebox.bg_color = Color(0.18, 0.18, 0.21, 1.0)
-		stylebox.border_width_left = 1
-		stylebox.border_width_right = 1
-		stylebox.border_width_top = 1
-		stylebox.border_width_bottom = 1
-		stylebox.border_color = Color(0.4, 0.4, 0.4, 1.0)
-		panel.add_theme_stylebox_override("panel", stylebox)
+		panel.custom_minimum_size = Vector2(136, 0)
+		panel.add_theme_stylebox_override("panel", UIStyle.keyword_style(kw_color))
 		current_col.add_child(panel)
 
 		var margin := MarginContainer.new()
 		margin.mouse_filter = MOUSE_FILTER_IGNORE
-		margin.add_theme_constant_override("margin_left", 5)
-		margin.add_theme_constant_override("margin_top", 4)
-		margin.add_theme_constant_override("margin_right", 5)
-		margin.add_theme_constant_override("margin_bottom", 4)
+		margin.add_theme_constant_override("margin_left", 9)
+		margin.add_theme_constant_override("margin_top", 5)
+		margin.add_theme_constant_override("margin_right", 7)
+		margin.add_theme_constant_override("margin_bottom", 6)
 		panel.add_child(margin)
 
 		var inner_vbox := VBoxContainer.new()
@@ -229,7 +216,7 @@ func _build_keyword_boxes(text: String) -> void:
 		desc_lbl.mouse_filter = MOUSE_FILTER_IGNORE
 		desc_lbl.text = kw_desc
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.custom_minimum_size = Vector2(100, 0)
+		desc_lbl.custom_minimum_size = Vector2(120, 0)
 		desc_lbl.add_theme_font_size_override("font_size", UIConfig.TOOLTIP_KEYWORD_DESC_FONT_SIZE)
 		inner_vbox.add_child(desc_lbl)
 

@@ -28,19 +28,19 @@ const CHIP_ICON_FONT_SIZE: int = 11
 # --- Keyword tooltips (shown to the right of the card on hover) ---
 
 # Keyword name line at the top of each tooltip box.
-const TOOLTIP_KEYWORD_TITLE_FONT_SIZE: int = 9
+const TOOLTIP_KEYWORD_TITLE_FONT_SIZE: int = 12
 
 # Keyword description line below the title.
-const TOOLTIP_KEYWORD_DESC_FONT_SIZE: int = 8
+const TOOLTIP_KEYWORD_DESC_FONT_SIZE: int = 10
 
 
 # --- Player status display ---
 
 # Status name line (e.g. "Short-circuit (2)").
-const STATUS_TITLE_FONT_SIZE: int = 9
+const STATUS_TITLE_FONT_SIZE: int = 11
 
 # Status description line below the title.
-const STATUS_DESC_FONT_SIZE: int = 8
+const STATUS_DESC_FONT_SIZE: int = 10
 
 
 # --- Reward screen ---

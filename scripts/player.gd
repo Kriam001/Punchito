@@ -268,14 +268,7 @@ func _update_status_display() -> void:
 		child.queue_free()
 	for s in active_statuses:
 		var panel := PanelContainer.new()
-		var stylebox := StyleBoxFlat.new()
-		stylebox.bg_color = Color(0.22, 0.22, 0.25, 1.0)
-		stylebox.border_width_left = 1
-		stylebox.border_width_right = 1
-		stylebox.border_width_top = 1
-		stylebox.border_width_bottom = 1
-		stylebox.border_color = s.color
-		panel.add_theme_stylebox_override("panel", stylebox)
+		panel.add_theme_stylebox_override("panel", UIStyle.keyword_style(s.color))
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 		var margin := MarginContainer.new()

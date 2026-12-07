@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 # Buttons in the top-right corner, available in every scene:
+#   [map]   shows the run map (view only) at any moment of the run.
 #   [deck]  opens the deck viewer (scrollable list of the current deck).
 #   [gear]  opens the Options panel (currently: audio volumes).
 # Autoloaded as "OptionsMenu"; volumes are stored by AudioManager.
@@ -20,7 +21,9 @@ var _music_slider: HSlider
 var _sfx_slider: HSlider
 var _music_value: Label
 var _sfx_value: Label
-var _deck_viewer: DeckViewer = null
+# The full-screen view currently open (deck, map or a card pile) and its kind.
+var _overlay: Control = null
+var _overlay_kind: String = ""
 
 
 func _ready() -> void:
@@ -50,7 +53,10 @@ func _build_ui() -> void:
 	_gear_button.pressed.connect(func(): _set_options_open(not _panel.visible))
 
 	_deck_button = _make_corner_button(1, "Deck", DeckIcon.new())
-	_deck_button.pressed.connect(_toggle_deck_viewer)
+	_deck_button.pressed.connect(func(): _toggle_overlay("deck"))
+
+	var map_button := _make_corner_button(2, "Map", MapIcon.new())
+	map_button.pressed.connect(func(): _toggle_overlay("map"))
 
 	_build_options_panel()
 
@@ -208,30 +214,50 @@ func _sync_from_manager() -> void:
 
 
 func _set_options_open(open: bool) -> void:
-	if open and _deck_viewer:
-		_close_deck_viewer()
+	if open:
+		_close_overlay()
 	_panel.visible = open
 	_blocker.visible = open
 
 
-# ── Deck viewer ───────────────────────────────────────────────────────────────
+# ── Full-screen views: deck, map, card piles ─────────────────────────────────
 
-func _toggle_deck_viewer() -> void:
-	if _deck_viewer:
-		_close_deck_viewer()
+func _toggle_overlay(kind: String) -> void:
+	if _overlay and _overlay_kind == kind:
+		_close_overlay()
 		return
+	match kind:
+		"deck":
+			_open_overlay(kind, DeckViewer.new())
+		"map":
+			_open_overlay(kind, MapOverlay.new())
+
+
+# Shows any list of cards (e.g. the draw or discard pile) in the deck viewer.
+func open_card_list(title: String, paths: Array, subtitle: String = "") -> void:
+	var viewer := DeckViewer.new()
+	viewer.title_text = title
+	viewer.subtitle_text = subtitle
+	viewer.card_paths = paths
+	_open_overlay("list:" + title, viewer)
+
+
+func _open_overlay(kind: String, view: Control) -> void:
+	_close_overlay()
 	_set_options_open(false)
-	_deck_viewer = DeckViewer.new()
-	_deck_viewer.closed.connect(_close_deck_viewer)
-	_root.add_child(_deck_viewer)
-	# Keep the corner buttons clickable above the viewer.
-	_root.move_child(_deck_viewer, _blocker.get_index())
+	_overlay = view
+	_overlay_kind = kind
+	view.connect("closed", _close_overlay)
+	_root.add_child(view)
+	# Keep the corner buttons clickable above the view.
+	_root.move_child(view, _blocker.get_index())
 
 
-func _close_deck_viewer() -> void:
-	if _deck_viewer:
-		_deck_viewer.queue_free()
-		_deck_viewer = null
+func _close_overlay() -> void:
+	if _overlay:
+		_overlay.queue_free()
+		_overlay = null
+		_overlay_kind = ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -240,10 +266,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _panel.visible:
 		_set_options_open(false)
 		get_viewport().set_input_as_handled()
-	elif _deck_viewer:
-		if not _deck_viewer.close_zoom():
-			_close_deck_viewer()
+	elif _overlay:
+		if not (_overlay is DeckViewer and (_overlay as DeckViewer).close_zoom()):
+			_close_overlay()
 		get_viewport().set_input_as_handled()
+
+
+# View-only copy of the run map, shown over the current scene.
+class MapOverlay extends Control:
+	signal closed
+
+	func _ready() -> void:
+		position = Vector2.ZERO
+		size = Vector2(1280, 720)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		var map = load("res://scripts/map/map_screen.gd").new()
+		map.read_only = true
+		add_child(map)
+		var close_btn := Button.new()
+		close_btn.text = "Close map"
+		close_btn.custom_minimum_size = Vector2(150, 42)
+		close_btn.position = Vector2((1280 - 150) / 2.0, 664)
+		close_btn.add_theme_font_size_override("font_size", 18)
+		close_btn.focus_mode = Control.FOCUS_NONE
+		close_btn.pressed.connect(func(): closed.emit())
+		add_child(close_btn)
 
 
 # ── Icons drawn with primitives so they never depend on the font ─────────────
@@ -281,3 +328,26 @@ class DeckIcon extends Control:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		# Little emblem on the front card.
 		draw_circle(c + Vector2(0, 1) * s, 3.0 * s, Color(1.0, 0.72, 0.25))
+
+
+# Folded map with a dotted route and an X.
+class MapIcon extends Control:
+	func _draw() -> void:
+		var c := size / 2.0
+		var s := minf(size.x, size.y) / 40.0
+		var col := Color(0.92, 0.94, 0.98)
+		var dim := Color(0.55, 0.62, 0.78)
+		var xs := [-13.0, -4.5, 4.5, 13.0]
+		var ys := [-9.0, -11.0, -9.0, -11.0]
+		for i in range(3):
+			var quad := PackedVector2Array([
+				c + Vector2(xs[i], ys[i]) * s, c + Vector2(xs[i + 1], ys[i + 1]) * s,
+				c + Vector2(xs[i + 1], ys[i + 1] + 20.0) * s, c + Vector2(xs[i], ys[i] + 20.0) * s])
+			draw_colored_polygon(quad, col if i != 1 else dim)
+		# Route and destination.
+		var route := Color(0.12, 0.13, 0.18)
+		for p in [Vector2(-9, 5), Vector2(-5, 1), Vector2(-1, 3), Vector2(3, -1)]:
+			draw_circle(c + p * s, 1.1 * s, route)
+		var x := c + Vector2(8, -4) * s
+		draw_line(x + Vector2(-2.5, -2.5) * s, x + Vector2(2.5, 2.5) * s, Color(1.0, 0.35, 0.35), 1.8 * s)
+		draw_line(x + Vector2(2.5, -2.5) * s, x + Vector2(-2.5, 2.5) * s, Color(1.0, 0.35, 0.35), 1.8 * s)

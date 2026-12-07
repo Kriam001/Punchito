@@ -24,11 +24,14 @@ var _edges: EdgeLayer
 var _node_views: Dictionary = {}   # id -> MapNodeView
 var _token: Node2D
 var _moving := false
+# View-only copy opened from the corner map button: no travelling, no music change.
+var read_only := false
 var _last_hop := -1
 
 
 func _ready() -> void:
-	AudioManager.play_music("menu")
+	if not read_only:
+		AudioManager.play_music("menu")
 	GameState.ensure_map()
 	add_child(BACKGROUND_SCENE.instantiate())
 
@@ -57,6 +60,7 @@ func _ready() -> void:
 			view.state = MapNodeView.State.AVAILABLE
 		else:
 			view.state = MapNodeView.State.LOCKED
+		view.interactive = not read_only
 		view.clicked.connect(_on_node_clicked)
 		add_child(view)
 		_node_views[node.id] = view
@@ -74,7 +78,7 @@ func _build_header() -> void:
 	add_child(title)
 
 	var hint := Label.new()
-	hint.text = "Click a glowing node to move there"
+	hint.text = "Map view (you can only travel from the map screen)" if read_only else "Click a glowing node to move there"
 	hint.position = Vector2(34, 64)
 	hint.add_theme_font_size_override("font_size", 15)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.76, 0.88))
@@ -160,7 +164,7 @@ func _token_target(node_id: int) -> Vector2:
 
 
 func _on_node_clicked(node_id: int) -> void:
-	if _moving:
+	if _moving or read_only:
 		return
 	if not GameState.get_available_nodes().has(node_id):
 		return

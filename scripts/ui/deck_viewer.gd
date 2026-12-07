@@ -1,11 +1,13 @@
 extends Control
 class_name DeckViewer
 
-# Full-screen view of the player's current deck.
+# Full-screen view of a list of cards: the player's deck by default, or any other
+# list (draw pile, discard pile) when `card_paths` and `title_text` are set before
+# adding it to the tree.
 #  - Scrollable grid of cards (sorted by body part, type and name).
 #  - Hovering a card shows its full details in the side panel.
 #  - Clicking a card shows it enlarged; click anywhere (or Esc) to go back.
-# Opened from the deck button of the OptionsMenu autoload.
+# Opened from the OptionsMenu autoload (deck button, or OptionsMenu.open_card_list()).
 
 signal closed
 
@@ -24,6 +26,10 @@ var TYPE_ORDER := {
 	Types.CardSlotType.ARM: 0, Types.CardSlotType.LEG: 1,
 	Types.CardSlotType.HEAD: 2, Types.CardSlotType.ACCESORY: 3,
 }
+
+var title_text: String = "Your Deck"
+var subtitle_text: String = ""
+var card_paths: Variant = null   # Array[String]; null = the player's whole deck.
 
 var _details: CardDetails
 var _zoom_layer: Control = null
@@ -44,7 +50,7 @@ func _ready() -> void:
 	var cards := _instantiate_deck()
 
 	var title := Label.new()
-	title.text = "Your Deck"
+	title.text = title_text
 	title.position = Vector2(36, 18)
 	title.add_theme_font_size_override("font_size", 36)
 	title.add_theme_color_override("font_color", ACCENT)
@@ -52,13 +58,23 @@ func _ready() -> void:
 	add_child(title)
 
 	var count := Label.new()
-	count.text = "%d cards  ·  hover a card for details, click to enlarge" % cards.size()
-	count.position = Vector2(240, 34)
+	var extra := ("  ·  " + subtitle_text) if subtitle_text != "" else ""
+	count.text = "%d card%s%s  ·  hover for details, click to enlarge" % [cards.size(), "" if cards.size() == 1 else "s", extra]
+	count.position = Vector2(36 + title.get_minimum_size().x + 22, 34)
 	count.add_theme_font_size_override("font_size", 16)
 	count.add_theme_color_override("font_color", Color(0.68, 0.74, 0.86))
 	add_child(count)
 
 	_build_grid(cards)
+	if cards.is_empty():
+		var empty := Label.new()
+		empty.text = "No cards here right now."
+		empty.position = GRID_POS + Vector2(0, 220)
+		empty.size = Vector2(GRID_SIZE.x, 40)
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.add_theme_font_size_override("font_size", 22)
+		empty.add_theme_color_override("font_color", Color(0.55, 0.6, 0.72))
+		add_child(empty)
 
 	_details = CardDetails.new()
 	_details.position = DETAIL_POS
@@ -70,7 +86,7 @@ func _ready() -> void:
 	close_btn.text = "Close"
 	close_btn.custom_minimum_size = Vector2(120, 42)
 	# Left of the corner buttons (deck / options) so they don't overlap.
-	close_btn.position = Vector2(1040, 30)
+	close_btn.position = Vector2(990, 30)
 	close_btn.add_theme_font_size_override("font_size", 18)
 	close_btn.focus_mode = Control.FOCUS_NONE
 	close_btn.pressed.connect(func(): closed.emit())
@@ -79,7 +95,8 @@ func _ready() -> void:
 
 func _instantiate_deck() -> Array[Card]:
 	var cards: Array[Card] = []
-	for path in GameState.get_deck_paths():
+	var paths: Array = GameState.get_deck_paths() if card_paths == null else card_paths
+	for path in paths:
 		if not ResourceLoader.exists(path):
 			continue
 		var card: Card = load(path).instantiate()
@@ -166,8 +183,10 @@ func _open_zoom(source: Card) -> void:
 	_zoom_layer = Control.new()
 	_zoom_layer.size = SCREEN
 	_zoom_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Only real clicks close the enlarged view; the mouse wheel must never close it
+	# (it scrolls the card text instead, and never reaches the deck grid behind).
 	_zoom_layer.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed:
+		if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			close_zoom())
 	add_child(_zoom_layer)
 
@@ -196,7 +215,8 @@ func _open_zoom(source: Card) -> void:
 	details.big = true
 	details.position = Vector2(150 + big_size.x + 50, (720 - 470) / 2.0)
 	details.size = Vector2(520, 470)
-	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# PASS: clicks on the panel still close the view, the wheel scrolls its text.
+	details.mouse_filter = Control.MOUSE_FILTER_PASS
 	_zoom_layer.add_child(details)
 	details.show_card(source)
 
@@ -256,7 +276,8 @@ class CardDetails extends PanelContainer:
 		_body.fit_content = false
 		_body.scroll_active = true
 		_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# In the enlarged view the text can be scrolled with the wheel.
+		_body.mouse_filter = Control.MOUSE_FILTER_PASS if big else Control.MOUSE_FILTER_IGNORE
 		_body.meta_underlined = false
 		var fs := 20 if big else 16
 		_body.add_theme_font_size_override("normal_font_size", fs)

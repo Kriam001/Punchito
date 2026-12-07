@@ -33,9 +33,38 @@ func _ready() -> void:
 	var score_manager: ScoreManager = $ScoreManager
 	score_manager.executions_changed.connect(_on_executions_changed)
 
+	_make_pile_clickable($PileDisplays/DrawPile/DrawCardBorder, true)
+	_make_pile_clickable($PileDisplays/DiscardPile/DiscardCardBorder, false)
+
 	# Combat starts straight away (the map already picked the opponent).
 	$StartCombatButton.hide()
 	combat_manager.call_deferred("_on_start_combat_button_pressed")
+
+
+# Clicking a pile opens a list of the cards in it (draw pile sorted, so the
+# order of the next draws is not revealed).
+func _make_pile_clickable(pile: Control, is_draw: bool) -> void:
+	pile.mouse_filter = Control.MOUSE_FILTER_STOP
+	pile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pile.tooltip_text = "Click to see the draw pile" if is_draw else "Click to see the discard pile"
+	pile.mouse_entered.connect(func() -> void: pile.modulate = Color(1.25, 1.25, 1.4))
+	pile.mouse_exited.connect(func() -> void: pile.modulate = Color.WHITE)
+	pile.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			pile.accept_event()
+			_open_pile(is_draw))
+
+
+func _open_pile(is_draw: bool) -> void:
+	var cards: Array = deck.cards_in_deck if is_draw else deck.cards_in_discard_pile
+	var paths: Array = []
+	for c in cards:
+		if c != null and is_instance_valid(c) and c.scene_path != "":
+			paths.append(c.scene_path)
+	if is_draw:
+		OptionsMenu.open_card_list("Draw Pile", paths, "shown sorted, not in draw order")
+	else:
+		OptionsMenu.open_card_list("Discard Pile", paths)
 
 
 func _rebuild_pips(total: int) -> void:
