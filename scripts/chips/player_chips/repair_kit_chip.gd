@@ -5,6 +5,7 @@ const HEAL_AMOUNT: int = 6
 
 func _init() -> void:
 	chip_name = "Repair Kit"
+	rarity = Card.Rarity.UNCOMMON
 	description = "Heal %d HP after winning a combat." % HEAL_AMOUNT
 	color = Color(0.55, 1.0, 0.35, 1.0)  # Lime green
 

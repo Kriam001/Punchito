@@ -76,11 +76,10 @@ func _build_ui() -> void:
 	title.size = Vector2(VIEWPORT_W, 55)
 	add_child(title)
 
-	# Pick 3 random card scenes, excluding starter cards
+	# Pick 3 different cards (starter cards excluded); rarer ones show up less often.
 	var pool: Array = CardManager.ALL_CARD_SCENES.filter(
 		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
-	pool.shuffle()
-	var picks: Array = pool.slice(0, 3)
+	var picks: Array = RarityTable.pick_cards(pool, 3)
 
 	var total_w := 3 * CARD_W + 2 * GAP
 	_start_x = (VIEWPORT_W - total_w) / 2

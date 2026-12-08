@@ -5,6 +5,7 @@ const BURN_PER_USE: int = 1
 
 func _init() -> void:
 	chip_name = "Overload Chip"
+	rarity = Card.Rarity.RARE
 	description = "Cards executed in this slot trigger an additional time. Afterwards, this slot gains Burn x%d." % BURN_PER_USE
 	color = Color(1.0, 0.6, 0.15, 1.0)  # Overheated orange
 	extra_executions = 1

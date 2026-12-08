@@ -193,7 +193,9 @@ func _on_chip_hovered() -> void:
 	_tooltip_title.text = _chip.chip_name
 	_tooltip.add_theme_stylebox_override("panel", UIStyle.tooltip_style(_chip.color))
 	_tooltip_title.add_theme_color_override("font_color", _chip.color)
-	_tooltip_desc.text = Keywords.apply_to_text(_chip.description)
+	var pal: Dictionary = CardStyle.rarity_palette(_chip.rarity)
+	_tooltip_desc.text = "[color=#%s]%s[/color]
+" % [(pal.accent as Color).to_html(false), CardStyle.rarity_name(_chip.rarity)] 		+ Keywords.apply_to_text(_chip.description)
 	_build_keyword_boxes(_chip.description)
 	_tooltip.reset_size()
 	# Position tooltip above the chip slot.

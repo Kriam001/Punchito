@@ -49,32 +49,30 @@ func _on_leave_pressed() -> void:
 
 
 func _populate_cards() -> void:
-	var available: Array = CardManager.ALL_CARD_SCENES.filter(
+	var pool: Array = CardManager.ALL_CARD_SCENES.filter(
 		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
-	available.shuffle()
-	for i in range(card_slots.size()):
-		if card_slots[i].is_empty():
-			continue
-		var slot: ShopCardSlot = get_node(card_slots[i])
+	# Rarer cards show up less often (RarityTable.WEIGHTS) and cost more.
+	var slot_paths: Array = card_slots.filter(func(np): return not np.is_empty())
+	var available: Array = RarityTable.pick_cards(pool, slot_paths.size())
+	for i in range(slot_paths.size()):
+		var slot: ShopCardSlot = get_node(slot_paths[i])
 		if i < available.size():
 			var card: Card = load(available[i]).instantiate()
 			card.scene_path = available[i]
-			slot.cost = randi_range(10, 30)
+			slot.cost = RarityTable.card_price(card.rarity)
 			slot.populate(card)
 			slot.purchased.connect(_on_item_purchased)
 
 
 func _populate_chips() -> void:
-	var available: Array = ALL_CHIP_SCRIPTS.duplicate()
-	available.shuffle()
-	for i in range(chip_slots.size()):
-		if chip_slots[i].is_empty():
-			continue
-		var slot: ShopChipSlot = get_node(chip_slots[i])
+	var slot_paths: Array = chip_slots.filter(func(np): return not np.is_empty())
+	var available: Array = RarityTable.pick_chips(ALL_CHIP_SCRIPTS, slot_paths.size())
+	for i in range(slot_paths.size()):
+		var slot: ShopChipSlot = get_node(slot_paths[i])
 		if i < available.size():
 			var path: String = available[i]
 			var chip: Chip = load(path).new()
-			slot.cost = randi_range(10, 30)
+			slot.cost = RarityTable.chip_price(chip.rarity)
 			slot.populate(chip, path)
 			slot.purchased.connect(_on_item_purchased)
 			slot.slot_chip_bought.connect(_on_slot_chip_bought)

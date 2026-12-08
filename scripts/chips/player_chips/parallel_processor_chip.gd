@@ -3,6 +3,7 @@ class_name ParallelProcessorChip
 
 func _init() -> void:
 	chip_name = "Parallel Processor"
+	rarity = Card.Rarity.MYTHIC
 	description = "Gain 1 extra normal execution per turn."
 	color = Color(1.0, 0.75, 0.2, 1.0)
 
