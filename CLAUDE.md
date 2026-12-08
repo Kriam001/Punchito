@@ -13,6 +13,17 @@ Versión web: https://kriam001.github.io/Punchito/ (se despliega sola con cada p
 - Si se trabaja sin supervisión (de noche o en la nube), hacerlo en una rama propia, nunca en `main`.
 - **No perder información entre sesiones:** cuando la conversación se vaya a compactar, al terminar una tarea y al cerrar una sesión, añadir a este archivo lo importante que se haya decidido. Eso incluye reglas nuevas, cambios de mecánicas o números, convenciones e ideas pendientes. Si no hay nada nuevo, no se toca. Mantener al día la sección "Pendientes e ideas" y quitar lo que ya esté hecho.
 
+## Trabajo en paralelo (varias sesiones y ramas)
+El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una en su propia rama `claude/<tema>-<sufijo>` sacada de `main`. Hay una sesión coordinadora que crea las demás, vigila el orden y fusiona.
+- **Cada sesión se queda en su tema.** No edites archivos de otro tema (por ejemplo, la sesión del mapa no toca `scripts/chips/` ni `scripts/enemies/`) salvo que el usuario lo pida expresamente.
+- **Una funcionalidad que cruza temas la hace entera una sola sesión.** Ejemplo: "mejorar chips en una forja" lleva la mejora del chip y el nodo del mapa en la misma rama. Si no está claro qué sesión la hace, pregunta al usuario antes de empezar.
+- **Nunca uses código que todavía no esté en tu rama.** Si necesitas algo que hará otra sesión (una función, un campo, una escena), no lo inventes ni lo llames por adelantado. Para, avisa al usuario de la dependencia y sigue con otra parte del trabajo.
+- **Primero lo que se necesita, después lo que lo usa.** Lo que se necesita se fusiona en `main` primero. Después, la rama que lo usa trae `main` (`git merge main`) y entonces lo utiliza.
+- **Ramas cortas y fusiones frecuentes.** Terminar en trozos pequeños y probados, y fusionarlos en `main` (siempre con permiso del usuario). Después de cada fusión en `main`, las demás ramas deben traer `main` antes de seguir.
+- **Probar después de fusionar, no solo antes.** Git no detecta los conflictos de lógica: una llamada a una función que no existe se fusiona "limpia" y falla al jugar. Después de juntar ramas, arrancar el juego en Godot y comprobar que no hay errores.
+- **Fusionar solo con permiso del usuario.** Ninguna sesión fusiona otras ramas en `main` ni en la suya sin que el usuario lo pida.
+- **Cambios en `CLAUDE.md`:** si una sesión lo modifica en su rama, el cambio solo llega a las demás cuando se fusiona en `main`. Las reglas que afectan a todas se cambian mejor desde la sesión coordinadora, directamente en `main`.
+
 ## Probar el juego
 - Godot: `C:/Users/panch/OneDrive/Escritorio/Godot.exe`.
 - Scripts de prueba sin interfaz: `Godot.exe --path . -s script.gd -- args`, donde el script `extends SceneTree`.
