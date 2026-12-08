@@ -10,6 +10,7 @@ func _init():
 	damage = 3
 	card_type = Types.CardSlotType.LEG
 	card_subtype = Card.CardSubtype.ATTACK
+	rarity = Card.Rarity.UNCOMMON
 	is_echo = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):

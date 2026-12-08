@@ -326,9 +326,8 @@ class CardDetails extends PanelContainer:
 		return "Any"
 
 	func _type_text(card: Card) -> String:
-		var sub := ["Attack", "Ability", "Enhancement"]
-		var s: String = sub[card.card_subtype] if card.card_subtype < sub.size() else ""
-		return "%s · %s" % [_type_name(card.card_type), s]
+		return "%s · %s · %s" % [_type_name(card.card_type), CardStyle.subtype_name(card.card_subtype),
+			CardStyle.rarity_name(card.rarity)]
 
 	func _type_color(t: int) -> Color:
 		match t:

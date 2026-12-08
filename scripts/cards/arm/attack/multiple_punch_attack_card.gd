@@ -11,6 +11,7 @@ func _init():
 	damage = 3
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK
+	rarity = Card.Rarity.UNCOMMON
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective punch for this execution without mutating the base value

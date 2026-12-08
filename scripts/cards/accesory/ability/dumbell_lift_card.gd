@@ -6,7 +6,8 @@ func _init():
 	effect_text = "Grants 2 Strength."
 	bonus_slot_effect = "Slot bonus: +1 Strength."
 	card_type = Types.CardSlotType.ACCESORY
-	card_subtype = Card.CardSubtype.ABILITY
+	card_subtype = Card.CardSubtype.POWER
+	rarity = Card.Rarity.RARE
 
 
 func card_special_effect(_player: Player, _enemy: Enemy):

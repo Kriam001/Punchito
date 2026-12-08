@@ -9,7 +9,7 @@ func _init():
 	bonus_slot_effect = "Slot bonus: +2 extra shield."
 	shield = 3
 	card_type = Types.CardSlotType.ARM
-	card_subtype = Card.CardSubtype.ABILITY
+	card_subtype = Card.CardSubtype.DEFENSE
 	
 func card_special_effect(_player: Player, _enemy: Enemy):
 	# Calculate effective shield for this execution without mutating the base value

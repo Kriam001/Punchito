@@ -1,6 +1,18 @@
 extends Node2D
 class_name Card
 
+# Card layout (scenes/cards/card.tscn, 176×240, CardRoot centred at 88,120), top to bottom:
+#   CardFrame        Panel built in code: rounded border + background   → rarity
+#   CardNameBox      name                                               → rarity
+#   CardTypeBadge    built in code: Attack/Defense/Power symbol         → ring in rarity
+#   CardArtBox       animated backdrop (card_art shader)                → rarity
+#     └ CardArtIcon  illustration drawn in code (scripts/art)           → body part colour
+#   CardTypeBox      "Arm Attack" line                                  → rarity
+#   CardEffectBox    effect text                                        → rarity
+#   CardSlotBonusBox slot bonus text                                    → rarity
+# Colours live in CardStyle (scripts/cards/card_style.gd); update_card_display() applies them.
+# Each card's script sets card_type, card_subtype and rarity in _init().
+
 const PulseConfig = preload("res://scripts/animations/PulseConfig.gd")
 
 #Signals
@@ -31,8 +43,12 @@ var is_recalled: bool = false
 var is_split_second: bool = false  # Free execution: doesn't consume the normal execution for the turn.
 var is_echo: bool = false          # Executes an additional time at the end of the sequence.
 
-enum CardSubtype {ATTACK, ABILITY, ENHANCEMENT}
+# Kind of card, shown as a symbol under the name (see CardTypeBadge).
+enum CardSubtype {ATTACK, DEFENSE, POWER}
 var card_subtype: CardSubtype = CardSubtype.ATTACK
+# Rarity sets the colours of the card itself (see CardStyle.RARITY_PALETTES).
+enum Rarity {COMMON, UNCOMMON, RARE, MYTHIC}
+var rarity: Rarity = Rarity.COMMON
 
 #Card visual and combat values
 var scene_path: String = ""
@@ -150,67 +166,39 @@ func update_card_display():
 	card_slot_bonus_label.meta_underlined = false
 	_center_slot_bonus_label_vertically.call_deferred()
 
-	# Color the card background according to its card_type to match slot palettes
-	var main_color: Color
-	match card_type:
-		Types.CardSlotType.ARM:
-			main_color = Color(1.0, 0.6, 0.1, 1.0)
-		Types.CardSlotType.LEG:
-			main_color = Color(0.4, 0.95, 0.8, 1.0)
-		Types.CardSlotType.HEAD:
-			main_color = Color(0.2, 0.4, 0.9, 1.0)
-		Types.CardSlotType.ACCESORY:
-			main_color = Color(1.0, 0.2, 0.2, 1.0)
-		Types.CardSlotType.NOTHING:
-			main_color = Color(0.85, 0.85, 0.85, 1.0)
-		_:
-			main_color = Color(1, 1, 1, 1)
-
-	# Darken the base color so cards have a dark look.
-	var card_color := Color(lerp(main_color.r, 0.0, 0.45), lerp(main_color.g, 0.0, 0.45), lerp(main_color.b, 0.0, 0.45), main_color.a)
-
-	# Apply color to the name/art/effect boxes (keep CardBackground unchanged)
+	# Body part → illustration colour only. Rarity → the card's own colours.
+	var part_color: Color = CardStyle.part_color(card_type)
+	var pal: Dictionary = CardStyle.rarity_palette(rarity)
 	if card_name_box:
-		card_name_box.color = card_color
+		card_name_box.color = pal.box
 	if card_art_box:
-		card_art_box.color = Color(card_color.r * 0.85, card_color.g * 0.9, card_color.b * 0.98, card_color.a)
-	var dark_box_color := Color(lerp(card_color.r, 0.2, 0.25), lerp(card_color.g, 0.2, 0.25), lerp(card_color.b, 0.2, 0.25), card_color.a)
+		card_art_box.color = pal.panel
 	if card_effect_box:
-		card_effect_box.color = dark_box_color
+		card_effect_box.color = pal.panel
 	if card_slot_bonus_box:
-		card_slot_bonus_box.color = dark_box_color
+		card_slot_bonus_box.color = pal.panel
 	if card_type_box:
-		card_type_box.color = dark_box_color
+		card_type_box.color = pal.panel
 
-	# Set the type/subtype label
-	var type_name: String
-	match card_type:
-		Types.CardSlotType.ARM: type_name = "Arm"
-		Types.CardSlotType.LEG: type_name = "Leg"
-		Types.CardSlotType.HEAD: type_name = "Head"
-		Types.CardSlotType.ACCESORY: type_name = "Accessory"
-		_: type_name = ""
-	var subtype_name: String
-	match card_subtype:
-		CardSubtype.ATTACK: subtype_name = "Attack"
-		CardSubtype.ABILITY: subtype_name = "Ability"
-		CardSubtype.ENHANCEMENT: subtype_name = "Enhancement"
-		_: subtype_name = ""
+	# Type line, e.g. "Arm Attack".
+	var type_name := CardStyle.part_name(card_type)
+	var subtype_name := CardStyle.subtype_name(card_subtype)
 	if card_type_label:
 		card_type_label.text = (type_name + " " + subtype_name) if not type_name.is_empty() else subtype_name
 		card_type_label.add_theme_font_size_override("font_size", UIConfig.CARD_TYPE_FONT_SIZE)
 
-	# Rounded frame and illustration follow the card type colour.
-	_frame_base_border = main_color.lerp(Color.WHITE, 0.15)
+	_frame_base_border = pal.accent
 	if _frame_style:
-		_frame_style.bg_color = card_color.darkened(0.55)
+		_frame_style.bg_color = pal.frame
 		_apply_frame_state(_frame_base_border, Color(0, 0, 0, 0.55), 6)
 	if _art_rect and _art_rect.material:
 		var mat := _art_rect.material as ShaderMaterial
-		mat.set_shader_parameter("main_color", main_color)
+		mat.set_shader_parameter("main_color", pal.backdrop)
 		mat.set_shader_parameter("emblem", -1)   # The CardArtIcon draws the illustration.
 	if _art_icon:
-		_art_icon.setup(card_name, card_type, card_subtype, main_color)
+		_art_icon.setup(card_name, card_type, card_subtype, part_color)
+	if _type_badge:
+		_type_badge.setup(card_subtype, pal.accent, pal.panel)
 
 	# All text is white against the dark backgrounds.
 	name_label.modulate = Color(1, 1, 1, 1)
@@ -384,6 +372,8 @@ var _frame_style: StyleBoxFlat = null
 var _frame_base_border: Color = Color(0.5, 0.5, 0.6, 1.0)
 var _art_rect: ColorRect = null
 var _art_icon: CardArtIcon = null
+var _type_badge: CardTypeBadge = null
+const _BADGE_SIZE := 26.0
 
 
 # Builds the rounded frame (drawn behind the card boxes) and the animated
@@ -422,6 +412,15 @@ func _build_card_visuals() -> void:
 	_art_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art_icon.size = card_art_box.size
 	card_art_box.add_child(_art_icon)
+
+	# Attack / Defense / Power symbol centred just under the name, over the top of the art.
+	_type_badge = CardTypeBadge.new()
+	_type_badge.name = "CardTypeBadge"
+	_type_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_type_badge.size = Vector2(_BADGE_SIZE, _BADGE_SIZE)
+	_type_badge.position = Vector2(-_BADGE_SIZE / 2.0, card_name_box.offset_bottom - 3.0)
+	card_root.add_child(_type_badge)
+	card_root.move_child(_type_badge, card_art_box.get_index() + 1)
 
 
 func _apply_frame_state(border: Color, glow: Color, glow_size: int) -> void:

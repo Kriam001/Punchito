@@ -10,6 +10,7 @@ func _init():
 	damage = 3
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK
+	rarity = Card.Rarity.UNCOMMON
 	is_split_second = true
 
 func card_special_effect(_player: Player, _enemy: Enemy):

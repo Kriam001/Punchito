@@ -14,7 +14,7 @@ class_name CardArtIcon
 
 var card_name: String = ""
 var card_type: int = Types.CardSlotType.NOTHING
-var card_subtype: int = 0          # Card.CardSubtype (0 attack, 1 ability, 2 enhancement)
+var card_subtype: int = 0          # Card.CardSubtype (0 attack, 1 defense, 2 power)
 var main_color: Color = Color(1.0, 0.6, 0.1)
 
 const ELECTRIC := Color(1.0, 0.92, 0.35)

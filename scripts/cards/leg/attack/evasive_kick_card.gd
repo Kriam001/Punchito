@@ -11,6 +11,7 @@ func _init():
     bonus_slot_effect = "Slot bonus: +2 extra kick and +2 extra shield."
     card_type = Types.CardSlotType.LEG
     card_subtype = Card.CardSubtype.ATTACK
+    rarity = Card.Rarity.UNCOMMON
     damage = 4
 
 func card_special_effect(_player: Player, _enemy: Enemy):

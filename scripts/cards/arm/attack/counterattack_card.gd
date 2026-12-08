@@ -11,6 +11,7 @@ func _init():
 	is_buffered = true
 	card_type = Types.CardSlotType.ARM
 	card_subtype = Card.CardSubtype.ATTACK
+	rarity = Card.Rarity.UNCOMMON
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	var actual_damage: int = damage + (2 if has_bonus() else 0) + get_strength_bonus(_player)
