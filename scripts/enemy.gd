@@ -139,6 +139,10 @@ func _try_advance_weakness_combo() -> void:
 			await on_weakness_combo_triggered()
 	else:
 		reset_combo_progress()
+		# The card that broke the chain can still start it again (ARM, ARM, LEG vs ARM→LEG).
+		if current_card_type == weakness_combo[0]:
+			_set_badge_bright(0)
+			_combo_progress = 1
 
 
 func reset_combo_progress() -> void:

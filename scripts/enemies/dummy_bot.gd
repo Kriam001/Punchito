@@ -1,21 +1,25 @@
 extends Enemy
 class_name DummyBot
 
-# Pattern: Attack → Defend → repeat.
-# Regular opponent on the run map, so it is kept light (player HP carries over).
+# Pattern: Attack → Defend → Heavy attack → repeat.
+# Easiest regular opponent (it can show up in the first map column).
+# Weakness: two arm attacks in a row.
 
 
 func _init() -> void:
 	enemy_name = "Dummy Bot"
-	enemy_initial_hp = 30
-	enemy_attack = 5
+	enemy_initial_hp = 34
+	enemy_attack = 6
 	enemy_defend = 5
-	weakness_combo = [Types.CardSlotType.ARM, Types.CardSlotType.ARM, Types.CardSlotType.ARM]
+	weakness_combo = [Types.CardSlotType.ARM, Types.CardSlotType.ARM]
+	var heavy_attack := EnemyAttackAction.new()
+	heavy_attack.damage = 7
 	loop_pattern = [
 		EnemyAttackAction.new(),
 		EnemyDefendAction.new(),
+		heavy_attack,
 	]
 
 
 func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(10)
+	await enemy_take_damage(6)

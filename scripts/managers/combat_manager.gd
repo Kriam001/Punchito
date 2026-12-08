@@ -52,6 +52,9 @@ func combat_loop() -> void:
 		await wait_for_player_end_turn()
 
 		await deck.discard_hand()
+		# Disabled slots count down once the player's turn is over, so a lock of
+		# N turns blocks exactly the next N player turns.
+		_process_slot_disabled_ticks()
 
 		# Reset the riposte flag — it captured whether the enemy hurt the player
 		# last turn. Clear it now so next turn starts fresh, and the enemy's
@@ -112,7 +115,6 @@ func start_player_turn() -> void:
 	player.reset_shield()
 	player.tick_statuses()
 	await _process_slot_chip_turn_start()
-	_process_slot_disabled_ticks()
 	await score_manager.process_turn_start_burn()
 	await deck.draw_cards(5 + player.extra_draw_cards)
 

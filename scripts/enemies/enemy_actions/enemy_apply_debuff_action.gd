@@ -3,7 +3,7 @@ class_name EnemyApplyDebuffAction
 
 # Which SlotUpgrade debuff to apply. Defaults to DISABLED.
 var debuff_type: int = Types.SlotUpgrade.DISABLED
-# For DISABLED: 0 = permanent for the whole combat.
+# For DISABLED: number of player turns the slot stays locked (0 = whole combat).
 var turns: int = 0
 # For BURNED: number of burn stacks to add.
 var burn_amount: int = 1
@@ -49,6 +49,8 @@ func execute(enemy: Enemy) -> void:
 func get_display_text(_enemy: Enemy) -> String:
 	if debuff_type == Types.SlotUpgrade.BURNED:
 		return "BURN  %d" % burn_amount
+	if debuff_type == Types.SlotUpgrade.DISABLED and turns > 0:
+		return "LOCK  %d" % turns
 	return "DEBUFF"
 
 
