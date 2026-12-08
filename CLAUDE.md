@@ -11,6 +11,7 @@ Versión web: https://kriam001.github.io/Punchito/ (se despliega sola con cada p
 - Los archivos temporales (scripts de prueba, capturas) van al scratchpad, nunca al repo. `rm` está bloqueado: si algo se cuela en el repo, se mueve fuera con `mv`.
 - Al terminar un cambio, dar un resumen de lo hecho y de cómo se ha verificado.
 - Si se trabaja sin supervisión (de noche o en la nube), hacerlo en una rama propia, nunca en `main`.
+- **No perder información entre sesiones:** cuando la conversación se vaya a compactar, al terminar una tarea y al cerrar una sesión, añadir a este archivo lo importante que se haya decidido. Eso incluye reglas nuevas, cambios de mecánicas o números, convenciones e ideas pendientes. Si no hay nada nuevo, no se toca. Mantener al día la sección "Pendientes e ideas" y quitar lo que ya esté hecho.
 
 ## Probar el juego
 - Godot: `C:/Users/panch/OneDrive/Escritorio/Godot.exe`.
@@ -60,3 +61,11 @@ Versión web: https://kriam001.github.io/Punchito/ (se despliega sola con cada p
 - Precio de las cartas: 10 / 18 / 30 / 45. Precio de los chips: 15 / 25 / 40 / 60.
 - Cada combate ganado da entre 10 y 30 tornillos.
 - Las cartas iniciales nunca salen en recompensas ni en la tienda.
+
+## Pendientes e ideas
+- **Pocas cartas comunes:** fuera del mazo inicial solo hay dos (Scrap shield y Head shield), así que las recompensas y la tienda casi siempre muestran esas dos más una infrecuente o mejor. Opciones: crear más comunes o permitir cartas iniciales en el pool.
+- **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
+- **Palabras clave sin usar:** Opener, Finisher y Node, y los estados Short-circuit y Chain (de HEAD y ACCESORY), existen en el código pero ninguna carta ni enemigo los usa. Sirven como base para cartas y chips nuevos.
+- **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
+- **Vida justa:** la vida se mantiene entre combates y solo cura el Repair Kit. Valorar alguna cura entre combates (ver `tools/balance/BALANCE.md`).
+- **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.
