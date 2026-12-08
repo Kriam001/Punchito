@@ -9,9 +9,12 @@ const ALL_CHIP_SCRIPTS: Array[String] = [
 	"res://scripts/chips/slot_chips/rainbow_chip.gd",
 	"res://scripts/chips/slot_chips/offensive_chip.gd",
 	"res://scripts/chips/slot_chips/purge_chip.gd",
+	"res://scripts/chips/slot_chips/firewall_chip.gd",
+	"res://scripts/chips/slot_chips/overload_chip.gd",
 	"res://scripts/chips/player_chips/processing_unit_chip.gd",
 	"res://scripts/chips/player_chips/parallel_processor_chip.gd",
 	"res://scripts/chips/player_chips/combo_breaker_chip.gd",
+	"res://scripts/chips/player_chips/repair_kit_chip.gd",
 ]
 
 signal chip_picked(script_path: String)

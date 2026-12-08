@@ -7,6 +7,10 @@ class_name SlotChip
 # When true, the slot bonus of any card executed here always triggers,
 # regardless of whether the card type matches the slot type.
 var forces_slot_bonus: bool = false
+# When true, enemy debuffs (Disabled, Burn) aimed at this slot are blocked.
+var blocks_debuffs: bool = false
+# Extra times a card executed in this slot triggers (multiplies with Empowered).
+var extra_executions: int = 0
 
 # Called when this chip is plugged into a slot.
 func on_slot_equipped(_slot: Slot) -> void:
@@ -26,4 +30,12 @@ func on_before_card_executed(_slot: Slot, _card: Card) -> void:
 
 # Called each time a card finishes executing in the slot this chip is in.
 func on_card_executed(_slot: Slot, _card: Card) -> void:
+	await _slot.get_tree().process_frame
+
+# Called once after a card has finished all its executions in this slot.
+func on_slot_finished(_slot: Slot, _card: Card) -> void:
+	await _slot.get_tree().process_frame
+
+# Called when an enemy debuff aimed at this slot is stopped (blocks_debuffs).
+func block_debuff(_slot: Slot) -> void:
 	await _slot.get_tree().process_frame

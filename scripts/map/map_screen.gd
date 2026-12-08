@@ -51,6 +51,7 @@ func _ready() -> void:
 		var view := MapNodeView.new()
 		view.node_id = node.id
 		view.node_type = node.type
+		view.enemy_name = GameState.get_node_enemy_name(node)
 		view.position = node.pos - view.size / 2.0
 		if node.id == GameState.map_current:
 			view.state = MapNodeView.State.CURRENT
@@ -272,6 +273,7 @@ class MapNodeView extends Control:
 
 	var node_id: int = -1
 	var node_type: String = "combat"
+	var enemy_name: String = "Dummy Bot"
 	var state: State = State.LOCKED:
 		set(v):
 			state = v
@@ -299,7 +301,7 @@ class MapNodeView extends Control:
 			_hover = false
 			scale = Vector2.ONE
 			queue_redraw())
-		tooltip_text = {"combat": "Combat: Dummy Bot", "shop": "Shop", "boss": "BOSS: The Hacker"}[node_type]
+		tooltip_text = {"combat": "Combat: " + enemy_name, "shop": "Shop", "boss": "BOSS: The Hacker"}[node_type]
 
 	func _clickable() -> bool:
 		return interactive and state == State.AVAILABLE

@@ -26,7 +26,14 @@ func _draw() -> void:
 	var b := Transform2D(0.0, Vector2(s, s), 0.0, size / 2.0)
 	var n := chip_name.to_lower()
 	var c := color
-	if _has(n, ["rainbow", "prism", "spectrum"]):
+	if _has(n, ["firewall"]):
+		_draw_firewall(b, c)
+	elif _has(n, ["overload", "overclock"]):
+		IconPainter.flame(self, _x(b, Vector2(0, 2), 1.45), Color(1.0, 0.42, 0.1))
+		IconPainter.bolt(self, _x(b, Vector2(0, 4), 0.95), Color(1.0, 0.92, 0.35))
+	elif _has(n, ["repair", "kit", "heal"]):
+		_draw_repair_kit(b, c)
+	elif _has(n, ["rainbow", "prism", "spectrum"]):
 		IconPainter.rainbow(self, _x(b, Vector2(0, 4), 1.35))
 	elif _has(n, ["offens", "attack", "damage", "fury"]):
 		IconPainter.fist(self, _x(b, Vector2(-2, 0), 1.45), c)
@@ -50,6 +57,45 @@ func _draw() -> void:
 	else:
 		_draw_generic(b, n)
 	IconPainter.reset(self)
+
+
+# Brick wall with flames licking over the top.
+func _draw_firewall(b: Transform2D, c: Color) -> void:
+	IconPainter.flame(self, _x(b, Vector2(-18, -16), 0.62), Color(1.0, 0.5, 0.12))
+	IconPainter.flame(self, _x(b, Vector2(4, -20), 0.8), Color(1.0, 0.5, 0.12))
+	IconPainter.flame(self, _x(b, Vector2(22, -14), 0.55), Color(1.0, 0.5, 0.12))
+	draw_set_transform_matrix(b)
+	var w := 30.0
+	var h := 12.0
+	for row in range(3):
+		var y := -4.0 + row * h
+		var off := 0.0 if row % 2 == 0 else -w / 2.0
+		for i in range(4):
+			var x0 := -45.0 + off + i * w
+			var x1 := x0 + w
+			x0 = maxf(x0, -45.0)
+			x1 = minf(x1, 45.0)
+			if x1 - x0 < 4.0:
+				continue
+			IconPainter.shape(self, IconPainter.rrect(Rect2(x0 + 1.5, y + 1.5, x1 - x0 - 3.0, h - 3.0), 1.5), c, 1.8)
+
+
+# Wrench crossed with a medical plus.
+func _draw_repair_kit(b: Transform2D, c: Color) -> void:
+	draw_set_transform_matrix(_x(b, Vector2(-4, 2), 1.0, -0.75))
+	IconPainter.shape(self, IconPainter.rrect(Rect2(-7, -10, 14, 48), 5), c, 2.0)
+	var jaw := PackedVector2Array([Vector2(-16, -22), Vector2(-16, -36), Vector2(-6, -36), Vector2(-6, -26),
+		Vector2(6, -26), Vector2(6, -36), Vector2(16, -36), Vector2(16, -22)])
+	var pts := PackedVector2Array()
+	pts.append_array(jaw)
+	pts.append_array(IconPainter.arc_pts(Vector2(0, -22), Vector2(16, 14), 0.0, PI, 14))
+	IconPainter.shape(self, pts, c, 2.0)
+	var white := Color(0.95, 1.0, 0.95)
+	draw_set_transform_matrix(_x(b, Vector2(22, 20), 1.0))
+	var plus := PackedVector2Array([Vector2(-5, -15), Vector2(5, -15), Vector2(5, -5), Vector2(15, -5),
+		Vector2(15, 5), Vector2(5, 5), Vector2(5, 15), Vector2(-5, 15), Vector2(-5, 5), Vector2(-15, 5),
+		Vector2(-15, -5), Vector2(-5, -5)])
+	IconPainter.shape(self, plus, white, 1.8, Color(c, 0.85))
 
 
 # Processor glyph with a name-seeded circuit pattern for chips without a symbol.

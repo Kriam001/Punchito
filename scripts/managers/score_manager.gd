@@ -114,6 +114,9 @@ func process_all_player_commands() -> bool:
 		# - Both together = 2 × 2 = 4 executions.
 		var base_executions: int = 2 if card.is_empowered else 1
 		var total_executions: int = base_executions * (2 if had_powered_before else 1)
+		# Chips like Overload make every execution trigger extra times.
+		if slot.equipped_chip:
+			total_executions *= 1 + slot.equipped_chip.extra_executions
 
 		enemy.current_card_type = card.card_type
 		for i in range(total_executions):
@@ -125,6 +128,8 @@ func process_all_player_commands() -> bool:
 			if slot.equipped_chip:
 				await slot.equipped_chip.on_card_executed(slot, card)
 		slot.was_used_this_turn = true
+		if slot.equipped_chip:
+			await slot.equipped_chip.on_slot_finished(slot, card)
 
 		if had_powered_before:
 			slot.remove_upgrade(Types.SlotUpgrade.POWERED)

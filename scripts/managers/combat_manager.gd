@@ -87,6 +87,7 @@ func combat_loop() -> void:
 			if should_finalize_death:
 				# finalize death and end combat
 				await enemy_node.enemy_die()
+				await _process_chip_victory()
 				end_combat("victory")
 				break
 
@@ -123,6 +124,13 @@ func _process_slot_chip_turn_start() -> void:
 			await slot.equipped_chip.on_turn_start(slot)
 
 
+# Lets chips react to winning the combat (e.g. Repair Kit heals).
+func _process_chip_victory() -> void:
+	var player: Player = get_parent().get_node("Player")
+	for chip in player.active_chips:
+		await chip.on_combat_victory(player)
+
+
 func _process_slot_disabled_ticks() -> void:
 	var command_zone = get_parent().get_node("CommandZone")
 	for slot in command_zone.get_slots_in_command_zone():
@@ -151,7 +159,7 @@ func wait_for_enemy_end_turn() -> void:
 
 
 func _spawn_enemy() -> void:
-	# The map decides the opponent: Dummy Bot for normal fights, the Hacker for the boss.
+	# The map decides the opponent (each combat node has its own enemy; the Hacker is the boss).
 	var path: String = GameState.current_enemy_scene
 	if path.is_empty():
 		path = DEFAULT_ENEMY_SCENE

@@ -8,6 +8,8 @@ var turns: int = 0
 # For BURNED: number of burn stacks to add.
 var burn_amount: int = 1
 
+const BURN_COL := Color(1.0, 0.5, 0.12, 1.0)
+
 
 func execute(enemy: Enemy) -> void:
 	var command_zone = enemy.get_parent().get_node_or_null("CommandZone")
@@ -18,9 +20,9 @@ func execute(enemy: Enemy) -> void:
 		return
 
 	AudioManager.play_sfx("enemy_debuff")
-	# Purple flash to telegraph the debuff.
+	# Purple (or orange, for burn) flash to telegraph the debuff.
 	var t := enemy.create_tween()
-	t.tween_property(enemy.enemy_sprite, "modulate", Color(0.8, 0.4, 1.0, 1.0), AnimationConfig.t(0.12))
+	t.tween_property(enemy.enemy_sprite, "modulate", get_display_color(), AnimationConfig.t(0.12))
 	t.tween_property(enemy.enemy_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), AnimationConfig.t(0.22))
 	await t.finished
 
@@ -29,9 +31,14 @@ func execute(enemy: Enemy) -> void:
 	var host := enemy.get_parent()
 	var from := CombatFX.sprite_rect(enemy.enemy_sprite).get_center()
 	var to := target_slot.slot_root.global_position
-	var o := CombatFX.orb(host, from, to, CombatFX.DEBUFF_COL)
+	var fx_col: Color = BURN_COL if debuff_type == Types.SlotUpgrade.BURNED else CombatFX.DEBUFF_COL
+	var o := CombatFX.orb(host, from, to, fx_col)
 	await o.arrived
-	CombatFX.impact(host, to, CombatFX.DEBUFF_COL, 1.2)
+	# A Firewall chip in the slot stops the debuff.
+	if target_slot.equipped_chip and target_slot.equipped_chip.blocks_debuffs:
+		await target_slot.equipped_chip.block_debuff(target_slot)
+		return
+	CombatFX.impact(host, to, fx_col, 1.2)
 	match debuff_type:
 		Types.SlotUpgrade.DISABLED:
 			await target_slot.apply_disabled(turns)
@@ -40,8 +47,12 @@ func execute(enemy: Enemy) -> void:
 
 
 func get_display_text(_enemy: Enemy) -> String:
+	if debuff_type == Types.SlotUpgrade.BURNED:
+		return "BURN  %d" % burn_amount
 	return "DEBUFF"
 
 
 func get_display_color() -> Color:
+	if debuff_type == Types.SlotUpgrade.BURNED:
+		return BURN_COL
 	return Color(0.8, 0.4, 1.0, 1.0)

@@ -18,12 +18,24 @@ var player_hp: int = -1
 var permanent_strength: int = 0
 
 # ── Run map ───────────────────────────────────────────────────────────────────
-# Each node: {id:int, col:int, type:String ("combat"|"shop"|"boss"), pos:Vector2, next:Array[int]}
+# Each node: {id:int, col:int, type:String ("combat"|"shop"|"boss"), pos:Vector2, next:Array[int],
+#             enemy:String (scene path, combat nodes only)}
 # Start column + 3 middle columns + boss column.
 const MAP_COLUMNS := 5
 const MAP_X_RANGE := Vector2(150, 1130)
 const MAP_Y_RANGE := Vector2(215, 615)
 const DUMMY_SCENE := "res://scenes/enemies/dummy_bot.tscn"
+const WELDER_SCENE := "res://scenes/enemies/welder.tscn"
+const DRONE_SCENE := "res://scenes/enemies/drone_mk1.tscn"
+# Regular opponents and their display names (shown on the map tooltip).
+const ENEMY_NAMES := {
+	DUMMY_SCENE: "Dummy Bot",
+	WELDER_SCENE: "Welder",
+	DRONE_SCENE: "Drone Mk.I",
+}
+# Which regular enemies can appear in each map column (the first column is easier).
+const ENEMY_POOL_FIRST := [DUMMY_SCENE, WELDER_SCENE]
+const ENEMY_POOL := [DUMMY_SCENE, WELDER_SCENE, DRONE_SCENE]
 const BOSS_SCENE := "res://scenes/enemies/hacker.tscn"
 
 var map_nodes: Array = []
@@ -130,6 +142,7 @@ func generate_map() -> void:
 				"id": map_nodes.size(), "col": col, "type": type,
 				"pos": Vector2(x + jitter_x, y),
 				"next": [],
+				"enemy": "",
 			}
 			map_nodes.append(node)
 			ids.append(node.id)
@@ -141,6 +154,8 @@ func generate_map() -> void:
 		var col: int = randi_range(1, MAP_COLUMNS - 2)
 		var pick: int = columns[col][randi() % columns[col].size()]
 		map_nodes[pick].type = "shop"
+
+	_assign_enemies()
 
 	# Connect each column to the next one without crossing lines.
 	for col in range(MAP_COLUMNS - 1):
@@ -169,6 +184,28 @@ func generate_map() -> void:
 			if not reached:
 				var tb: float = 0.0 if b.size() == 1 else float(j) / (b.size() - 1)
 				_link(a[roundi(tb * (a.size() - 1))], b[j])
+
+
+# Picks the opponent of every combat node. Avoids repeating the same enemy in
+# two nodes of the same column so the choices on the map feel different.
+func _assign_enemies() -> void:
+	var used_in_col := {}
+	for node in map_nodes:
+		if node.type != "combat":
+			continue
+		var pool: Array = (ENEMY_POOL_FIRST if node.col == 0 else ENEMY_POOL).duplicate()
+		var used: Array = used_in_col.get(node.col, [])
+		var fresh := pool.filter(func(p): return not used.has(p))
+		if not fresh.is_empty():
+			pool = fresh
+		node.enemy = pool[randi() % pool.size()]
+		used.append(node.enemy)
+		used_in_col[node.col] = used
+
+
+# Display name of the enemy waiting in a map node.
+func get_node_enemy_name(node: Dictionary) -> String:
+	return ENEMY_NAMES.get(node.get("enemy", ""), "Dummy Bot")
 
 
 # True if an edge a[i] -> b[k] would cross an existing edge between the two columns.
@@ -204,4 +241,8 @@ func enter_map_node(id: int) -> void:
 	map_visited.append(id)
 	var node: Dictionary = map_nodes[id]
 	is_boss_fight = node.type == "boss"
-	current_enemy_scene = BOSS_SCENE if is_boss_fight else DUMMY_SCENE
+	if is_boss_fight:
+		current_enemy_scene = BOSS_SCENE
+	else:
+		var enemy_scene: String = node.get("enemy", "")
+		current_enemy_scene = enemy_scene if not enemy_scene.is_empty() else DUMMY_SCENE

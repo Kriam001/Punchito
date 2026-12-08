@@ -21,3 +21,7 @@ func on_combo_triggered(_combo: Array, _player: Player, _enemy: Enemy) -> void:
 # Called when the player triggers an enemy's weakness combo.
 func on_weakness_combo_triggered(_player: Player) -> void:
 	pass
+
+# Called when the player wins a combat, before the reward screen.
+func on_combat_victory(_player: Player) -> void:
+	pass
