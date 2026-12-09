@@ -1,34 +1,10 @@
-extends RefCounted
+extends Status
 class_name PlayerStatus
 
-# Base class for all player statuses.
-# duration: turns remaining. -1 means permanent (never expires).
-
-var status_name: String = "Status"
-var description: String = ""
-var color: Color = Color(1, 1, 1, 1)
-var duration: int = 1  # turns remaining
+# A status that only the player can carry (Strength's display, Short-circuit…).
+# Statuses both sides can carry extend Status directly (see status.gd).
 
 
-func _init(p_name: String, p_desc: String, p_color: Color, p_duration: int = 1) -> void:
-	status_name = p_name
-	description = p_desc
-	color = p_color
-	duration = p_duration
-
-
-# Called at the start of a new player turn. Returns true if the status expired.
-func tick() -> bool:
-	if duration < 0:
-		return false  # permanent
-	duration -= 1
-	return duration <= 0
-
-
-# Override in subclasses to define special behavior.
-func on_applied(player: Node) -> void:
-	pass
-
-
-func on_removed(player: Node) -> void:
-	pass
+func _init(p_name: String, p_desc: String, p_color: Color, p_duration: int = 1, p_stacks: int = 0) -> void:
+	super._init(p_name, p_desc, p_color, p_duration, p_stacks)
+	targets = Target.PLAYER

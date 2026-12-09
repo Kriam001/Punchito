@@ -112,7 +112,7 @@ func process_all_player_commands() -> bool:
 		# - An empowered card fires twice by itself.
 		# - A powered slot doubles whatever the card fires.
 		# - Both together = 2 × 2 = 4 executions.
-		var base_executions: int = 2 if card.is_empowered else 1
+		var base_executions: int = 2 if card.is_empowered or card.temp_empowered else 1
 		var total_executions: int = base_executions * (2 if had_powered_before else 1)
 		# Chips like Overload make every execution trigger extra times.
 		if slot.equipped_chip:
@@ -152,6 +152,12 @@ func process_all_player_commands() -> bool:
 			enemy.damage_dealt_this_card = false
 			enemy.current_card_type = card.card_type
 			await process_single_command(card)
+
+	# Empowered "for this sequence" (Card.empower_next_card) wears off now.
+	for slot in filled_slots:
+		var card: Card = slot.get_command_card()
+		if card:
+			card.temp_empowered = false
 
 	# Check combos — progress persists across sequences until the enemy turn.
 	var played_sequence: Array = []

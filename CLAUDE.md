@@ -63,6 +63,22 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Debilidad combo: el enemigo tiene una lista de tipos de parte. Hay que jugar cartas de daño de esos tipos en ese orden; el progreso se reinicia en el turno del enemigo y la carta que rompe la cadena puede volver a empezarla. Preferir combos de 2 tipos: los de 3 son muy difíciles con el mazo inicial.
 - Los slots deshabilitados se descuentan al final del turno del jugador. El Hacker los bloquea 2 turnos y luego deja 1 libre.
 
+## Estados (`scripts/statuses/`, ver el comentario de `status.gd`)
+- Todos heredan de `Status`. El jugador y el enemigo tienen la misma API: `add_status(estado, next_turn)`, `remove_status`, `has_status`, `get_status`, `get_status_stacks`, `gain_shield`, `break_shield` y `take_status_damage`. Cada uno tiene su caja de estados (la del enemigo, a su derecha, creada por código).
+- `targets` dice quién puede llevar el estado. `PlayerStatus` es solo para el jugador (Strength, Short-circuit) y `EnemyStatus` solo para el enemigo. Los comunes heredan de `Status`.
+- **Duración:** se descuenta al final del turno de quien lleva el estado; -1 = hasta que se quite o se gaste. `add_status(estado, true)` lo deja en espera hasta el siguiente turno de quien lo lleva. Así funciona Short-circuit "el turno siguiente", y también un enemigo que se da un bufo, porque solo actúa una vez por turno.
+- **Stacks:** la X del estado. Si se aplica dos veces el mismo estado, se suman y se queda la duración más larga.
+- Estados comunes (para el jugador y para el enemigo):
+  - **Momentum X:** +X de Strength este turno. La `strength` del jugador y la del enemigo ya lo suman, así que las cartas y `enemy_attack_action` no cambian.
+  - **Fortified:** no se pierde el escudo al empezar el siguiente turno; después se gasta.
+  - **Evade:** el próximo ataque hace 0. En el enemigo, todos los golpes de una ejecución de carta fallan y no avanza la debilidad combo.
+  - **Plating X:** X de escudo al empezar cada turno.
+  - **Thorns X:** el atacante recibe X de daño, una vez por ataque (en el enemigo, una vez por ejecución de carta). No cuenta para combos, pero el escudo sí lo para.
+- **Break:** `break_shield()` quita todo el escudo. Es un efecto directo, no un estado.
+- **Ganchos para las cartas** (`card.gd`): `empower_next_card()` (marca `temp_empowered`, que se borra al acabar la secuencia), `get_sequence_cards()`, `count_sequence_cards()`, `get_next_card_in_sequence()` y `get_following_slots()`.
+- Para robar más el turno siguiente: `player.add_draw_next_turn(n)`.
+- Staggered y Exposed se descartaron: al usuario no le convencía cómo funcionaban.
+
 ## Diseño de la carta (`scripts/cards/card.gd`, ver el comentario de cabecera)
 - Nodos: CardFrame, CardNameBox, CardTypeBadge, CardArtBox (con CardArtIcon), CardTypeBox, CardEffectBox, CardSlotBonusBox.
 - **La parte** (ARM, LEG, HEAD, ACCESORY) solo colorea la ilustración: `CardStyle.part_color`.
@@ -83,7 +99,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 ## Pendientes e ideas
 - **Pocas cartas comunes:** fuera del mazo inicial solo hay dos (Scrap shield y Head shield), así que las recompensas y la tienda casi siempre muestran esas dos más una infrecuente o mejor. Opciones: crear más comunes o permitir cartas iniciales en el pool.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
-- **Palabras clave sin usar:** Opener, Finisher y Node, y los estados Short-circuit y Chain (de HEAD y ACCESORY), existen en el código pero ninguna carta ni enemigo los usa. Sirven como base para cartas y chips nuevos.
+- **Palabras clave sin usar:** Opener, Finisher y Node, y los estados Short-circuit y Chain (de HEAD y ACCESORY), existen en el código pero ninguna carta ni enemigo los usa. Tampoco se usan todavía Momentum, Fortified, Evade, Plating, Thorns ni Break. Sirven como base para cartas, chips y enemigos nuevos.
+- **Cartas del plan que usaban Staggered o Exposed:** Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook. Hay que rediseñarlas.
+- **Acción de enemigo para aplicar estados** (`EnemyApplyStatusAction`): no existe todavía. La haría la sesión de enemigos sobre esta base.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates y solo cura el Repair Kit. Valorar alguna cura entre combates (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

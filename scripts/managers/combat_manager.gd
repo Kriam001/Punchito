@@ -52,6 +52,13 @@ func combat_loop() -> void:
 		await wait_for_player_end_turn()
 
 		await deck.discard_hand()
+		# The player's statuses count down at the end of their turn.
+		var player_ending: Player = get_parent().get_node("Player")
+		player_ending.end_turn()
+		# Enemy Thorns can kill the player during their own turn.
+		if player_ending.player_current_hp <= 0:
+			end_combat("defeat")
+			break
 		# Disabled slots count down once the player's turn is over, so a lock of
 		# N turns blocks exactly the next N player turns.
 		_process_slot_disabled_ticks()
@@ -104,6 +111,14 @@ func combat_loop() -> void:
 		if player_check.player_current_hp <= 0:
 			end_combat("defeat")
 			break
+
+		# The player's Thorns can kill the enemy during its own turn.
+		var enemy_after: Enemy = get_parent().get_node_or_null("Enemy")
+		if enemy_after and enemy_after.is_pending_death():
+			await enemy_after.enemy_die()
+			await _process_chip_victory()
+			end_combat("victory")
+			break
 		
 		
 func start_player_turn() -> void:
@@ -112,11 +127,11 @@ func start_player_turn() -> void:
 	score_manager.reset_turn_executions()
 	AnimationConfig.reset()
 	var player: Player = get_parent().get_node("Player")
-	player.reset_shield()
-	player.tick_statuses()
+	# Pending statuses start, shield resets (unless Fortified), Plating…
+	player.begin_turn()
 	await _process_slot_chip_turn_start()
 	await score_manager.process_turn_start_burn()
-	await deck.draw_cards(5 + player.extra_draw_cards)
+	await deck.draw_cards(5 + player.extra_draw_cards + player.take_next_turn_draw())
 
 
 func _process_slot_chip_turn_start() -> void:
