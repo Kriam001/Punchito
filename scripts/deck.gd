@@ -25,20 +25,12 @@ func _ready() -> void:
 
 func create_deck():
 	cards_in_deck.clear()
-	if GameState.is_initialized():
-		for path in GameState.deck_card_scenes:
-			var card: Card = load(path).instantiate()
-			card.scene_path = path
-			cards_in_deck.append(card)
-	else:
-		# Starting deck of the run's character (GameState.get_deck_paths).
-		var paths: Array[String] = GameState.get_deck_paths()
-		for path in paths:
-			var card: Card = load(path).instantiate()
-			card.scene_path = path
-			cards_in_deck.append(card)
-		# Save the starting deck to GameState so it persists across scene reloads
-		GameState.set_deck(paths)
+	# Save the starting deck to GameState so it persists across scene reloads.
+	if not GameState.is_initialized():
+		GameState.set_deck(GameState.get_deck_paths())
+	# Each card comes with the card chips saved for it (GameState.deck_card_chips).
+	for i in range(GameState.deck_card_scenes.size()):
+		cards_in_deck.append(GameState.instantiate_deck_card(i))
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
 	

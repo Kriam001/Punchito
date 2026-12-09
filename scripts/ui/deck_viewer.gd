@@ -95,13 +95,17 @@ func _ready() -> void:
 
 func _instantiate_deck() -> Array[Card]:
 	var cards: Array[Card] = []
-	var paths: Array = GameState.get_deck_paths() if card_paths == null else card_paths
-	for path in paths:
-		if not ResourceLoader.exists(path):
-			continue
-		var card: Card = load(path).instantiate()
-		card.scene_path = path
-		cards.append(card)
+	if card_paths == null:
+		# The player's deck: each card with its card chips plugged in.
+		for i in range(GameState.get_deck_paths().size()):
+			cards.append(GameState.instantiate_deck_card(i))
+	else:
+		for path in card_paths:
+			if not ResourceLoader.exists(path):
+				continue
+			var card: Card = load(path).instantiate()
+			card.scene_path = path
+			cards.append(card)
 	cards.sort_custom(func(a: Card, b: Card) -> bool:
 		var ta: int = TYPE_ORDER.get(a.card_type, 9)
 		var tb: int = TYPE_ORDER.get(b.card_type, 9)
@@ -204,8 +208,12 @@ func _open_zoom(source: Card) -> void:
 	holder.pivot_offset = big_size / 2.0
 	_zoom_layer.add_child(holder)
 
-	var card: Card = load(source.scene_path).instantiate()
-	card.scene_path = source.scene_path
+	var card: Card
+	if source.deck_index >= 0:
+		card = GameState.instantiate_deck_card(source.deck_index)
+	else:
+		card = load(source.scene_path).instantiate()
+		card.scene_path = source.scene_path
 	card.scale = Vector2(ZOOM_SCALE, ZOOM_SCALE)
 	holder.add_child(card)
 	_make_display_only(card)
