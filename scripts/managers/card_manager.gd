@@ -51,6 +51,7 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/head/ability/mastermind_card.tscn",
 	"res://scenes/cards/accesory/ability/steel_plating_card.tscn",
 	"res://scenes/cards/accesory/ability/spiked_knuckles_card.tscn",
+	"res://scenes/cards/accesory/ability/reactor_core_card.tscn",
 ]
 
 # Scrap cards (Card.CardSubtype.SCRAP): junk that enemies add during a combat.

@@ -178,6 +178,12 @@ func _draw_named(n: String, b: Transform2D) -> bool:
 		"spiked knuckles":
 			IconPainter.burst(self, _x(b, Vector2(0, -4), 1.3), _faded(0.5), 14)
 			IconPainter.fist(self, _x(b, Vector2(0, 2), 1.3), c)
+		"reactor core":
+			IconPainter.energy_ring(self, _x(b, Vector2(0, 0), 1.0), FIRE, 46.0)
+			IconPainter.bolt(self, _x(b, Vector2(-58, -16), 0.5, -0.3), ELECTRIC)
+			IconPainter.bolt(self, _x(b, Vector2(58, 18), 0.5, 0.4), ELECTRIC)
+			IconPainter.gear(self, _x(b, Vector2(0, 2), 1.0, 0.1), c, 10)
+			IconPainter.flame(self, _x(b, Vector2(0, 0), 0.45), FIRE)
 		"rusted scrap":
 			# A heap of rusty junk: bent nuts and a broken gear.
 			var rust := Color(0.8, 0.42, 0.18)
