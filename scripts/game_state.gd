@@ -27,16 +27,32 @@ const MAP_Y_RANGE := Vector2(215, 615)
 const DUMMY_SCENE := "res://scenes/enemies/dummy_bot.tscn"
 const WELDER_SCENE := "res://scenes/enemies/welder.tscn"
 const DRONE_SCENE := "res://scenes/enemies/drone_mk1.tscn"
-# Regular opponents and their display names (shown on the map tooltip).
+const SPIKY_SCENE := "res://scenes/enemies/spiky_bot.tscn"
+const SPARK_SCENE := "res://scenes/enemies/spark_plug.tscn"
+const GLITCH_SCENE := "res://scenes/enemies/glitch_bot.tscn"
+const HACKER_SCENE := "res://scenes/enemies/hacker.tscn"
+# Every opponent and its display name (shown on the map tooltip).
 const ENEMY_NAMES := {
 	DUMMY_SCENE: "Dummy Bot",
 	WELDER_SCENE: "Welder",
 	DRONE_SCENE: "Drone Mk.I",
+	SPIKY_SCENE: "Spiky Bot",
+	SPARK_SCENE: "Spark Plug",
+	GLITCH_SCENE: "Glitch Bot",
+	HACKER_SCENE: "Hacker",
 }
-# Which regular enemies can appear in each map column (the first column is easier).
-const ENEMY_POOL_FIRST := [DUMMY_SCENE, WELDER_SCENE]
-const ENEMY_POOL := [DUMMY_SCENE, WELDER_SCENE, DRONE_SCENE]
-const BOSS_SCENE := "res://scenes/enemies/hacker.tscn"
+# Enemy lists by category (scene paths). The map picks from these:
+# - normal rooms: NORMAL_ENEMIES (only NORMAL_ENEMIES_FIRST in the first column);
+# - "veteran" rooms: VETERAN_ENEMIES (empty until the veterans exist);
+# - the boss node at the end of the map: one of CHAMPION_ENEMIES.
+const NORMAL_ENEMIES_FIRST := [DUMMY_SCENE, SPIKY_SCENE, GLITCH_SCENE]
+const NORMAL_ENEMIES := [DUMMY_SCENE, WELDER_SCENE, DRONE_SCENE, SPIKY_SCENE, SPARK_SCENE, GLITCH_SCENE]
+const VETERAN_ENEMIES := []
+const CHAMPION_ENEMIES := [HACKER_SCENE]
+# Old names still used by the map generator (until the map uses the lists above).
+const ENEMY_POOL_FIRST := NORMAL_ENEMIES_FIRST
+const ENEMY_POOL := NORMAL_ENEMIES
+const BOSS_SCENE := HACKER_SCENE
 
 var map_nodes: Array = []
 var map_current: int = -1          # -1 = not on the map yet (start, left of column 0)
