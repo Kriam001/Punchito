@@ -146,9 +146,13 @@ func set_interaction_enabled(enabled: bool) -> void:
 	card_selection_area.input_pickable = enabled
 
 
-# Strength of the player, Momentum included (Player.strength adds it).
+# Strength of the player, Momentum included (Player.strength adds it), plus the
+# character passive for ATTACK cards of its part (e.g. Punchito: punches +1, kicks -1).
 func get_strength_bonus(p: Player) -> int:
-	return p.strength if p != null else 0
+	var bonus: int = p.strength if p != null else 0
+	if card_subtype == CardSubtype.ATTACK:
+		bonus += GameState.get_attack_bonus(card_type)
+	return bonus
 
 
 # ── Sequence helpers (for cards that look at or change the other slots) ──────

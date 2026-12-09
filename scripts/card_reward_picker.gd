@@ -80,8 +80,7 @@ func _build_ui() -> void:
 	add_child(title)
 
 	# Pick 3 different cards (starter cards excluded); rarer ones show up less often.
-	var pool: Array = CardManager.ALL_CARD_SCENES.filter(
-		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
+	var pool: Array = GameState.get_card_pool()
 	var picks: Array = RarityTable.pick_cards(pool, 3, min_rarity)
 
 	var total_w: int = picks.size() * CARD_W + maxi(picks.size() - 1, 0) * GAP

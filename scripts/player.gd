@@ -64,6 +64,9 @@ func _process(_delta: float) -> void:
 
 
 func set_player_initial_health():
+	# Max HP depends on the run's character (characters.gd).
+	player_initial_hp = GameState.get_player_max_hp()
+	player_max_shield = player_initial_hp
 	player_current_hp = GameState.player_hp if GameState.player_hp > 0 else player_initial_hp
 	player_health_bar.max_value = player_initial_hp
 	player_health_bar.value = player_current_hp

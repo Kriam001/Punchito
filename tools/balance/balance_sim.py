@@ -1,18 +1,27 @@
-"""Monte Carlo of Punchito combats with the starter deck and a brute-force player.
+"""Combat simulator (engine) shared by the per-character balance scripts.
 
-The player picks, each turn, the cards and order (3 slots: NOTHING, ARM, ARM) that
-maximise damage + blocked damage, so this is a *good* player: humans lose a bit more HP.
-"start" uses the starter deck; "mid" adds three common rewards (see MID).
+Monte Carlo of combats with a brute-force player: each turn it picks the cards and
+order in the character's slots that maximise damage + blocked damage, so this is a
+*good* player: humans lose a bit more HP. "start" uses the character's starter deck;
+"mid" adds three common rewards.
 
-    python tools/balance/balance_sim.py        # current enemy numbers
-    python tools/balance/balance_sim.py old    # numbers before the December 2026 rebalance
+Every character is balanced on its own, with its own script (they have different
+HP, slots, passive and cards):
 
-Keep the numbers in enemies() in step with scripts/enemies/*.gd when tuning.
+    python tools/balance/balance_punchito.py
+    python tools/balance/balance_marta.py
+    python tools/balance/balance_miytko.py
+
+    python tools/balance/balance_sim.py        # same as balance_punchito.py
+    python tools/balance/balance_sim.py old    # Punchito without passive, enemies before the December 2026 rebalance
+
+Keep the numbers in enemies() in step with scripts/enemies/*.gd and the characters in
+step with scripts/characters/characters.gd when tuning.
 """
 import itertools, random, sys, statistics as st
 
 ARM, LEG, HEAD = "ARM", "LEG", "HEAD"
-SLOTS = [None, ARM, ARM]
+SLOTS = [None, ARM, ARM]   # Punchito's slots (default for run_sequence)
 # name: (type, damage, shield)
 CARDS = {
     "punch":    (ARM, 3, 0),
@@ -26,12 +35,32 @@ CARDS = {
     # Rusted scrap (Scrap card from enemies): can't be played, only fills the hand.
     "junk":     ("JUNK", 0, 0),
 }
+# How many times a card applies its base damage (the passive counts once per time).
+TIMES = {"multi": 2, "echo": 2}
 STARTER = ["defend"] * 3 + ["punch"] * 3 + ["kick"] * 2 + ["headbutt"] * 2
 MID = STARTER + ["multi", "echo", "scrap"]
 
 
-def card_value(name, slot_type, prev_type):
+class Character:
+    """A playable character, as in scripts/characters/characters.gd.
+    passive: {part: extra damage per hit burst} for attack cards of that part (can be negative).
+    starter / mid: decks for the "start" and "mid" runs. cards: extra card definitions."""
+    def __init__(self, name, hp, slots, passive=None, starter=STARTER, mid=MID, cards=None):
+        self.name, self.hp, self.slots = name, hp, list(slots)
+        self.passive = passive or {}
+        self.starter, self.mid = list(starter), list(mid)
+        if cards:
+            CARDS.update(cards)
+
+
+# Punchito without passive: the player the numbers in BALANCE.md were tuned for before characters.
+LEGACY = Character("Punchito (no passive)", 30, SLOTS)
+
+
+def card_value(name, slot_type, prev_type, passive=None):
     t, d, s = CARDS[name]
+    if d > 0 and passive:
+        d = max(0, d + passive.get(t, 0) * TIMES.get(name, 1))
     bonus = slot_type == t
     if name == "punch" and bonus: d += 2
     if name == "defend" and bonus: s += 2
@@ -44,7 +73,7 @@ def card_value(name, slot_type, prev_type):
     return t, d, s
 
 
-def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, weak=0):
+def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, weak=0, passive=None):
     """cards_in_slots: list (per slot) of card name or None.
     evade: the first attack card misses (0 damage, no combo step).
     thorns: damage the player takes per attack card (shield gained so far stops it).
@@ -59,7 +88,7 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, w
         if c is None:
             continue
         used.append(i)
-        t, d, s = card_value(c, slots[i], prev)
+        t, d, s = card_value(c, slots[i], prev, passive)
         if d > 0 and weak:
             d = (d * 3) // 4          # Weakened: each attack deals 25 % less, rounded down
         shield += s
@@ -90,7 +119,8 @@ class Enemy:
         self.thorns, self.plating = thorns, plating
 
 
-def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
+def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=LEGACY):
+    SLOTS = char.slots            # this character's slots (shadows the module default)
     deck = base[:]
     rng.shuffle(deck)
     discard = []
@@ -142,7 +172,8 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
                     if short and any(slot_types[s_i] == CARDS[c][0] for s_i, c in zip(slots_used, perm)):
                         continue
                     dmg, sh, combo, used, th = run_sequence(seq, enemy.weakness, evade, enemy.thorns,
-                                                            slot_types, weak[0] if weak[1] else 0)
+                                                            slot_types, weak[0] if weak[1] else 0,
+                                                            char.passive)
                     total = dmg + (enemy.combo_dmg if combo else 0)
                     eff = max(0, total - eshield)
                     kill = eff >= ehp
@@ -228,9 +259,9 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
     return False, max_turns, lost
 
 
-def report(enemy, n=3000, hp=30, seed=1, base=STARTER, tag=""):
+def report(enemy, n=3000, hp=30, seed=1, base=STARTER, tag="", char=LEGACY):
     rng = random.Random(seed)
-    res = [simulate(enemy, hp, rng, base=base) for _ in range(n)]
+    res = [simulate(enemy, hp, rng, base=base, char=char) for _ in range(n)]
     wins = [r for r in res if r[0]]
     lost = [r[2] for r in res]
     turns = [r[1] for r in res]
@@ -267,7 +298,17 @@ def enemies(which):
     ]
 
 
+def run(char, which="new", n=3000):
+    """Prints start / mid figures of this character against every enemy."""
+    print(f"== {char.name}: HP {char.hp}, slots {[s or 'NOTHING' for s in char.slots]}, passive {char.passive or 'none'}")
+    for e in enemies(which):
+        report(e, n=n, hp=char.hp, base=char.starter, tag="start", char=char)
+        report(e, n=n, hp=char.hp, base=char.mid, tag="mid", char=char)
+
+
 if __name__ == "__main__":
-    for e in enemies(sys.argv[1] if len(sys.argv) > 1 else "new"):
-        report(e, tag="start")
-        report(e, base=MID, tag="mid")
+    if len(sys.argv) > 1 and sys.argv[1] == "old":
+        run(LEGACY, "old")
+    else:
+        from balance_punchito import PUNCHITO
+        run(PUNCHITO)

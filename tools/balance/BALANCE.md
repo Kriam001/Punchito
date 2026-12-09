@@ -25,6 +25,36 @@ Valor de las cartas iniciales (entre paréntesis, en un slot de su tipo):
 **Un turno normal hace unos 10–14 de daño, o unos 8 de daño + 5 de escudo.**
 El escudo del jugador dura hasta el siguiente ataque enemigo; el del enemigo, hasta su siguiente acción.
 
+## Personajes
+
+Cada personaje se equilibra por separado, con su propio script (vida, slots, pasiva y mazos),
+porque cambian toda la base sobre la que se juega. El motor común es `balance_sim.py`.
+
+    python tools/balance/balance_punchito.py
+    python tools/balance/balance_marta.py
+    python tools/balance/balance_miytko.py
+
+Al cambiar un personaje en `scripts/characters/characters.gd`, cambiar también su script.
+Cuando tenga cartas propias, se definen en su script (`cards=`) y su mazo en `starter=` y `mid=`.
+La pasiva se modela como daño extra por cada ráfaga de golpes de las cartas de ataque de esa parte.
+
+Primera medición (diciembre de 2026), todos con el mazo inicial de Punchito. Vida perdida media
+y victorias con la vida inicial completa, contra veteranos y campeones:
+
+| Enemigo | Punchito sin pasiva (antes) | Punchito | Marta | Miytko |
+|---|---|---|---|---|
+| Hydraulic Press | 10,9 (99 %) | 11,6 (95 %) | 13,5 (77 %) | 9,8 (100 %) |
+| Overclocker | 10,2 (100 %) | 9,5 (100 %) | 17,4 (87 %) | 10,0 (100 %) |
+| Junk Golem | 11,7 (100 %) | 15,8 (100 %) | 16,1 (93 %) | 11,2 (100 %) |
+| Magnet Bot | 9,3 (100 %) | 10,0 (100 %) | 13,7 (100 %) | 8,8 (100 %) |
+| Hacker | 16,0 (98 %) | 18,8 (88 %) | 18,7 (69 %) | 15,2 (100 %) |
+| Foundry Titan | 15,0 (95 %) | 17,8 (81 %) | 18,7 (68 %) | 16,6 (98 %) |
+| Overseer | 14,4 (96 %) | 14,6 (95 %) | 21,3 (62 %) | 14,5 (100 %) |
+
+Lectura: la pasiva de Punchito le perjudica (las patadas a -1 le cuestan los combos con LEG),
+Marta es la más débil (25 de vida y un mazo de puñetazos) y Miytko la más fuerte (35 de vida,
+3 slots HEAD y Headbutt a +2). Es lo esperable mientras compartan mazo.
+
 ## Enemigos
 
 Categorías (listas en `GameState`): **normales** (salas normales), **veteranos** (salas "veteran")

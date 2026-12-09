@@ -21,6 +21,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - **Chips:** `scripts/chips/` y `ShopManager.ALL_CHIP_SCRIPTS`.
   - **Enemigos:** `scripts/enemies/` y `scenes/enemies/`.
   - **Mapa:** `scripts/map/`, `scenes/map.tscn` y los nodos del mapa (tienda, descanso, forja, eventos).
+  - **Personajes:** `scripts/characters/characters.gd` y la pantalla de selección (`scripts/character_select_screen.gd`, `scenes/character_select.tscn`).
   - Si una carta, un chip o un enemigo necesita un estado o un gancho nuevo, no se crea en su sesión: se pide a la sesión de mecánicas.
 - **Cada sesión se queda en su tema.** No edites archivos de otro tema (por ejemplo, la sesión del mapa no toca `scripts/chips/` ni `scripts/enemies/`) salvo que el usuario lo pida expresamente.
 - **Una funcionalidad que cruza temas la hace entera una sola sesión.** Ejemplo: "mejorar chips en una forja" lleva la mejora del chip y el nodo del mapa en la misma rama. Si no está claro qué sesión la hace, pregunta al usuario antes de empezar.
@@ -39,13 +40,13 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Declarar el tipo en los arrays (`var picks: Array = ...`) para evitar errores de inferencia.
   - Para leer la mano, esperar a que termine de robar (unos 2,5 s).
   - Capturas: `root.get_texture().get_image().save_png(ruta)` tras unos cuantos frames.
-- Simulador de balance: `python tools/balance/balance_sim.py [old]`. Las cifras de referencia y las reglas para escalar la dificultad están en `tools/balance/BALANCE.md`.
+- Simulador de balance: un script por personaje, porque cada uno se equilibra por separado: `python tools/balance/balance_punchito.py` (también `balance_marta.py` y `balance_miytko.py`). El motor común es `balance_sim.py` (`balance_sim.py old` = Punchito sin pasiva contra los enemigos antiguos). Al cambiar un personaje en `characters.gd`, cambiar también su script. Las cifras de referencia y las reglas para escalar la dificultad están en `tools/balance/BALANCE.md`.
 - Después de fusionar ramas que añaden clases nuevas (`class_name`), ejecutar `Godot.exe --headless --path . --import` antes de las pruebas. Si no, salen errores falsos de "Could not find type".
 - Versión web instalable: guarda el juego en caché. El `head_include` de `export_presets.cfg` (generado con un script de Python) hace que se actualice y se recargue sola cuando hay un deploy nuevo. Si el usuario no ve un cambio en el móvil, lo primero es sospechar de la caché.
 - Deploy: GitHub Actions (`.github/workflows/deploy-web.yml`). `gh` no está instalado; el estado de un run se consulta con curl a la API de GitHub.
 
 ## Estructura
-- Escena principal: `scenes/map.tscn`.
+- Escena principal: `scenes/map.tscn`. Si `GameState.selected_character` está vacío (partida nueva), el mapa manda a la pantalla de selección de personaje.
 - Autoloads: `Types` (enums compartidos como `CardSlotType` y `SlotUpgrade`), `GameState` (vida, tornillos, mazo, chips, entre combates), `AudioManager`, `OptionsMenu`.
 - Gestores (`scripts/managers/`):
   - `combat_manager`: bucle de turnos.
@@ -65,8 +66,11 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Estilo de los archivos: algunos scripts de carta usan espacios y otros tabuladores. Respetar siempre la indentación del archivo que se edita.
 
 ## Reglas del combate
-- Slots de izquierda a derecha: NOTHING, ARM, ARM. Mano de 5 cartas y 1 GO por turno.
-- Vida del jugador: 30. Se mantiene entre combates y la única cura es el chip Repair Kit.
+- Mano de 5 cartas y 1 GO por turno. La vida se mantiene entre combates; curan el chip Repair Kit y la zona de descanso.
+- **Personajes** (`scripts/characters/characters.gd`, primera iteración): cada uno tiene vida, slots, pasiva, mazo inicial y pool de cartas. Mazo y pool vacíos = los de Punchito. La pasiva suma o resta golpes a las cartas ATTACK de una parte, dentro de `Card.get_strength_bonus()`. Para leer la vida máxima, los slots o el pool se usan `GameState.get_player_max_hp()`, `get_slot_layout()` y `get_card_pool()`, nunca un número fijo.
+  - **Punchito** (por defecto): 30 de vida; slots NOTHING, ARM, ARM; puñetazos +1 y patadas -1.
+  - **Marta:** 25 de vida; slots LEG, LEG, NOTHING; patadas +1 y puñetazos -1.
+  - **Miytko:** 35 de vida; slots HEAD, HEAD, HEAD; ataques de cabeza +2.
 - Debilidad combo: el enemigo tiene una lista de tipos de parte. Hay que jugar cartas de daño de esos tipos en ese orden; el progreso se reinicia en el turno del enemigo y la carta que rompe la cadena puede volver a empezarla. Preferir combos de 2 tipos: los de 3 son muy difíciles con el mazo inicial.
 - Los slots deshabilitados se descuentan al final del turno del jugador. El Hacker los bloquea 2 turnos y su patrón tiene 4 pasos, así que deja respiro antes del siguiente bloqueo.
 - **Recableado** (`SlotUpgrade.REWIRED`, `slot.apply_rewire(turnos)`): el slot cambia temporalmente a ARM, LEG o HEAD, al azar y distinto del suyo, así que el bonus de slot lo activa otra parte. El slot NOTHING no se recablea (`can_rewire()`). Dura 2 turnos del jugador por defecto y se descuenta al final de su turno, como DISABLED; después vuelve a `original_slot_type`. No se acumula: si se reaplica, solo renueva los turnos. El slot muestra su tipo nuevo y una insignia ⟳ con los turnos que le quedan. `is_rewired()` y `end_rewire()` completan la API. El Firewall y la elección del slot los gestiona la acción del enemigo (Magnet Bot, sesión de enemigos).
@@ -153,7 +157,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 ## Pendientes e ideas
 - **Plan de enemigos: hecho y en `main`** (bab1a18): mecánicas (Weakened, Scrap/Rusted scrap, acciones cargadas, recableado), enemigos normales, veteranos y campeones, y el mapa (descanso, veteran, 4 columnas, recompensas, jefe al azar). El usuario lo ha probado en una partida y funciona. Descartado: fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás, resistencia a un tipo y óxido.
 - **Plan de cartas: hecho.** El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed, Predict y Jet thrusters (quizá más adelante, potenciar solo ciertas partes).
-- **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
+- **Bonus de slot de ACCESSORY inalcanzable:** Dumbell lift tiene un bonus de slot que no se puede activar, porque ningún personaje tiene slot ACCESSORY. Solo funciona con el Rainbow Chip. (Head shield sí se activa con Miytko.)
+- **Personajes, siguientes pasos:** mazos iniciales y cartas propias para Marta y Miytko (ahora usan los de Punchito, así que a Marta, con un mazo de puñetazos, le cuesta más), un dibujo propio para cada uno (ahora es el de Punchito teñido) y equilibrarlos con su script de balance (Marta sale floja y Miytko fuerte; la pasiva de Punchito le resta contra los campeones). La pasiva no se ve en el texto de las cartas.
 - **Palabras clave sin usar:** Chain (HEAD) existe pero ninguna carta la usa.
 - **Sprite del Hacker:** usa el dibujo genérico de enemigo. Se le podría hacer uno propio.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
