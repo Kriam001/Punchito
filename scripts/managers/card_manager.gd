@@ -23,6 +23,19 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/leg/attack/echo_kick_card.tscn",
 	"res://scenes/cards/head/attack/headbutt_card.tscn",
 	"res://scenes/cards/accesory/ability/dumbell_lift_card.tscn",
+	"res://scenes/cards/arm/attack/jab_card.tscn",
+	"res://scenes/cards/arm/attack/hook_card.tscn",
+	"res://scenes/cards/arm/attack/uppercut_card.tscn",
+	"res://scenes/cards/arm/ability/guard_up_card.tscn",
+	"res://scenes/cards/leg/attack/knee_strike_card.tscn",
+	"res://scenes/cards/leg/ability/quick_step_card.tscn",
+	"res://scenes/cards/arm/attack/one_two_card.tscn",
+	"res://scenes/cards/arm/attack/piston_punch_card.tscn",
+	"res://scenes/cards/arm/attack/charged_jab_card.tscn",
+	"res://scenes/cards/arm/ability/iron_guard_card.tscn",
+	"res://scenes/cards/leg/ability/echo_step_card.tscn",
+	"res://scenes/cards/accesory/ability/spare_battery_card.tscn",
+	"res://scenes/cards/arm/attack/haymaker_card.tscn",
 ]
 
 @export var basic_punch_attacK_card: PackedScene

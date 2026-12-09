@@ -73,6 +73,13 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - rara: oro
   - mítica: rojo
 - Los chips usan el mismo enum `Card.Rarity` (`var rarity`, asignada en `_init`).
+- **Papel de cada parte:**
+  - ARM: el daño principal. Golpea o protege, con como mucho una palabra clave.
+  - LEG: menos daño. Rompe el escudo del enemigo, da ventajas temporales y ayuda con los combos.
+  - HEAD: el "cerebro". Potencia cartas o slots, planifica y lee al enemigo. Pocas y fuertes.
+  - ACCESORY: ventajas permanentes durante el combate. Pocas y fuertes.
+- Los poderes permanentes llevan **Purge** para que no se acumulen sin límite.
+- Las defensas de LEG van en `scripts/cards/leg/ability/` y `scenes/cards/leg/ability/`.
 
 ## Rareza y economía (`RarityTable`)
 - Probabilidad de aparición: común 80 %, infrecuente 15 %, rara 4 %, mítica 1 %. Si una rareza no tiene objetos en el pool, el resto de probabilidades se reajusta.
@@ -81,9 +88,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Las cartas iniciales nunca salen en recompensas ni en la tienda.
 
 ## Pendientes e ideas
-- **Pocas cartas comunes:** fuera del mazo inicial solo hay dos (Scrap shield y Head shield), así que las recompensas y la tienda casi siempre muestran esas dos más una infrecuente o mejor. Opciones: crear más comunes o permitir cartas iniciales en el pool.
+- **Cartas pendientes (bloque B del plan de cartas):** 17 cartas esperan a la base de mecánicas: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Se descartaron las cartas que usaban Staggered o Exposed.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
-- **Palabras clave sin usar:** Opener, Finisher y Node, y los estados Short-circuit y Chain (de HEAD y ACCESORY), existen en el código pero ninguna carta ni enemigo los usa. Sirven como base para cartas y chips nuevos.
+- **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates y solo cura el Repair Kit. Valorar alguna cura entre combates (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

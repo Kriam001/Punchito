@@ -110,6 +110,23 @@ func _draw_named(n: String, b: Transform2D) -> bool:
 			IconPainter.up_arrow(self, _x(b, Vector2(66, -2), 1.0), AURA)
 			IconPainter.sparkle(self, _x(b, Vector2(30, -30), 0.8), Color.WHITE)
 			IconPainter.dumbbell(self, _x(b, Vector2(0, 8), 1.2, -0.08), c)
+		"uppercut":
+			IconPainter.up_arrow(self, _x(b, Vector2(-54, 6), 1.0), AURA)
+			IconPainter.burst(self, _x(b, Vector2(26, -30), 0.8), c)
+			IconPainter.fist(self, _x(b, Vector2(0, 6), 1.2, -1.2), c)
+		"knee strike":
+			IconPainter.burst(self, _x(b, Vector2(40, -14), 0.85), c)
+			IconPainter.speed_lines(self, _x(b, Vector2(-40, 8), 0.9), c, 3, 36)
+			IconPainter.boot(self, _x(b, Vector2(0, 4), 1.1, -1.1), c)
+		"haymaker":
+			IconPainter.swoosh(self, _x(b, Vector2(-14, 14), 1.15), AURA)
+			IconPainter.burst(self, _x(b, Vector2(44, -6), 1.3), c)
+			IconPainter.fist(self, _x(b, Vector2(4, 0), 1.6), c)
+		"spare battery":
+			IconPainter.aura(self, _x(b, Vector2(0, 2), 1.0), AURA, 40.0)
+			IconPainter.heater_shield(self, _x(b, Vector2(0, 2), 1.2), c, "plus")
+			IconPainter.bolt(self, _x(b, Vector2(-52, -12), 0.55, -0.3), ELECTRIC)
+			IconPainter.bolt(self, _x(b, Vector2(52, 14), 0.55, 0.4), ELECTRIC)
 		_:
 			return false
 	return true
