@@ -109,7 +109,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - HEAD: el "cerebro". Potencia cartas o slots, planifica y lee al enemigo. Pocas y fuertes.
   - ACCESORY: ventajas permanentes durante el combate. Pocas y fuertes.
 - Los poderes permanentes llevan **Purge** para que no se acumulen sin límite.
-- Las defensas de LEG van en `scripts/cards/leg/ability/` y `scenes/cards/leg/ability/`.
+- Las cartas ABILITY de LEG van en `scripts/cards/leg/ability/` y `scenes/cards/leg/ability/`.
+- Weakened al enemigo: Low kick da Weakened 2 durante 2 turnos (un ataque normal hace 10–12; −1 apenas se nota).
 
 ## Mapa y nodos (`game_state.gd`, `scripts/map/`)
 - El mapa tiene 6 columnas: la de inicio, 4 intermedias y la del jefe (`MAP_COLUMNS`).
@@ -154,9 +155,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Enemigos: rediseño de los enemigos, acciones concretas y listas por categoría en `game_state.gd`.
   - Mapa: nodo "veteran" (no "elite"), Zona de descanso que cura el 50 %, columnas a 4 y pantalla de recompensas.
   - Descartado: dos fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás y resistencia a un tipo. Los nombres van en inglés.
-- **Cartas pendientes de decisión:** Jet thrusters (ACC, infrecuente, Power) y Reactor core (ACC, mítica, Power). Falta elegir entre pedir a Mecánicas un bonus de daño por parte y un estado de Strength al empezar cada turno, o simplificarlas (Jet thrusters: Momentum 2, Chain (LEG) Momentum 4; Reactor core: +3 de Strength con Purge). Low kick con Weakened al enemigo, sin decidir. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed y Predict.
+- **Reactor core** (ACC, mítica, Power, Purge): +1 de Strength al empezar cada turno con el estado Fury de Mecánicas. Se hace cuando Fury esté en `main`. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed, Predict y Jet thrusters.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
-- **Palabras clave sin usar:** Chain (HEAD) existe pero ninguna carta la usa. Weakened todavía no lo usa ninguna carta.
+- **Palabras clave sin usar:** Chain (HEAD) existe pero ninguna carta la usa.
 - **Sprite del Hacker:** usa el dibujo genérico de enemigo. Se le podría hacer uno propio.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

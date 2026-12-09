@@ -39,6 +39,7 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/arm/ability/steel_wall_card.tscn",
 	"res://scenes/cards/arm/attack/titan_fist_card.tscn",
 	"res://scenes/cards/leg/attack/sweep_card.tscn",
+	"res://scenes/cards/leg/attack/low_kick_card.tscn",
 	"res://scenes/cards/leg/ability/sidestep_card.tscn",
 	"res://scenes/cards/leg/ability/springboard_card.tscn",
 	"res://scenes/cards/leg/attack/tornado_kick_card.tscn",
