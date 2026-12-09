@@ -23,6 +23,8 @@ CARDS = {
     "multi":    (ARM, 6, 0),     # Punches 3 times twice (+1 per burst in ARM)
     "echo":     (LEG, 6, 0),     # Kicks 3, Echo repeats it
     "scrap":    (HEAD, 0, 5),    # Grants 5 shield
+    # Rusted scrap (Scrap card from enemies): can't be played, only fills the hand.
+    "junk":     ("JUNK", 0, 0),
 }
 STARTER = ["defend"] * 3 + ["punch"] * 3 + ["kick"] * 2 + ["headbutt"] * 2
 MID = STARTER + ["multi", "echo", "scrap"]
@@ -42,7 +44,7 @@ def card_value(name, slot_type, prev_type):
     return t, d, s
 
 
-def run_sequence(cards_in_slots, weakness, evade=False, thorns=0):
+def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, weak=0):
     """cards_in_slots: list (per slot) of card name or None.
     evade: the first attack card misses (0 damage, no combo step).
     thorns: damage the player takes per attack card (shield gained so far stops it).
@@ -57,7 +59,9 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0):
         if c is None:
             continue
         used.append(i)
-        t, d, s = card_value(c, SLOTS[i], prev)
+        t, d, s = card_value(c, slots[i], prev)
+        if d > 0 and weak:
+            d = max(0, d - weak)      # Weakened: one hit less per stack (starter cards hit once)
         shield += s
         if d > 0 and evade:
             evade = False
@@ -80,10 +84,10 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0):
 
 
 class Enemy:
-    def __init__(self, name, hp, pattern, weakness, combo_dmg, intro=(), thorns=0):
+    def __init__(self, name, hp, pattern, weakness, combo_dmg, intro=(), thorns=0, plating=0):
         self.name, self.max_hp, self.pattern = name, hp, pattern
         self.weakness, self.combo_dmg, self.intro = weakness, combo_dmg, list(intro)
-        self.thorns = thorns
+        self.thorns, self.plating = thorns, plating
 
 
 def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
@@ -95,7 +99,18 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
     disabled = [0, 0, 0]          # player turns left
     evade = False                 # enemy: the next attack card misses
     short = False                 # player: cards can't go in a slot of their own type this turn
-    actions = enemy.intro + enemy.pattern * 100
+    weak = [0, 0]                 # player Weakened: (stacks, turns left)
+    rewired = [0, 0, 0]           # player turns left
+    slot_types = SLOTS[:]
+    momentum = 0                  # enemy: + damage on its next attack
+    fortified = False             # enemy keeps its shield at its next action
+    plating = enemy.plating
+    actions = []
+    for a in enemy.intro + enemy.pattern * 100:
+        if a[0] == "charge":      # one turn charging, the hit on the next
+            actions += [("charging", a[1]), ("chargehit", a[1])]
+        else:
+            actions.append(a)
     ai = 0
     lost = 0
     for turn in range(1, max_turns + 1):
@@ -114,18 +129,20 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
             if deck:
                 hand.append(deck.pop())
         nxt = actions[ai]
-        incoming = nxt[1] if nxt[0] == "atk" else 0
+        incoming = nxt[1] + momentum if nxt[0] in ("atk", "chargehit") else 0
         best = None
         free_slots = [i for i in range(3) if not disabled[i]]
-        for k in range(0, len(free_slots) + 1):
+        playable = [c for c in hand if c != "junk"]
+        for k in range(0, min(len(free_slots), len(playable)) + 1):
             for slots_used in itertools.combinations(free_slots, k):
-                for perm in set(itertools.permutations(hand, k)):
+                for perm in set(itertools.permutations(playable, k)):
                     seq = [None] * 3
                     for s_i, c in zip(slots_used, perm):
                         seq[s_i] = c
-                    if short and any(SLOTS[s_i] == CARDS[c][0] for s_i, c in zip(slots_used, perm)):
+                    if short and any(slot_types[s_i] == CARDS[c][0] for s_i, c in zip(slots_used, perm)):
                         continue
-                    dmg, sh, combo, used, th = run_sequence(seq, enemy.weakness, evade, enemy.thorns)
+                    dmg, sh, combo, used, th = run_sequence(seq, enemy.weakness, evade, enemy.thorns,
+                                                            slot_types, weak[0] if weak[1] else 0)
                     total = dmg + (enemy.combo_dmg if combo else 0)
                     eff = max(0, total - eshield)
                     kill = eff >= ehp
@@ -142,6 +159,15 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
         if any(CARDS[c][1] > 0 for c in seq if c):
             evade = False
         short = False
+        if combo and actions[ai][0] == "chargehit":
+            ai += 1               # the combo interrupts the charge: the pattern moves on
+        if weak[1]:
+            weak[1] -= 1
+        for i in range(3):
+            if rewired[i]:
+                rewired[i] -= 1
+                if not rewired[i]:
+                    slot_types[i] = SLOTS[i]
         played = [c for c in seq if c]
         for c in played:
             hand.remove(c)
@@ -162,11 +188,15 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
         disabled = [max(0, d - 1) for d in disabled]
         kind, val = actions[ai]
         ai += 1
-        eshield = 0
-        if kind == "atk":
-            d = max(0, val - sh); hp -= d; lost += d
+        if not fortified:
+            eshield = 0
+        fortified = False
+        eshield += plating
+        if kind in ("atk", "chargehit"):
+            d = max(0, val + momentum - sh); hp -= d; lost += d
+            momentum = 0
         elif kind == "def":
-            eshield = val
+            eshield += val
         elif kind == "burn":
             burns[rng.randrange(3)] += val
         elif kind == "disable":
@@ -175,6 +205,20 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
             ehp = min(enemy.max_hp, ehp + val)
         elif kind == "evade":
             evade = True
+        elif kind == "deffort":
+            eshield += val; fortified = True
+        elif kind == "momentum":
+            momentum = val
+        elif kind == "weaken":
+            weak = [val, 2]
+        elif kind == "junk":
+            discard += ["junk"] * val
+        elif kind == "rewire":
+            cands = [i for i in range(3) if SLOTS[i] and not rewired[i]] or [i for i in range(3) if SLOTS[i]]
+            i = rng.choice(cands)
+            if not rewired[i]:
+                slot_types[i] = rng.choice([t for t in (ARM, LEG, HEAD) if t != SLOTS[i]])
+            rewired[i] = 2
         elif kind == "short":
             short = True
         if hp <= 0:
@@ -208,6 +252,12 @@ def enemies(which):
         Enemy("Spiky Bot", 28, [("atk", 4), ("atk", 5), ("def", 5)], [HEAD, ARM], 6, thorns=1),
         Enemy("Spark Plug", 32, [("atk", 7), ("short", 0), ("atk", 8)], [ARM, HEAD], 6),
         Enemy("Glitch Bot", 30, [("atk", 8), ("evade", 0), ("atk", 8)], [LEG, HEAD], 6),
+        # Veterans
+        Enemy("Hyd. Press", 55, [("atk", 9), ("charge", 22), ("def", 8)], [ARM, LEG], 10, plating=3),
+        Enemy("Overclock", 56, [("atk", 10), ("momentum", 4), ("atk", 12), ("weaken", 1)], [HEAD, ARM], 10),
+        Enemy("Junk Golem", 58, [("atk", 11), ("junk", 2), ("atk", 12), ("deffort", 10), ("heal", 6)], [LEG, HEAD], 10),
+        Enemy("Magnet Bot", 50, [("rewire", 0), ("atk", 11), ("atk", 11), ("def", 8)], [ARM, ARM], 10),
+        # Champions
         Enemy("Hacker", 70, [("disable", 2), ("atk", 13), ("def", 12)], [HEAD, LEG], 10),
     ]
 

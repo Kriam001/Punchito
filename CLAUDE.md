@@ -59,6 +59,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Enemigos: `scripts/enemies/*.gd`, con `intro_pattern` y `loop_pattern` de `EnemyAction` (`scripts/enemies/enemy_actions/`).
   - Categorías: normales, veteranos y campeones (el jefe). Las listas son `NORMAL_ENEMIES`, `NORMAL_ENEMIES_FIRST` (primera columna), `VETERAN_ENEMIES` y `CHAMPION_ENEMIES`, en `game_state.gd`. Hay que añadir cada enemigo nuevo a su lista y a `ENEMY_NAMES`.
   - `EnemyApplyStatusAction.new(func(): return XStatus.new(...), en_jugador)` da un estado al propio enemigo o al jugador. Para que el enemigo empiece el combate con un estado, se añade en su `_ready()`, después de `super._ready()` (Spiky Bot).
+  - Otras acciones: `EnemyChargedAction.new(accion)` (cargada), `EnemyAddCardAction.new(ruta, n)` (mete cartas, como Rusted scrap, en el descarte), `EnemyRewireAction.new(turnos)` (recablea un slot) y `EnemyMultiAction.new([a, b])` (varias acciones en el mismo turno, como Defensa + Fortified).
+  - Momentum en un enemigo: se da con duración 2 en el turno anterior al ataque, así la intención ya muestra el daño aumentado (Overclocker).
   - Sprites: `sprites/Punchito_<enemigo>.png` (235×287), dibujados con trazo de rotulador sobre fondo blanco.
 - Estilo de los archivos: algunos scripts de carta usan espacios y otros tabuladores. Respetar siempre la indentación del archivo que se edita.
 
@@ -119,7 +121,6 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Tienda y descanso: un 15 % de probabilidad cada uno en las columnas intermedias (nunca en la primera), y al menos uno de cada por mapa.
 - Veteranos: entre 1 y 2 por mapa, solo en las 2 últimas columnas intermedias y nunca 2 en la misma columna.
   - No importa que todos los caminos pasen por un veterano: lo decidió el usuario.
-  - Mientras no esté en `main` la lista `VETERAN_ENEMIES` de la sesión de Enemigos, un veterano usa un enemigo normal.
   - Cuando lleguen sus listas (`NORMAL_ENEMIES_FIRST`, `NORMAL_ENEMIES`, `VETERAN_ENEMIES` y `CHAMPION_ENEMIES`), hay que conectarlas en `_assign_enemies()` y en el jefe. El nodo boss elige un campeón al azar, así que el título "Road to the Hacker" y el tooltip del jefe deben usar el nombre del campeón.
 - Zona de descanso (`scenes/rest.tscn`): cura el 50 % de la vida máxima (`REST_HEAL_PERCENT`), sin pasar del máximo.
   - `GameState.PLAYER_MAX_HP` (30) debe coincidir con `player_initial_hp` de `player.gd`.
@@ -153,7 +154,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - **Cartas pendientes (bloque B del plan de cartas):** 17 cartas que dependían de la base de mecánicas, que ya está en `main`. Están sin implementar a la espera de que el usuario lo pida: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Las 7 que usaban Staggered o Exposed (Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook) se quitaron del plan sin rediseñarlas, por decisión del usuario.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
 - **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía en cartas los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns, Weakened) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
-- **Enemigos pendientes** (plan en las notas compartidas, `enemigos-plan-v2.md`): Rust Crawler, los veteranos (Hydraulic Press, Overclocker, Junk Golem, Magnet Bot) y los campeones (Hacker más fuerte, Foundry Titan, Overseer). Weakened, Rusted scrap, el recableado y las acciones cargadas ya están en `main`. Los campeones tienen una sola fase. El óxido de slot se descartó.
+- **Enemigos pendientes** (plan en las notas compartidas, `enemigos-plan-v2.md`): Rust Crawler (normal) y los campeones (Hacker más fuerte, Foundry Titan, Overseer). Los campeones tienen una sola fase. El óxido de slot se descartó.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.
