@@ -57,6 +57,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - `scripts/chips/slot_chips/` (se equipan en un slot) y `scripts/chips/player_chips/` (pasivos).
   - Hay que registrar cada chip en `ShopManager.ALL_CHIP_SCRIPTS`.
 - Enemigos: `scripts/enemies/*.gd`, con `intro_pattern` y `loop_pattern` de `EnemyAction` (`scripts/enemies/enemy_actions/`).
+  - Categorías: normales, veteranos y campeones (el jefe). Las listas son `NORMAL_ENEMIES`, `NORMAL_ENEMIES_FIRST` (primera columna), `VETERAN_ENEMIES` y `CHAMPION_ENEMIES`, en `game_state.gd`. Hay que añadir cada enemigo nuevo a su lista y a `ENEMY_NAMES`.
+  - `EnemyApplyStatusAction.new(func(): return XStatus.new(...), en_jugador)` da un estado al propio enemigo o al jugador. Para que el enemigo empiece el combate con un estado, se añade en su `_ready()`, después de `super._ready()` (Spiky Bot).
+  - Sprites: `sprites/Punchito_<enemigo>.png` (235×287), dibujados con trazo de rotulador sobre fondo blanco.
 - Estilo de los archivos: algunos scripts de carta usan espacios y otros tabuladores. Respetar siempre la indentación del archivo que se edita.
 
 ## Reglas del combate
@@ -109,7 +112,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - **Cartas pendientes (bloque B del plan de cartas):** 17 cartas que dependían de la base de mecánicas, que ya está en `main`. Están sin implementar a la espera de que el usuario lo pida: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Las 7 que usaban Staggered o Exposed (Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook) se quitaron del plan sin rediseñarlas, por decisión del usuario.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
 - **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
-- **Acción de enemigo para aplicar estados** (`EnemyApplyStatusAction`): no existe todavía. La haría la sesión de enemigos sobre esta base.
+- **Enemigos pendientes** (plan en las notas compartidas, `enemigos-plan-v2.md`): Rust Crawler, los veteranos (Hydraulic Press, Overclocker, Junk Golem, Magnet Bot) y los campeones (Hacker más fuerte, Foundry Titan, Overseer). Esperan a que lleguen a `main` Weakened, Rusted scrap, el recableado y las acciones cargadas. Los campeones tienen una sola fase. El óxido de slot se descartó.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates y solo cura el Repair Kit. Valorar alguna cura entre combates (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

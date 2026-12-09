@@ -42,20 +42,32 @@ def card_value(name, slot_type, prev_type):
     return t, d, s
 
 
-def run_sequence(cards_in_slots, weakness):
-    """cards_in_slots: list (per slot) of card name or None. Returns dmg, shield, combo, used_slots."""
+def run_sequence(cards_in_slots, weakness, evade=False, thorns=0):
+    """cards_in_slots: list (per slot) of card name or None.
+    evade: the first attack card misses (0 damage, no combo step).
+    thorns: damage the player takes per attack card (shield gained so far stops it).
+    Returns dmg, shield, combo, used_slots, thorns_taken."""
     dmg = shield = 0
     prog = 0
     combo = False
     prev = None
     used = []
+    taken = 0
     for i, c in enumerate(cards_in_slots):
         if c is None:
             continue
         used.append(i)
         t, d, s = card_value(c, SLOTS[i], prev)
-        dmg += d
         shield += s
+        if d > 0 and evade:
+            evade = False
+            prev = t
+            continue
+        if d > 0 and thorns:
+            blocked = min(shield, thorns)
+            shield -= blocked
+            taken += thorns - blocked
+        dmg += d
         if d > 0 and weakness and not combo:
             if t == weakness[prog]:
                 prog += 1
@@ -64,13 +76,14 @@ def run_sequence(cards_in_slots, weakness):
             if prog == len(weakness):
                 combo = True
         prev = t
-    return dmg, shield, combo, used
+    return dmg, shield, combo, used, taken
 
 
 class Enemy:
-    def __init__(self, name, hp, pattern, weakness, combo_dmg, intro=()):
+    def __init__(self, name, hp, pattern, weakness, combo_dmg, intro=(), thorns=0):
         self.name, self.max_hp, self.pattern = name, hp, pattern
         self.weakness, self.combo_dmg, self.intro = weakness, combo_dmg, list(intro)
+        self.thorns = thorns
 
 
 def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
@@ -80,6 +93,8 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
     hp, ehp, eshield = player_hp, enemy.max_hp, 0
     burns = [0, 0, 0]
     disabled = [0, 0, 0]          # player turns left
+    evade = False                 # enemy: the next attack card misses
+    short = False                 # player: cards can't go in a slot of their own type this turn
     actions = enemy.intro + enemy.pattern * 100
     ai = 0
     lost = 0
@@ -108,17 +123,25 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
                     seq = [None] * 3
                     for s_i, c in zip(slots_used, perm):
                         seq[s_i] = c
-                    dmg, sh, combo, used = run_sequence(seq, enemy.weakness)
+                    if short and any(SLOTS[s_i] == CARDS[c][0] for s_i, c in zip(slots_used, perm)):
+                        continue
+                    dmg, sh, combo, used, th = run_sequence(seq, enemy.weakness, evade, enemy.thorns)
                     total = dmg + (enemy.combo_dmg if combo else 0)
                     eff = max(0, total - eshield)
                     kill = eff >= ehp
                     blocked = min(sh, incoming)
                     # burn left on a used slot keeps hurting next turn
                     burn_cost = sum(burns[i] for i in used)
-                    score = (1000 if kill else 0) + eff + 1.1 * blocked - 0.9 * burn_cost
+                    score = (1000 if kill else 0) + eff + 1.1 * blocked - 0.9 * burn_cost - th
                     if best is None or score > best[0]:
-                        best = (score, seq, total, sh, combo, used)
-        _, seq, total, sh, combo, used = best
+                        best = (score, seq, total, sh, combo, used, th)
+        _, seq, total, sh, combo, used, th = best
+        hp -= th; lost += th
+        if hp <= 0:
+            return False, turn, lost
+        if any(CARDS[c][1] > 0 for c in seq if c):
+            evade = False
+        short = False
         played = [c for c in seq if c]
         for c in played:
             hand.remove(c)
@@ -150,6 +173,10 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
             disabled[rng.randrange(3)] = val
         elif kind == "heal":
             ehp = min(enemy.max_hp, ehp + val)
+        elif kind == "evade":
+            evade = True
+        elif kind == "short":
+            short = True
         if hp <= 0:
             return False, turn, lost
     return False, max_turns, lost
@@ -176,8 +203,11 @@ def enemies(which):
         ]
     return [
         Enemy("Dummy Bot", 34, [("atk", 6), ("def", 5), ("atk", 7)], [ARM, ARM], 6),
-        Enemy("Welder", 38, [("burn", 2), ("atk", 7), ("atk", 9)], [HEAD, LEG, ARM], 10),
+        Enemy("Welder", 38, [("burn", 2), ("atk", 7), ("atk", 9)], [LEG, ARM], 6),
         Enemy("Drone Mk.I", 32, [("atk", 8), ("atk", 9), ("def", 10)], [ARM, LEG], 6),
+        Enemy("Spiky Bot", 28, [("atk", 4), ("atk", 5), ("def", 5)], [HEAD, ARM], 6, thorns=1),
+        Enemy("Spark Plug", 32, [("atk", 7), ("short", 0), ("atk", 8)], [ARM, HEAD], 6),
+        Enemy("Glitch Bot", 30, [("atk", 8), ("evade", 0), ("atk", 8)], [LEG, HEAD], 6),
         Enemy("Hacker", 70, [("disable", 2), ("atk", 13), ("def", 12)], [HEAD, LEG], 10),
     ]
 

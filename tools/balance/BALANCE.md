@@ -27,12 +27,20 @@ El escudo del jugador dura hasta el siguiente ataque enemigo; el del enemigo, ha
 
 ## Enemigos
 
-| Enemigo | Vida | Patrón (se repite) | Debilidad | Bonus del combo |
-|---|---|---|---|---|
-| Dummy Bot | 34 | Ataque 6 → Defensa 5 → Ataque 7 | ARM → ARM | +6 daño |
-| Welder | 38 | Quemar 2 → Ataque 7 → Ataque 9 | HEAD → LEG → ARM | +10 daño y apaga las quemaduras |
-| Drone Mk.I | 32 | Ataque 8 → Ataque 9 → Defensa 10 | ARM → LEG | +6 daño |
-| **Hacker** (jefe) | 70 | Bloquear slot 2 turnos → Ataque 13 → Defensa 12 | HEAD → LEG | +10 daño y desbloquea los slots |
+Categorías (listas en `GameState`): **normales** (salas normales), **veteranos** (salas "veteran", aún sin enemigos)
+y **campeones** (el jefe del final del mapa).
+
+| Enemigo | Categoría | Vida | Patrón (se repite) | Debilidad | Bonus del combo |
+|---|---|---|---|---|---|
+| Dummy Bot | Normal | 34 | Ataque 6 → Defensa 5 → Ataque 7 | ARM → ARM | +6 daño |
+| Welder | Normal | 38 | Quemar 2 → Ataque 7 → Ataque 9 | LEG → ARM | +6 daño y apaga las quemaduras |
+| Drone Mk.I | Normal | 32 | Ataque 8 → Ataque 9 → Defensa 10 | ARM → LEG | +6 daño |
+| Spiky Bot | Normal | 28 | Thorns 1 todo el combate; Ataque 4 → Ataque 5 → Defensa 5 | HEAD → ARM | +6 daño |
+| Spark Plug | Normal | 32 | Ataque 7 → Short-circuit al jugador → Ataque 8 | ARM → HEAD | +6 daño |
+| Glitch Bot | Normal | 30 | Ataque 8 → Evade → Ataque 8 | LEG → HEAD | +6 daño |
+| **Hacker** | Campeón | 70 | Bloquear slot 2 turnos → Ataque 13 → Defensa 12 | HEAD → LEG | +10 daño y desbloquea los slots |
+
+En la primera columna del mapa solo salen Dummy Bot, Spiky Bot y Glitch Bot.
 
 La debilidad se cumple con cartas **que hacen daño** jugadas seguidas en ese orden
 (una carta de otro tipo en medio rompe la cadena, pero puede volver a empezarla).
@@ -42,9 +50,12 @@ La debilidad se cumple con cartas **que hacen daño** jugadas seguidas en ese or
 | Enemigo | Mazo inicial | Mazo de mitad de partida* | Turnos |
 |---|---|---|---|
 | Dummy Bot | 2.9 | 2.6 | ~3 |
-| Welder | 6.1 | 5.1 | ~3 |
+| Welder | 5.4 | 3.7 | ~3 |
 | Drone Mk.I | 7.6 | 5.9 | ~2.5 |
-| Hacker | 17.9 | 15.9 | ~6 |
+| Spiky Bot | 4.7 | 4.2 | ~2.5 |
+| Spark Plug | 3.3 | 3.3 | ~3 |
+| Glitch Bot | 3.1 | 3.8 | ~3 |
+| Hacker | 18.1 | 15.8 | ~6 |
 
 \* Mazo inicial + Multiple punch + Echo kick + Scrap shield.
 
@@ -56,6 +67,8 @@ Contra el Hacker llegando con 20 de vida, el jugador perfecto gana el 70 % de la
   13 obliga a defenderse o a perder casi la mitad de la vida.
 - **Vida del enemigo:** cada ~12 de vida es un turno más de combate (= una acción enemiga más).
 - **Defensa enemiga:** una defensa de 10–12 se come casi un turno entero de daño del jugador.
+- **Normales:** 3–6 de vida perdida. Si el enemigo gasta un turno en un estado (Evade, Short-circuit…), conviene que ataque primero:
+  empezar por el estado le regala al jugador un turno gratis y el combate sale demasiado fácil.
 - **Debilidad:** 2 tipos sale en ~50–70 % de las manos; 3 tipos en ~50 % y solo con los 3 slots libres.
   Premio típico: +6 en enemigos normales, +10 en los difíciles.
 - **Presupuesto de una partida:** 3–4 combates + jefe, y la vida no se recupera. Con estos números un
