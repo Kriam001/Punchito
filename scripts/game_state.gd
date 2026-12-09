@@ -269,8 +269,10 @@ func _assign_enemies() -> void:
 	for node in map_nodes:
 		if node.type != "combat" and node.type != "veteran":
 			continue
-		# TODO: veterans will use the Enemies session's VETERAN_ENEMIES list once it is in main.
 		var pool: Array = (ENEMY_POOL_FIRST if node.col == 0 else ENEMY_POOL).duplicate()
+		# Veteran rooms use VETERAN_ENEMIES; while it is empty they fall back to normal enemies.
+		if node.type == "veteran" and not VETERAN_ENEMIES.is_empty():
+			pool = VETERAN_ENEMIES.duplicate()
 		var used: Array = used_in_col.get(node.col, [])
 		var fresh := pool.filter(func(p): return not used.has(p))
 		if not fresh.is_empty():
@@ -320,7 +322,7 @@ func enter_map_node(id: int) -> void:
 	current_node_type = node.type
 	is_boss_fight = node.type == "boss"
 	if is_boss_fight:
-		current_enemy_scene = BOSS_SCENE
+		current_enemy_scene = CHAMPION_ENEMIES[randi() % CHAMPION_ENEMIES.size()]
 	else:
 		var enemy_scene: String = node.get("enemy", "")
 		current_enemy_scene = enemy_scene if not enemy_scene.is_empty() else DUMMY_SCENE
