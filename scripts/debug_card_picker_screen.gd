@@ -12,6 +12,8 @@ const COLS := 6
 const VIEWPORT_W := 1280
 const VIEWPORT_H := 720
 
+var _scroll_at_press := 0
+
 
 func _ready() -> void:
 	layer = 30
@@ -90,8 +92,14 @@ func _build_ui() -> void:
 		btn.flat = true
 		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		# PASS lets a finger drag that starts on a card reach the ScrollContainer (scroll on mobile).
+		btn.mouse_filter = Control.MOUSE_FILTER_PASS
 		var path_capture: String = scene_path
-		btn.pressed.connect(func(): _on_card_chosen(path_capture))
+		# A finger drag that scrolled the list is not a pick.
+		btn.button_down.connect(func(): _scroll_at_press = scroll.scroll_vertical)
+		btn.pressed.connect(func():
+			if absi(scroll.scroll_vertical - _scroll_at_press) <= 8:
+				_on_card_chosen(path_capture))
 		cell.add_child(btn)
 
 
