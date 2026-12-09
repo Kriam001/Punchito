@@ -4,7 +4,7 @@ class_name Card
 # Card layout (scenes/cards/card.tscn, 176×240, CardRoot centred at 88,120), top to bottom:
 #   CardFrame        Panel built in code: rounded border + background   → rarity
 #   CardNameBox      name                                               → rarity
-#   CardTypeBadge    built in code: Attack/Defense/Power symbol         → ring in rarity
+#   CardTypeBadge    built in code: Attack/Ability/Power symbol         → ring in rarity
 #   CardArtBox       animated backdrop (card_art shader)                → rarity
 #     └ CardArtIcon  illustration drawn in code (scripts/art)           → body part colour
 #   CardTypeBox      "Arm Attack" line                                  → rarity
@@ -48,7 +48,7 @@ var is_unplayable: bool = false    # Can't be placed in any slot (Scrap cards); 
 # Kind of card, shown as a symbol under the name (see CardTypeBadge).
 # SCRAP: junk that hinders the player (Rusted scrap…). Enemies put it in the deck
 # with Deck.add_card_to_combat(); it never shows up in rewards or the shop.
-enum CardSubtype {ATTACK, DEFENSE, POWER, SCRAP}
+enum CardSubtype {ATTACK, ABILITY, POWER, SCRAP}  # ABILITY: temporary effects. POWER: permanent for the combat (with Purge).
 var card_subtype: CardSubtype = CardSubtype.ATTACK
 # Rarity sets the colours of the card itself (see CardStyle.RARITY_PALETTES).
 enum Rarity {COMMON, UNCOMMON, RARE, MYTHIC}
@@ -474,7 +474,7 @@ func _build_card_visuals() -> void:
 	_art_icon.size = card_art_box.size
 	card_art_box.add_child(_art_icon)
 
-	# Attack / Defense / Power symbol centred just under the name, over the top of the art.
+	# Attack / Ability / Power symbol centred just under the name, over the top of the art.
 	_type_badge = CardTypeBadge.new()
 	_type_badge.name = "CardTypeBadge"
 	_type_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE

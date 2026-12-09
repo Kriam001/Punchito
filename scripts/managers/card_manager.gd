@@ -36,6 +36,20 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/leg/ability/echo_step_card.tscn",
 	"res://scenes/cards/accesory/ability/spare_battery_card.tscn",
 	"res://scenes/cards/arm/attack/haymaker_card.tscn",
+	"res://scenes/cards/arm/ability/steel_wall_card.tscn",
+	"res://scenes/cards/arm/attack/titan_fist_card.tscn",
+	"res://scenes/cards/leg/attack/sweep_card.tscn",
+	"res://scenes/cards/leg/ability/sidestep_card.tscn",
+	"res://scenes/cards/leg/ability/springboard_card.tscn",
+	"res://scenes/cards/leg/attack/tornado_kick_card.tscn",
+	"res://scenes/cards/leg/ability/phantom_step_card.tscn",
+	"res://scenes/cards/head/ability/battle_plan_card.tscn",
+	"res://scenes/cards/head/ability/analyze_card.tscn",
+	"res://scenes/cards/head/ability/reboot_card.tscn",
+	"res://scenes/cards/head/ability/overclock_card.tscn",
+	"res://scenes/cards/head/ability/mastermind_card.tscn",
+	"res://scenes/cards/accesory/ability/steel_plating_card.tscn",
+	"res://scenes/cards/accesory/ability/spiked_knuckles_card.tscn",
 ]
 
 # Scrap cards (Card.CardSubtype.SCRAP): junk that enemies add during a combat.

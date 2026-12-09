@@ -93,7 +93,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 ## Diseño de la carta (`scripts/cards/card.gd`, ver el comentario de cabecera)
 - Nodos: CardFrame, CardNameBox, CardTypeBadge, CardArtBox (con CardArtIcon), CardTypeBox, CardEffectBox, CardSlotBonusBox.
 - **La parte** (ARM, LEG, HEAD, ACCESORY) solo colorea la ilustración: `CardStyle.part_color`.
-- **El subtipo** (`CardSubtype`: ATTACK, DEFENSE, POWER, SCRAP) se muestra con el símbolo bajo el nombre (`scripts/art/card_type_badge.gd`). SCRAP lleva un tornillo doblado.
+- **El subtipo** (`CardSubtype`: ATTACK, ABILITY, POWER, SCRAP) se muestra con el símbolo bajo el nombre (`scripts/art/card_type_badge.gd`): espada, reloj de arena, flecha hacia arriba y tornillo doblado.
+  - **ABILITY** (antes DEFENSE): efectos temporales (escudo, Momentum, Evade, robar, potenciar…).
+  - **POWER:** solo efectos permanentes durante el combate, y llevan Purge.
 - **Cartas Scrap:** chatarra que fastidia al jugador; la meten los enemigos con `deck.add_card_to_combat`. Van en `scripts/cards/scrap/` y `scenes/cards/scrap/`, y se registran en `CardManager.SCRAP_CARD_SCENES`, nunca en `ALL_CARD_SCENES`. Así no salen en recompensas ni en la tienda, pero sí en la lista de debug. Con `is_unplayable = true` ningún slot acepta la carta (palabra clave Unplayable). De momento solo existe **Rusted scrap**: no se puede jugar y solo ocupa hueco.
 - **La rareza** (`Card.Rarity`: COMMON, UNCOMMON, RARE, MYTHIC) colorea la carta entera (bordes, cajas, marco y fondo) con `CardStyle.RARITY_PALETTES`:
   - común: gris/blanco
@@ -152,10 +154,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Enemigos: rediseño de los enemigos, acciones concretas y listas por categoría en `game_state.gd`.
   - Mapa: nodo "veteran" (no "elite"), Zona de descanso que cura el 50 %, columnas a 4 y pantalla de recompensas.
   - Descartado: dos fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás y resistencia a un tipo. Los nombres van en inglés.
-- **Cartas pendientes (bloque B del plan de cartas):** 17 cartas que dependían de la base de mecánicas, que ya está en `main`. Están sin implementar a la espera de que el usuario lo pida: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Las 7 que usaban Staggered o Exposed (Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook) se quitaron del plan sin rediseñarlas, por decisión del usuario.
+- **Cartas pendientes de decisión:** Jet thrusters (ACC, infrecuente, Power) y Reactor core (ACC, mítica, Power). Falta elegir entre pedir a Mecánicas un bonus de daño por parte y un estado de Strength al empezar cada turno, o simplificarlas (Jet thrusters: Momentum 2, Chain (LEG) Momentum 4; Reactor core: +3 de Strength con Purge). Low kick con Weakened al enemigo, sin decidir. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed y Predict.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
-- **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía en cartas los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns, Weakened) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
+- **Palabras clave sin usar:** Chain (HEAD) existe pero ninguna carta la usa. Weakened todavía no lo usa ninguna carta.
 - **Sprite del Hacker:** usa el dibujo genérico de enemigo. Se le podría hacer uno propio.
-- **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

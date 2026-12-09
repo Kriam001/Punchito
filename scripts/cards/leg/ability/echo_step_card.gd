@@ -10,7 +10,7 @@ func _init():
 	shield = 3
 	is_echo = true
 	card_type = Types.CardSlotType.LEG
-	card_subtype = Card.CardSubtype.DEFENSE
+	card_subtype = Card.CardSubtype.ABILITY
 	rarity = Card.Rarity.UNCOMMON
 
 func card_special_effect(_player: Player, _enemy: Enemy):
