@@ -29,7 +29,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - **Primero lo que se necesita, después lo que lo usa.** Lo que se necesita se fusiona en `main` primero. Después, la rama que lo usa trae `main` (`git merge main`) y entonces lo utiliza.
 - **Ramas cortas y fusiones frecuentes.** Terminar en trozos pequeños y probados, y fusionarlos en `main` (siempre con permiso del usuario). Después de cada fusión en `main`, las demás ramas deben traer `main` antes de seguir.
 - **Probar después de fusionar, no solo antes.** Git no detecta los conflictos de lógica: una llamada a una función que no existe se fusiona "limpia" y falla al jugar. Después de juntar ramas, arrancar el juego en Godot y comprobar que no hay errores.
-- **Fusionar solo con permiso del usuario.** Ninguna sesión fusiona otras ramas en `main` ni en la suya sin que el usuario lo pida.
+- **Fusionar en `main` solo con permiso del usuario.** Ninguna sesión fusiona ramas en `main`, ni la rama de otra sesión en la suya, sin que el usuario lo pida.
+  - Excepción: traer `main` a la propia rama (`git merge main`) sí se puede hacer cuando lo pida la sesión coordinadora, sin esperar al usuario. Es lo que toca después de cada fusión en `main`.
 - **Cambios en `CLAUDE.md`:** si una sesión lo modifica en su rama, el cambio solo llega a las demás cuando se fusiona en `main`. Las reglas que afectan a todas se cambian mejor desde la sesión coordinadora, directamente en `main`.
 
 ## Probar el juego
