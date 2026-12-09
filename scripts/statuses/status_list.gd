@@ -90,6 +90,13 @@ func turn_end(holder: Node) -> void:
 		remove(holder, n)
 
 
+# Damage of one of the holder's attacks after its statuses (Weakened…). Never below 0.
+func modify_attack_damage(holder: Node, amount: int) -> int:
+	for s in active:
+		amount = s.modify_attack_damage(holder, amount)
+	return maxi(amount, 0)
+
+
 # An attack is about to hit the holder. Returns false if it was evaded.
 # If it lands, on_attacked hooks run (Thorns…).
 func process_incoming_attack(holder: Node, attacker: Node) -> bool:

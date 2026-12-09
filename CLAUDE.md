@@ -82,7 +82,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - **Evade:** el próximo ataque hace 0. En el enemigo, todos los golpes de una ejecución de carta fallan y no avanza la debilidad combo.
   - **Plating X:** X de escudo al empezar cada turno.
   - **Thorns X:** el atacante recibe X de daño, una vez por ataque (en el enemigo, una vez por ejecución de carta). No cuenta para combos, pero el escudo sí lo para.
-  - **Weakened X:** −X de Strength mientras dura (lo contrario de Momentum). En el jugador, cada carta de ataque golpea X veces menos; en el enemigo, cada ataque hace X menos. La `strength` de ambos ya lo resta, así que las cartas y `EnemyAttackAction` no cambian (la intención del enemigo muestra el daño reducido). `WeakenedStatus.new(x, turnos)`, por defecto 1 durante 2 turnos. Números propuestos: Weakened 1 (2 turnos) al jugador ≈ −3 de daño por turno; Weakened 2–3 al enemigo ≈ −25 % de un ataque normal.
+  - **Fury X:** al empezar cada turno de quien lo lleva, +X de Strength permanente para el resto del combate; se va sumando turno a turno. Dura todo el combate (-1) y no toca `GameState.permanent_strength`. Usa `gain_strength(n)`, que tienen el jugador y el enemigo; el enemigo también muestra ahora una caja de Strength. Es para la carta Reactor core.
+  - **Weakened:** los ataques de quien lo lleva hacen un 25 % menos, redondeado hacia abajo, durante sus turnos (10 → 7, 4 → 3). No tiene X: si se reaplica, se queda la duración más larga. En el jugador se aplica al total de golpes de cada ejecución de carta de ataque (las animaciones llaman a `player.modify_attack_damage`); en el enemigo, a cada ataque, después de sumar la Strength (`enemy.get_attack_damage(base)`, que usa `EnemyAttackAction` y muestra la intención). No reduce el daño del combo débil ni el de Thorns. `WeakenedStatus.new(turnos)`, por defecto 2; la llamada antigua `new(x, turnos)` sigue funcionando e ignora la x. El gancho genérico es `Status.modify_attack_damage(holder, cantidad)`.
 - **Break:** `break_shield()` quita todo el escudo. Es un efecto directo, no un estado.
 - **Ganchos para las cartas** (`card.gd`): `empower_next_card()` (marca `temp_empowered`, que se borra al acabar la secuencia), `get_sequence_cards()`, `count_sequence_cards()`, `get_next_card_in_sequence()` y `get_following_slots()`.
 - Para robar más el turno siguiente: `player.add_draw_next_turn(n)`.
@@ -110,7 +111,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - ACCESORY: ventajas permanentes durante el combate. Pocas y fuertes.
 - Los poderes permanentes llevan **Purge** para que no se acumulen sin límite.
 - Las cartas ABILITY de LEG van en `scripts/cards/leg/ability/` y `scenes/cards/leg/ability/`.
-- Weakened al enemigo: Low kick da Weakened 2 durante 2 turnos (un ataque normal hace 10–12; −1 apenas se nota).
+- Weakened al enemigo: Low kick se lo da durante 2 turnos (sus ataques hacen un 25 % menos).
 
 ## Mapa y nodos (`game_state.gd`, `scripts/map/`)
 - El mapa tiene 6 columnas: la de inicio, 4 intermedias y la del jefe (`MAP_COLUMNS`).
@@ -150,12 +151,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Las cartas iniciales nunca salen en recompensas ni en la tienda.
 
 ## Pendientes e ideas
-- **Plan de enemigos (aprobado con cambios, en curso; Cartas en pausa hasta que acabe):**
-  - Mecánicas: estado Weakened (jugador y enemigo); subtipo de carta Scrap con una sola carta, "Rusted scrap", que no se puede jugar; gancho para meter cartas en el mazo; acciones cargadas de enemigo, que tardan un turno y solo se interrumpen si se completa el combo débil.
-  - Enemigos: rediseño de los enemigos, acciones concretas y listas por categoría en `game_state.gd`.
-  - Mapa: nodo "veteran" (no "elite"), Zona de descanso que cura el 50 %, columnas a 4 y pantalla de recompensas.
-  - Descartado: dos fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás y resistencia a un tipo. Los nombres van en inglés.
-- **Reactor core** (ACC, mítica, Power, Purge): +1 de Strength al empezar cada turno con el estado Fury de Mecánicas. Se hace cuando Fury esté en `main`. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed, Predict y Jet thrusters.
+- **Plan de enemigos: hecho y en `main`** (bab1a18): mecánicas (Weakened, Scrap/Rusted scrap, acciones cargadas, recableado), enemigos normales, veteranos y campeones, y el mapa (descanso, veteran, 4 columnas, recompensas, jefe al azar). El usuario lo ha probado en una partida y funciona. Descartado: fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás, resistencia a un tipo y óxido.
+- **Plan de cartas: hecho.** El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed, Predict y Jet thrusters (quizá más adelante, potenciar solo ciertas partes).
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
 - **Palabras clave sin usar:** Chain (HEAD) existe pero ninguna carta la usa.
 - **Sprite del Hacker:** usa el dibujo genérico de enemigo. Se le podría hacer uno propio.

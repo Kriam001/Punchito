@@ -125,9 +125,14 @@ const DEFINITIONS: Dictionary = {
 		"pattern": "Break(?:s)?\\b"
 	},
 	"Weakened": {
-		"description": "Loses that much Strength while it lasts: fewer hits per attack card, less damage per enemy attack.",
+		"description": "Attacks deal 25% less (rounded down) while it lasts.",
 		"color": Color(0.65, 0.55, 0.85, 1.0),
 		"pattern": "Weaken(?:ed|s)?\\b"
+	},
+	"Fury": {
+		"description": "Gain that much Strength at the start of each turn, for the rest of the combat.",
+		"color": Color(1.0, 0.3, 0.2, 1.0),
+		"pattern": "Fury"
 	},
 	"Unplayable": {
 		"description": "This card can't be placed in a slot. It only takes up room in your hand.",

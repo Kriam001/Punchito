@@ -30,7 +30,7 @@ var active_statuses: Array[Status]:
 	get:
 		return statuses.active
 var took_damage_last_turn: bool = false
-# Strength = permanent Strength + this turn's Momentum − Weakened. Writing it changes the permanent part.
+# Strength = permanent Strength + this turn's Momentum. Writing it changes the permanent part.
 var _base_strength: int = 0
 var strength: int:
 	get:
@@ -259,6 +259,16 @@ func flash_burn() -> void:
 	await t.finished
 
 
+# Permanent Strength for this combat from a status (Fury…): no animation, just a
+# floating text, so it can run inside the turn-start hooks.
+func gain_strength(amount: int) -> void:
+	if amount == 0:
+		return
+	_base_strength += amount
+	_refresh_strength_status()
+	float_status_text("+%d STRENGTH" % amount, Color(1.0, 0.7, 0.2, 1.0))
+
+
 func add_strength(amount: int) -> void:
 	_base_strength += amount
 	_refresh_strength_status()
@@ -311,9 +321,14 @@ func get_status_stacks(status_name: String) -> int:
 	return statuses.get_stacks(status_name)
 
 
-# Strength given or taken by statuses: +Momentum, −Weakened.
+# Strength given by statuses: Momentum.
 func _strength_from_statuses() -> int:
-	return get_status_stacks("Momentum") - get_status_stacks("Weakened")
+	return get_status_stacks("Momentum")
+
+
+# Damage of one of this fighter's attacks after its statuses (Weakened: −25 %, rounded down).
+func modify_attack_damage(amount: int) -> int:
+	return statuses.modify_attack_damage(self, amount)
 
 
 func refresh_statuses() -> void:

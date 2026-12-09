@@ -4,6 +4,7 @@ class_name PunchAnimation
 	
 func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var damage: int = params.get("damage", 0)
+	damage = player.modify_attack_damage(damage)   # Weakened & co.
 	var punch_number: int = params.get("punch_number", 1)
 	var attack_distance: float = params.get("attack_distance", 100.0)
 	var attack_speed: float = params.get("attack_speed", 0.12)
