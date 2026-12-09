@@ -12,7 +12,7 @@ var enemy_current_hp: int
 var enemy_attack: int = 12
 var enemy_defend: int = 8
 var enemy_shield: int = 0
-# Strength = permanent Strength + this turn's Momentum − Weakened. Writing it changes the permanent part.
+# Strength = permanent Strength + this turn's Momentum. Writing it changes the permanent part.
 var _base_strength: int = 0
 var strength: int:
 	get:
@@ -305,9 +305,44 @@ func get_status_stacks(status_name: String) -> int:
 	return statuses.get_stacks(status_name)
 
 
-# Strength given or taken by statuses: +Momentum, −Weakened.
+# Damage of an attack whose base is `base`: + Strength, then statuses (Weakened).
+# EnemyAttackAction uses it for the hit and for the intention.
+func get_attack_damage(base: int) -> int:
+	return modify_attack_damage(base + strength)
+
+
+# Permanent Strength for this combat (Fury…). Shown in the enemy's status box
+# and in its attack intention.
+func gain_strength(amount: int) -> void:
+	if amount == 0:
+		return
+	_base_strength += amount
+	_refresh_strength_status()
+	float_status_text("+%d STRENGTH" % amount, Color(1.0, 0.7, 0.2, 1.0))
+
+
+# The Strength box shows only the permanent part; Momentum has its own box.
+func _refresh_strength_status() -> void:
+	var desc := "%+d damage to every attack." % _base_strength
+	var s := get_status("Strength")
+	if _base_strength == 0:
+		if s:
+			statuses.remove(self, "Strength")
+	elif s:
+		s.description = desc
+	else:
+		statuses.add(self, Status.new("Strength", desc, Color(1.0, 0.7, 0.2, 1.0), -1))
+	refresh_statuses()
+
+
+# Strength given by statuses: Momentum.
 func _strength_from_statuses() -> int:
-	return get_status_stacks("Momentum") - get_status_stacks("Weakened")
+	return get_status_stacks("Momentum")
+
+
+# Damage of one of this fighter's attacks after its statuses (Weakened: −25 %, rounded down).
+func modify_attack_damage(amount: int) -> int:
+	return statuses.modify_attack_damage(self, amount)
 
 
 func refresh_statuses() -> void:
