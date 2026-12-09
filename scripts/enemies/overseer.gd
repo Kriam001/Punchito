@@ -1,7 +1,7 @@
 extends Enemy
 class_name Overseer
 
-# Champion. Pattern: Attack → Weakened 1 on the player for 2 turns → CHARGED beam 24
+# Champion. Pattern: Attack → Weakened on the player for 2 turns (25 % less damage) → CHARGED beam 24
 # → Momentum 3 + Evade → Attack (12 + 3) → repeat.
 # Weakness: headbutt then punch.
 
@@ -20,7 +20,7 @@ func _init() -> void:
 	beam.damage = BEAM_DAMAGE
 	loop_pattern = [
 		EnemyAttackAction.new(),
-		EnemyApplyStatusAction.new(func(): return WeakenedStatus.new(1, 2), true),
+		EnemyApplyStatusAction.new(func(): return WeakenedStatus.new(2), true),
 		EnemyChargedAction.new(beam),
 		EnemyMultiAction.new([
 			# Momentum for 2 of its turns: this one and the next attack.

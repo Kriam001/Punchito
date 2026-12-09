@@ -61,7 +61,7 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, w
         used.append(i)
         t, d, s = card_value(c, slots[i], prev)
         if d > 0 and weak:
-            d = max(0, d - weak)      # Weakened: one hit less per stack (starter cards hit once)
+            d = (d * 3) // 4          # Weakened: each attack deals 25 % less, rounded down
         shield += s
         if d > 0 and evade:
             evade = False
@@ -99,7 +99,7 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
     disabled = [0, 0, 0]          # player turns left
     evade = False                 # enemy: the next attack card misses
     short = False                 # player: cards can't go in a slot of their own type this turn
-    weak = [0, 0]                 # player Weakened: (stacks, turns left)
+    weak = [0, 0]                 # player Weakened: (active, turns left)
     rewired = [0, 0, 0]           # player turns left
     slot_types = SLOTS[:]
     momentum = 0                  # enemy: + damage on its next attack
@@ -212,7 +212,7 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
         elif kind == "evmom":         # Evade + Momentum in the same turn
             evade = True; momentum = val
         elif kind == "weaken":
-            weak = [val, 2]
+            weak = [1, max(weak[1], val)]   # val = turns; reapplying keeps the longest
         elif kind == "junk":
             discard += ["junk"] * val
         elif kind == "rewire":
@@ -257,13 +257,13 @@ def enemies(which):
         Enemy("Glitch Bot", 30, [("atk", 8), ("evade", 0), ("atk", 8)], [LEG, HEAD], 6),
         # Veterans
         Enemy("Hyd. Press", 55, [("atk", 9), ("charge", 22), ("def", 8)], [ARM, LEG], 10, plating=3),
-        Enemy("Overclock", 56, [("atk", 10), ("momentum", 4), ("atk", 12), ("weaken", 1)], [HEAD, ARM], 10),
+        Enemy("Overclock", 56, [("atk", 10), ("momentum", 4), ("atk", 12), ("weaken", 2)], [HEAD, ARM], 10),
         Enemy("Junk Golem", 58, [("atk", 11), ("junk", 2), ("atk", 12), ("deffort", 10), ("heal", 6)], [LEG, HEAD], 10),
         Enemy("Magnet Bot", 50, [("rewire", 0), ("atk", 11), ("atk", 11), ("def", 8)], [ARM, ARM], 10),
         # Champions
         Enemy("Hacker", 75, [("disable", 2), ("atk", 13), ("charge", 20), ("def", 12)], [HEAD, LEG], 12),
         Enemy("Foundry Titan", 85, [("burn", 2), ("atk", 11), ("charge", 22), ("def", 10)], [LEG, ARM], 12, plating=3),
-        Enemy("Overseer", 85, [("atk", 12), ("weaken", 1), ("charge", 24), ("evmom", 3), ("atk", 12)], [HEAD, ARM], 12),
+        Enemy("Overseer", 85, [("atk", 12), ("weaken", 2), ("charge", 24), ("evmom", 3), ("atk", 12)], [HEAD, ARM], 12),
     ]
 
 
