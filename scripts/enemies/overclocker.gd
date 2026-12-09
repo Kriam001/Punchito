@@ -2,7 +2,7 @@ extends Enemy
 class_name Overclocker
 
 # Veteran. Pattern: Attack → Momentum 4 → Attack (12 + 4)
-# → Weakened 1 on the player for 2 turns → repeat.
+# → Weakened on the player for 2 turns (their attacks deal 25 % less) → repeat.
 # Weakness: headbutt then punch.
 
 const MOMENTUM: int = 4
@@ -23,7 +23,7 @@ func _init() -> void:
 		# intention already shows the boosted attack while the player plans.
 		EnemyApplyStatusAction.new(func(): return MomentumStatus.new(MOMENTUM, 2)),
 		heavy_attack,
-		EnemyApplyStatusAction.new(func(): return WeakenedStatus.new(1, 2), true),
+		EnemyApplyStatusAction.new(func(): return WeakenedStatus.new(2), true),
 	]
 
 
