@@ -18,10 +18,12 @@ var player_hp: int = -1
 var permanent_strength: int = 0
 
 # ── Run map ───────────────────────────────────────────────────────────────────
-# Each node: {id:int, col:int, type:String ("combat"|"shop"|"boss"), pos:Vector2, next:Array[int],
-#             enemy:String (scene path, combat nodes only)}
-# Start column + 3 middle columns + boss column.
-const MAP_COLUMNS := 5
+# Each node: {id:int, col:int, type:String, pos:Vector2, next:Array[int],
+#             enemy:String (scene path, combat and veteran nodes only)}
+# Node types: "combat", "veteran" (tougher fight, better rewards), "shop",
+# "rest" (heals REST_HEAL_PERCENT of max HP) and "boss".
+# Start column + 4 middle columns + boss column.
+const MAP_COLUMNS := 6
 const MAP_X_RANGE := Vector2(150, 1130)
 const MAP_Y_RANGE := Vector2(215, 615)
 const DUMMY_SCENE := "res://scenes/enemies/dummy_bot.tscn"
@@ -60,6 +62,20 @@ var map_visited: Array[int] = []
 # Set by the map before loading the combat scene.
 var current_enemy_scene: String = ""
 var is_boss_fight: bool = false
+# Type of the map node being played ("combat", "veteran", "boss"…). Decides the rewards.
+var current_node_type: String = ""
+
+# Map node odds and limits.
+const SHOP_CHANCE := 0.15
+const REST_CHANCE := 0.15
+const VETERAN_MIN := 1
+const VETERAN_MAX := 2
+# Veterans only show up in the last two middle columns.
+const VETERAN_FIRST_COL := MAP_COLUMNS - 3
+
+# Must match Player.player_initial_hp (player.gd).
+const PLAYER_MAX_HP := 30
+const REST_HEAL_PERCENT := 50
 
 
 # Same composition Deck.create_deck() builds on the first combat.
@@ -115,6 +131,19 @@ func reset() -> void:
 	map_visited = []
 	current_enemy_scene = ""
 	is_boss_fight = false
+	current_node_type = ""
+
+
+# Current HP (player_hp is -1 before the first combat, which means full HP).
+func get_player_hp() -> int:
+	return PLAYER_MAX_HP if player_hp < 0 else player_hp
+
+
+# Heals the player outside combat. Returns the HP actually recovered.
+func heal_player(amount: int) -> int:
+	var before := get_player_hp()
+	player_hp = mini(PLAYER_MAX_HP, before + amount)
+	return player_hp - before
 
 
 # ── Map generation ────────────────────────────────────────────────────────────
@@ -143,8 +172,12 @@ func generate_map() -> void:
 			var type := "combat"
 			if col == MAP_COLUMNS - 1:
 				type = "boss"
-			elif col >= 1 and randf() < 0.25:
-				type = "shop"
+			elif col >= 1:
+				var roll := randf()
+				if roll < SHOP_CHANCE:
+					type = "shop"
+				elif roll < SHOP_CHANCE + REST_CHANCE:
+					type = "rest"
 			var y: float
 			if count == 1:
 				y = (MAP_Y_RANGE.x + MAP_Y_RANGE.y) / 2.0
@@ -164,12 +197,11 @@ func generate_map() -> void:
 			ids.append(node.id)
 		columns.append(ids)
 
-	# Guarantee at least one shop in the middle of the run.
-	var has_shop := map_nodes.any(func(n): return n.type == "shop")
-	if not has_shop:
-		var col: int = randi_range(1, MAP_COLUMNS - 2)
-		var pick: int = columns[col][randi() % columns[col].size()]
-		map_nodes[pick].type = "shop"
+	_place_veterans(columns)
+	# Guarantee at least one shop and one rest area in the middle of the run.
+	for needed in ["shop", "rest"]:
+		if not map_nodes.any(func(n): return n.type == needed):
+			_convert_random(columns, range(1, MAP_COLUMNS - 1), needed, ["combat"])
 
 	_assign_enemies()
 
@@ -202,13 +234,42 @@ func generate_map() -> void:
 				_link(a[roundi(tb * (a.size() - 1))], b[j])
 
 
+# Turns a random node of one of `cols` whose type is in `from_types` into `type`.
+# Returns false if there was none.
+func _convert_random(columns: Array, cols: Array, type: String, from_types: Array) -> bool:
+	var candidates: Array = []
+	for col in cols:
+		for id in columns[col]:
+			if from_types.has(map_nodes[id].type):
+				candidates.append(id)
+	if candidates.is_empty():
+		return false
+	map_nodes[candidates[randi() % candidates.size()]].type = type
+	return true
+
+
+# 1 or 2 veterans in the last two middle columns, never two in the same column.
+func _place_veterans(columns: Array) -> void:
+	var cols: Array = range(VETERAN_FIRST_COL, MAP_COLUMNS - 1)
+	cols.shuffle()
+	var wanted := randi_range(VETERAN_MIN, VETERAN_MAX)
+	var placed := 0
+	for col in cols:
+		if placed >= wanted:
+			break
+		# Prefer a combat node; if the column has none, a shop or rest area makes way.
+		if _convert_random(columns, [col], "veteran", ["combat"]) 				or _convert_random(columns, [col], "veteran", ["shop", "rest"]):
+			placed += 1
+
+
 # Picks the opponent of every combat node. Avoids repeating the same enemy in
 # two nodes of the same column so the choices on the map feel different.
 func _assign_enemies() -> void:
 	var used_in_col := {}
 	for node in map_nodes:
-		if node.type != "combat":
+		if node.type != "combat" and node.type != "veteran":
 			continue
+		# TODO: veterans will use the Enemies session's VETERAN_ENEMIES list once it is in main.
 		var pool: Array = (ENEMY_POOL_FIRST if node.col == 0 else ENEMY_POOL).duplicate()
 		var used: Array = used_in_col.get(node.col, [])
 		var fresh := pool.filter(func(p): return not used.has(p))
@@ -256,6 +317,7 @@ func enter_map_node(id: int) -> void:
 	map_current = id
 	map_visited.append(id)
 	var node: Dictionary = map_nodes[id]
+	current_node_type = node.type
 	is_boss_fight = node.type == "boss"
 	if is_boss_fight:
 		current_enemy_scene = BOSS_SCENE

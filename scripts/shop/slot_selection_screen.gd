@@ -2,8 +2,12 @@ extends CanvasLayer
 class_name SlotSelectionScreen
 
 signal slot_selected(slot_idx: int)
+# Only emitted when `cancellable` is on and the player backs out.
+signal cancelled
 
 var chip_path: String = ""
+# Shows a Cancel button (used by the reward screen; the shop has already charged).
+var cancellable := false
 
 const VIEWPORT_W := 1280
 const VIEWPORT_H := 720
@@ -57,6 +61,17 @@ func _build_ui() -> void:
 		var idx := i
 		btn.pressed.connect(func(): _on_slot_pressed(idx))
 		add_child(btn)
+
+	if cancellable:
+		var cancel := Button.new()
+		cancel.text = "Cancel"
+		cancel.position = Vector2((VIEWPORT_W - 160) / 2.0, 450)
+		cancel.size = Vector2(160, 50)
+		cancel.add_theme_font_size_override("font_size", 18)
+		cancel.pressed.connect(func():
+			cancelled.emit()
+			queue_free())
+		add_child(cancel)
 
 
 func _on_slot_pressed(slot_idx: int) -> void:

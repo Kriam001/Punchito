@@ -2,7 +2,7 @@ extends Node2D
 
 # Run map: columns of nodes from left (start) to right (boss).
 # The player clicks a reachable node and Punchito hops there, then the
-# matching scene loads (combat, shop or the boss fight).
+# matching scene loads (combat, veteran fight, shop, rest area or the boss fight).
 
 const BACKGROUND_SCENE := preload("res://scenes/ui/arena_background.tscn")
 const PLAYER_TEXTURE := preload("res://sprites/Punchito_player.png")
@@ -180,6 +180,8 @@ func _on_node_clicked(node_id: int) -> void:
 	match GameState.map_nodes[node_id].type:
 		"shop":
 			get_tree().change_scene_to_file("res://scenes/shop.tscn")
+		"rest":
+			get_tree().change_scene_to_file("res://scenes/rest.tscn")
 		_:
 			get_tree().change_scene_to_file("res://scenes/combat_ui.tscn")
 
@@ -301,7 +303,14 @@ class MapNodeView extends Control:
 			_hover = false
 			scale = Vector2.ONE
 			queue_redraw())
-		tooltip_text = {"combat": "Combat: " + enemy_name, "shop": "Shop", "boss": "BOSS: The Hacker"}[node_type]
+		tooltip_text = {
+			"combat": "Combat: " + enemy_name,
+			"veteran": "Veteran: " + enemy_name + "
+Tougher fight, better rewards",
+			"shop": "Shop",
+			"rest": "Rest area: recover %d%% HP" % GameState.REST_HEAL_PERCENT,
+			"boss": "BOSS: The Hacker",
+		}[node_type]
 
 	func _clickable() -> bool:
 		return interactive and state == State.AVAILABLE
@@ -341,11 +350,17 @@ class MapNodeView extends Control:
 		var icon_col := accent if state != State.LOCKED else Color(accent, 0.75)
 		if node_type == "shop":
 			icon_col = Color(0.45, 1.0, 0.6) if state != State.LOCKED else Color(0.35, 0.7, 0.45)
+		elif node_type == "rest":
+			icon_col = Color(0.55, 1.0, 0.35) if state != State.LOCKED else Color(0.4, 0.68, 0.3)
+		elif node_type == "veteran":
+			icon_col = Color(1.0, 0.5, 0.2) if state != State.LOCKED else Color(0.72, 0.4, 0.22)
 		if _hover and _clickable():
 			icon_col = Color.WHITE
 		match node_type:
 			"combat": _draw_fists(c, r * 0.5, icon_col)
+			"veteran": _draw_veteran(c, r * 0.5, icon_col)
 			"shop": _draw_shop(c, r * 0.5, icon_col)
+			"rest": _draw_battery(c, r * 0.5, icon_col)
 			"boss": _draw_skull(c, r * 0.55, icon_col)
 
 		if state == State.VISITED:
@@ -361,6 +376,25 @@ class MapNodeView extends Control:
 			var b := c + Vector2(s * 0.7 * sgn, -s * 0.7)
 			draw_line(a, b, col, s * 0.35, true)
 			draw_circle(b, s * 0.38, col)
+
+	# Crossed fists under a chevron rank badge (a veteran opponent).
+	func _draw_veteran(c: Vector2, s: float, col: Color) -> void:
+		_draw_fists(c + Vector2(0, s * 0.3), s * 0.8, col)
+		for i in range(2):
+			var y := -s * 0.95 + i * s * 0.38
+			draw_polyline(PackedVector2Array([
+				c + Vector2(-s * 0.55, y), c + Vector2(0, y - s * 0.32), c + Vector2(s * 0.55, y)]),
+				col, s * 0.2, true)
+
+	# Charging battery: Punchito recharges at a rest area.
+	func _draw_battery(c: Vector2, s: float, col: Color) -> void:
+		var body := Rect2(c + Vector2(-s * 0.6, -s * 0.95), Vector2(s * 1.2, s * 1.9))
+		draw_rect(Rect2(c + Vector2(-s * 0.25, -s * 1.15), Vector2(s * 0.5, s * 0.22)), col)
+		draw_rect(body, col, false, s * 0.18)
+		# Lightning bolt inside.
+		draw_colored_polygon(PackedVector2Array([
+			c + Vector2(s * 0.12, -s * 0.7), c + Vector2(-s * 0.32, s * 0.1), c + Vector2(-s * 0.02, s * 0.1),
+			c + Vector2(-s * 0.12, s * 0.7), c + Vector2(s * 0.32, -s * 0.1), c + Vector2(s * 0.02, -s * 0.1)]), col)
 
 	# Dollar sign (the shop sells cards and chips for screws).
 	func _draw_shop(c: Vector2, s: float, col: Color) -> void:

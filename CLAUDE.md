@@ -107,10 +107,41 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Los poderes permanentes llevan **Purge** para que no se acumulen sin límite.
 - Las defensas de LEG van en `scripts/cards/leg/ability/` y `scenes/cards/leg/ability/`.
 
+## Mapa y nodos (`game_state.gd`, `scripts/map/`)
+- El mapa tiene 6 columnas: la de inicio, 4 intermedias y la del jefe (`MAP_COLUMNS`).
+- Tipos de nodo:
+  - `combat`
+  - `veteran`: combate más difícil con mejor recompensa. No se llama "elite".
+  - `shop`
+  - `rest`: zona de descanso.
+  - `boss`
+- `GameState.current_node_type` guarda el tipo del nodo que se está jugando.
+- Tienda y descanso: un 15 % de probabilidad cada uno en las columnas intermedias (nunca en la primera), y al menos uno de cada por mapa.
+- Veteranos: entre 1 y 2 por mapa, solo en las 2 últimas columnas intermedias y nunca 2 en la misma columna.
+  - No importa que todos los caminos pasen por un veterano: lo decidió el usuario.
+  - Mientras no esté en `main` la lista `VETERAN_ENEMIES` de la sesión de Enemigos, un veterano usa un enemigo normal.
+  - Cuando lleguen sus listas (`NORMAL_ENEMIES_FIRST`, `NORMAL_ENEMIES`, `VETERAN_ENEMIES` y `CHAMPION_ENEMIES`), hay que conectarlas en `_assign_enemies()` y en el jefe. El nodo boss elige un campeón al azar, así que el título "Road to the Hacker" y el tooltip del jefe deben usar el nombre del campeón.
+- Zona de descanso (`scenes/rest.tscn`): cura el 50 % de la vida máxima (`REST_HEAL_PERCENT`), sin pasar del máximo.
+  - `GameState.PLAYER_MAX_HP` (30) debe coincidir con `player_initial_hp` de `player.gd`.
+- Pantalla de recompensas (`reward_screen.gd`): las recompensas se recogen una a una y, si quedan sin recoger, pide confirmación antes de continuar.
+  - "Choose a card" abre `CardRewardPicker`, con las 3 cartas de siempre y un botón Back.
+  - Los chips de slot abren `SlotSelectionScreen` con la opción de cancelar.
+  - No se ofrecen chips de jugador que ya se tengan.
+  - Por tipo de combate:
+
+| Combate | Tornillos | Carta | Chip |
+|---|---|---|---|
+| Normal | 10–20 | normal | — |
+| Veterano | 25–40 | normal | uno al azar |
+| Jefe | 60–90 | rara o mejor | raro o mejor |
+
+  - Las cifras de tornillos son una propuesta de la sesión de Enemigos.
+- `RarityTable.pick_cards/pick_chips(pool, n, min_rarity)`: si no hay nada de esa rareza, usa la mejor que haya.
+
 ## Rareza y economía (`RarityTable`)
 - Probabilidad de aparición: común 80 %, infrecuente 15 %, rara 4 %, mítica 1 %. Si una rareza no tiene objetos en el pool, el resto de probabilidades se reajusta.
 - Precio de las cartas: 10 / 18 / 30 / 45. Precio de los chips: 15 / 25 / 40 / 60.
-- Cada combate ganado da entre 10 y 30 tornillos.
+- Las recompensas de cada combate están en la sección "Mapa y nodos".
 - Las cartas iniciales nunca salen en recompensas ni en la tienda.
 
 ## Pendientes e ideas
@@ -124,5 +155,5 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía en cartas los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns, Weakened) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
 - **Enemigos pendientes** (plan en las notas compartidas, `enemigos-plan-v2.md`): Rust Crawler, los veteranos (Hydraulic Press, Overclocker, Junk Golem, Magnet Bot) y los campeones (Hacker más fuerte, Foundry Titan, Overseer). Weakened, Rusted scrap, el recableado y las acciones cargadas ya están en `main`. Los campeones tienen una sola fase. El óxido de slot se descartó.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
-- **Vida justa:** la vida se mantiene entre combates y solo cura el Repair Kit. Valorar alguna cura entre combates (ver `tools/balance/BALANCE.md`).
+- **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.
