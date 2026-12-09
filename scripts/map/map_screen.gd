@@ -30,6 +30,10 @@ var _last_hop := -1
 
 
 func _ready() -> void:
+	# A new run starts by choosing a character.
+	if not read_only and GameState.selected_character.is_empty():
+		get_tree().change_scene_to_file.call_deferred("res://scenes/character_select.tscn")
+		return
 	if not read_only:
 		AudioManager.play_music("menu")
 	GameState.ensure_map()

@@ -42,7 +42,7 @@ func _ready() -> void:
 	_build_punchito()
 
 	_hp_bar = ProgressBar.new()
-	_hp_bar.max_value = GameState.PLAYER_MAX_HP
+	_hp_bar.max_value = GameState.get_player_max_hp()
 	_hp_bar.value = GameState.get_player_hp()
 	_hp_bar.show_percentage = false
 	_hp_bar.position = Vector2((VIEWPORT_W - 360) / 2.0, 440)
@@ -87,8 +87,9 @@ func _ready() -> void:
 
 
 func _heal_amount() -> int:
-	var amount := roundi(GameState.PLAYER_MAX_HP * GameState.REST_HEAL_PERCENT / 100.0)
-	return mini(amount, GameState.PLAYER_MAX_HP - GameState.get_player_hp())
+	var max_hp := GameState.get_player_max_hp()
+	var amount := roundi(max_hp * GameState.REST_HEAL_PERCENT / 100.0)
+	return mini(amount, max_hp - GameState.get_player_hp())
 
 
 func _build_punchito() -> void:
@@ -134,7 +135,7 @@ func _on_continue_pressed() -> void:
 
 
 func _update_hp_label(hp: int) -> void:
-	_hp_label.text = "HP %d / %d" % [hp, GameState.PLAYER_MAX_HP]
+	_hp_label.text = "HP %d / %d" % [hp, GameState.get_player_max_hp()]
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:

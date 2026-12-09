@@ -49,8 +49,7 @@ func _on_leave_pressed() -> void:
 
 
 func _populate_cards() -> void:
-	var pool: Array = CardManager.ALL_CARD_SCENES.filter(
-		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
+	var pool: Array = GameState.get_card_pool()
 	# Rarer cards show up less often (RarityTable.WEIGHTS) and cost more.
 	var slot_paths: Array = card_slots.filter(func(np): return not np.is_empty())
 	var available: Array = RarityTable.pick_cards(pool, slot_paths.size())

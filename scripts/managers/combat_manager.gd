@@ -198,7 +198,8 @@ func _on_start_combat_button_pressed() -> void:
 		s.queue_free()
 
 	# Randomize slot order each combat
-	var slot_order = [Types.CardSlotType.NOTHING, Types.CardSlotType.ARM, Types.CardSlotType.ARM]
+	# Slot layout of the run's character (characters.gd).
+	var slot_order: Array = GameState.get_slot_layout()
 	for t in slot_order:
 		var slot = slot_manager.create_slot(t)
 		command_zone.add_slot_to_command_zone(slot)

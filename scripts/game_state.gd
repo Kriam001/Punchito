@@ -8,6 +8,10 @@ var owned_chips: Array[String] = []
 # Slot chip assignments indexed by slot position (3 slots). "" means no chip.
 var slot_chip_assignments: Array[String] = ["", "", ""]
 
+# Character chosen for this run (Characters.ORDER). "" = not chosen yet: the map
+# sends the player to the character select screen first.
+var selected_character: String = ""
+
 # Currency used in the shop.
 var screws: int = 0
 
@@ -87,12 +91,10 @@ const VETERAN_MAX := 2
 # Veterans only show up in the last two middle columns.
 const VETERAN_FIRST_COL := MAP_COLUMNS - 3
 
-# Must match Player.player_initial_hp (player.gd).
-const PLAYER_MAX_HP := 30
 const REST_HEAL_PERCENT := 50
 
 
-# Same composition Deck.create_deck() builds on the first combat.
+# Default starting deck (characters with an empty starter_deck use it).
 const STARTER_DECK_COUNTS := {
 	"res://scenes/cards/arm/ability/basic_defense_card.tscn": 3,
 	"res://scenes/cards/arm/attack/basic_punch_attack_card.tscn": 3,
@@ -106,8 +108,11 @@ func get_deck_paths() -> Array[String]:
 	if is_initialized():
 		return deck_card_scenes.duplicate()
 	var paths: Array[String] = []
-	for path in STARTER_DECK_COUNTS:
-		for i in range(STARTER_DECK_COUNTS[path]):
+	var counts: Dictionary = get_character().starter_deck
+	if counts.is_empty():
+		counts = STARTER_DECK_COUNTS
+	for path in counts:
+		for i in range(counts[path]):
 			paths.append(path)
 	return paths
 
@@ -140,6 +145,7 @@ func reset() -> void:
 	screws = 0
 	player_hp = -1
 	permanent_strength = 0
+	selected_character = ""
 	map_nodes = []
 	map_current = -1
 	map_visited = []
@@ -148,15 +154,44 @@ func reset() -> void:
 	current_node_type = ""
 
 
+# ── Character ─────────────────────────────────────────────────────────────────
+
+# Data of the run's character (Punchito if none is chosen). See characters.gd.
+func get_character() -> Dictionary:
+	return Characters.get_data(selected_character)
+
+
+func get_player_max_hp() -> int:
+	return get_character().max_hp
+
+
+# Slot types from left to right for every combat.
+func get_slot_layout() -> Array:
+	return get_character().slots
+
+
+# Extra hits for ATTACK cards of this part (character passive, can be negative).
+func get_attack_bonus(part: Types.CardSlotType) -> int:
+	return get_character().attack_bonus.get(part, 0)
+
+
+# Cards that can show up in rewards and the shop (starter cards excluded).
+func get_card_pool() -> Array:
+	var pool: Array = get_character().card_pool
+	if pool.is_empty():
+		pool = CardManager.ALL_CARD_SCENES
+	return pool.filter(func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
+
+
 # Current HP (player_hp is -1 before the first combat, which means full HP).
 func get_player_hp() -> int:
-	return PLAYER_MAX_HP if player_hp < 0 else player_hp
+	return get_player_max_hp() if player_hp < 0 else player_hp
 
 
 # Heals the player outside combat. Returns the HP actually recovered.
 func heal_player(amount: int) -> int:
 	var before := get_player_hp()
-	player_hp = mini(PLAYER_MAX_HP, before + amount)
+	player_hp = mini(get_player_max_hp(), before + amount)
 	return player_hp - before
 
 

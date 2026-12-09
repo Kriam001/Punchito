@@ -31,16 +31,13 @@ func create_deck():
 			card.scene_path = path
 			cards_in_deck.append(card)
 	else:
-		for i in range(3):
-			cards_in_deck.append(card_manager.create_basic_defense_card())
-			cards_in_deck.append(card_manager.create_basic_punch_attack_card())
-		for i in range(2):
-			cards_in_deck.append(card_manager.create_powered_kick_card())
-			cards_in_deck.append(card_manager.create_headbutt_card())
+		# Starting deck of the run's character (GameState.get_deck_paths).
+		var paths: Array[String] = GameState.get_deck_paths()
+		for path in paths:
+			var card: Card = load(path).instantiate()
+			card.scene_path = path
+			cards_in_deck.append(card)
 		# Save the starting deck to GameState so it persists across scene reloads
-		var paths: Array[String] = []
-		for card in cards_in_deck:
-			paths.append(card.scene_path)
 		GameState.set_deck(paths)
 	print("Mazo creado con %s cartas" % cards_in_deck.size())
 	pile_counts_changed.emit(cards_in_deck.size(), cards_in_discard_pile.size())
