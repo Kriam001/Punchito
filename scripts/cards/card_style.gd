@@ -32,7 +32,7 @@ static func part_name(t: int) -> String:
 static func subtype_name(s: int) -> String:
 	match s:
 		Card.CardSubtype.ATTACK: return "Attack"
-		Card.CardSubtype.DEFENSE: return "Defense"
+		Card.CardSubtype.ABILITY: return "Ability"
 		Card.CardSubtype.POWER: return "Power"
 		Card.CardSubtype.SCRAP: return "Scrap"
 	return ""

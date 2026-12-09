@@ -14,7 +14,7 @@ class_name CardArtIcon
 
 var card_name: String = ""
 var card_type: int = Types.CardSlotType.NOTHING
-var card_subtype: int = 0          # Card.CardSubtype (0 attack, 1 defense, 2 power)
+var card_subtype: int = 0          # Card.CardSubtype (0 attack, 1 ability, 2 power, 3 scrap)
 var main_color: Color = Color(1.0, 0.6, 0.1)
 
 const ELECTRIC := Color(1.0, 0.92, 0.35)
@@ -127,6 +127,63 @@ func _draw_named(n: String, b: Transform2D) -> bool:
 			IconPainter.heater_shield(self, _x(b, Vector2(0, 2), 1.2), c, "plus")
 			IconPainter.bolt(self, _x(b, Vector2(-52, -12), 0.55, -0.3), ELECTRIC)
 			IconPainter.bolt(self, _x(b, Vector2(52, 14), 0.55, 0.4), ELECTRIC)
+		"titan fist":
+			IconPainter.burst(self, _x(b, Vector2(0, 0), 1.6), c, 12)
+			IconPainter.bolt(self, _x(b, Vector2(-62, -18), 0.55, -0.4), ELECTRIC)
+			IconPainter.bolt(self, _x(b, Vector2(62, 20), 0.55, 0.5), ELECTRIC)
+			IconPainter.fist(self, _x(b, Vector2(0, 2), 1.75), c)
+		"tornado kick":
+			IconPainter.circular_arrow(self, _x(b, Vector2(0, 0), 1.0), AURA, 40.0)
+			IconPainter.boot(self, _x(b, Vector2(-20, 4), 0.8, -2.2), _faded(0.25))
+			IconPainter.boot(self, _x(b, Vector2(4, 0), 1.0, -0.5), c)
+		"springboard":
+			IconPainter.up_arrow(self, _x(b, Vector2(-56, 0), 1.0), AURA)
+			IconPainter.up_arrow(self, _x(b, Vector2(56, 0), 1.0), AURA)
+			IconPainter.boot(self, _x(b, Vector2(0, -4), 1.05, -1.3), c)
+		"sidestep":
+			IconPainter.swoosh(self, _x(b, Vector2(-4, 10), 1.05), AURA)
+			IconPainter.boot(self, _x(b, Vector2(-34, 4), 0.85, -0.4), _faded(0.25))
+			IconPainter.boot(self, _x(b, Vector2(26, 0), 0.9, -0.4), c)
+		"phantom step":
+			IconPainter.swoosh(self, _x(b, Vector2(-6, 10), 1.15), AURA)
+			IconPainter.boot(self, _x(b, Vector2(-44, 6), 0.9, -0.5), _faded(0.12))
+			IconPainter.boot(self, _x(b, Vector2(-14, 3), 0.9, -0.5), _faded(0.28))
+			IconPainter.boot(self, _x(b, Vector2(18, 0), 0.9, -0.5), _faded(0.55))
+			IconPainter.sparkle(self, _x(b, Vector2(54, -26), 0.9), Color.WHITE)
+		"battle plan":
+			IconPainter.card_glyph(self, _x(b, Vector2(-34, 6), 1.0, -0.2), _faded(0.5))
+			IconPainter.card_glyph(self, _x(b, Vector2(34, 6), 1.0, 0.2), _faded(0.5))
+			IconPainter.robot_head(self, _x(b, Vector2(0, 0), 1.0), c)
+		"analyze":
+			IconPainter.energy_ring(self, _x(b, Vector2(0, 0), 1.0), AURA, 42.0)
+			IconPainter.sparkle(self, _x(b, Vector2(48, -26), 0.9), Color.WHITE)
+			IconPainter.robot_head(self, _x(b, Vector2(0, 2), 1.05), c)
+		"reboot":
+			IconPainter.circular_arrow(self, _x(b, Vector2(0, 0), 1.0), AURA, 42.0)
+			IconPainter.robot_head(self, _x(b, Vector2(0, 2), 0.95), c)
+		"overclock":
+			IconPainter.bolt(self, _x(b, Vector2(-56, -14), 0.55, -0.3), ELECTRIC)
+			IconPainter.bolt(self, _x(b, Vector2(56, 16), 0.55, 0.4), ELECTRIC)
+			IconPainter.flame(self, _x(b, Vector2(54, -24), 0.4), FIRE)
+			IconPainter.cpu(self, _x(b, Vector2(0, 2), 1.3), c)
+		"mastermind":
+			IconPainter.energy_ring(self, _x(b, Vector2(0, 0), 1.0), ELECTRIC, 46.0)
+			IconPainter.sparkle(self, _x(b, Vector2(-50, -26), 0.8), Color.WHITE)
+			IconPainter.sparkle(self, _x(b, Vector2(52, 24), 0.7), Color.WHITE)
+			IconPainter.robot_head(self, _x(b, Vector2(0, 2), 1.2), c)
+		"steel plating":
+			IconPainter.gear(self, _x(b, Vector2(-54, -16), 0.5, 0.2), c, 7)
+			IconPainter.nut(self, _x(b, Vector2(54, 20), 0.7), c)
+			IconPainter.heater_shield(self, _x(b, Vector2(0, 2), 1.25), c, "plus")
+		"spiked knuckles":
+			IconPainter.burst(self, _x(b, Vector2(0, -4), 1.3), _faded(0.5), 14)
+			IconPainter.fist(self, _x(b, Vector2(0, 2), 1.3), c)
+		"reactor core":
+			IconPainter.energy_ring(self, _x(b, Vector2(0, 0), 1.0), FIRE, 46.0)
+			IconPainter.bolt(self, _x(b, Vector2(-58, -16), 0.5, -0.3), ELECTRIC)
+			IconPainter.bolt(self, _x(b, Vector2(58, 18), 0.5, 0.4), ELECTRIC)
+			IconPainter.gear(self, _x(b, Vector2(0, 2), 1.0, 0.1), c, 10)
+			IconPainter.flame(self, _x(b, Vector2(0, 0), 0.45), FIRE)
 		"rusted scrap":
 			# A heap of rusty junk: bent nuts and a broken gear.
 			var rust := Color(0.8, 0.42, 0.18)
