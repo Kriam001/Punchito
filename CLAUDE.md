@@ -40,6 +40,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Para leer la mano, esperar a que termine de robar (unos 2,5 s).
   - Capturas: `root.get_texture().get_image().save_png(ruta)` tras unos cuantos frames.
 - Simulador de balance: `python tools/balance/balance_sim.py [old]`. Las cifras de referencia y las reglas para escalar la dificultad están en `tools/balance/BALANCE.md`.
+- Después de fusionar ramas que añaden clases nuevas (`class_name`), ejecutar `Godot.exe --headless --path . --import` antes de las pruebas. Si no, salen errores falsos de "Could not find type".
+- Versión web instalable: guarda el juego en caché. El `head_include` de `export_presets.cfg` (generado con un script de Python) hace que se actualice y se recargue sola cuando hay un deploy nuevo. Si el usuario no ve un cambio en el móvil, lo primero es sospechar de la caché.
 - Deploy: GitHub Actions (`.github/workflows/deploy-web.yml`). `gh` no está instalado; el estado de un run se consulta con curl a la API de GitHub.
 
 ## Estructura
