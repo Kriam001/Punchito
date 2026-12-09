@@ -32,7 +32,14 @@ const DRONE_SCENE := "res://scenes/enemies/drone_mk1.tscn"
 const SPIKY_SCENE := "res://scenes/enemies/spiky_bot.tscn"
 const SPARK_SCENE := "res://scenes/enemies/spark_plug.tscn"
 const GLITCH_SCENE := "res://scenes/enemies/glitch_bot.tscn"
+const PRESS_SCENE := "res://scenes/enemies/hydraulic_press.tscn"
+const OVERCLOCKER_SCENE := "res://scenes/enemies/overclocker.tscn"
+const GOLEM_SCENE := "res://scenes/enemies/junk_golem.tscn"
+const MAGNET_SCENE := "res://scenes/enemies/magnet_bot.tscn"
+const RUST_SCENE := "res://scenes/enemies/rust_crawler.tscn"
 const HACKER_SCENE := "res://scenes/enemies/hacker.tscn"
+const TITAN_SCENE := "res://scenes/enemies/foundry_titan.tscn"
+const OVERSEER_SCENE := "res://scenes/enemies/overseer.tscn"
 # Every opponent and its display name (shown on the map tooltip).
 const ENEMY_NAMES := {
 	DUMMY_SCENE: "Dummy Bot",
@@ -41,16 +48,23 @@ const ENEMY_NAMES := {
 	SPIKY_SCENE: "Spiky Bot",
 	SPARK_SCENE: "Spark Plug",
 	GLITCH_SCENE: "Glitch Bot",
+	PRESS_SCENE: "Hydraulic Press",
+	OVERCLOCKER_SCENE: "Overclocker",
+	GOLEM_SCENE: "Junk Golem",
+	MAGNET_SCENE: "Magnet Bot",
+	RUST_SCENE: "Rust Crawler",
 	HACKER_SCENE: "Hacker",
+	TITAN_SCENE: "Foundry Titan",
+	OVERSEER_SCENE: "Overseer",
 }
 # Enemy lists by category (scene paths). The map picks from these:
 # - normal rooms: NORMAL_ENEMIES (only NORMAL_ENEMIES_FIRST in the first column);
-# - "veteran" rooms: VETERAN_ENEMIES (empty until the veterans exist);
+# - "veteran" rooms: VETERAN_ENEMIES;
 # - the boss node at the end of the map: one of CHAMPION_ENEMIES.
 const NORMAL_ENEMIES_FIRST := [DUMMY_SCENE, SPIKY_SCENE, GLITCH_SCENE]
-const NORMAL_ENEMIES := [DUMMY_SCENE, WELDER_SCENE, DRONE_SCENE, SPIKY_SCENE, SPARK_SCENE, GLITCH_SCENE]
-const VETERAN_ENEMIES := []
-const CHAMPION_ENEMIES := [HACKER_SCENE]
+const NORMAL_ENEMIES := [DUMMY_SCENE, WELDER_SCENE, DRONE_SCENE, SPIKY_SCENE, SPARK_SCENE, GLITCH_SCENE, RUST_SCENE]
+const VETERAN_ENEMIES := [PRESS_SCENE, OVERCLOCKER_SCENE, GOLEM_SCENE, MAGNET_SCENE]
+const CHAMPION_ENEMIES := [HACKER_SCENE, TITAN_SCENE, OVERSEER_SCENE]
 # Old names still used by the map generator (until the map uses the lists above).
 const ENEMY_POOL_FIRST := NORMAL_ENEMIES_FIRST
 const ENEMY_POOL := NORMAL_ENEMIES

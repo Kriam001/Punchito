@@ -27,7 +27,7 @@ El escudo del jugador dura hasta el siguiente ataque enemigo; el del enemigo, ha
 
 ## Enemigos
 
-Categorías (listas en `GameState`): **normales** (salas normales), **veteranos** (salas "veteran", aún sin enemigos)
+Categorías (listas en `GameState`): **normales** (salas normales), **veteranos** (salas "veteran")
 y **campeones** (el jefe del final del mapa).
 
 | Enemigo | Categoría | Vida | Patrón (se repite) | Debilidad | Bonus del combo |
@@ -38,7 +38,16 @@ y **campeones** (el jefe del final del mapa).
 | Spiky Bot | Normal | 28 | Thorns 1 todo el combate; Ataque 4 → Ataque 5 → Defensa 5 | HEAD → ARM | +6 daño |
 | Spark Plug | Normal | 32 | Ataque 7 → Short-circuit al jugador → Ataque 8 | ARM → HEAD | +6 daño |
 | Glitch Bot | Normal | 30 | Ataque 8 → Evade → Ataque 8 | LEG → HEAD | +6 daño |
-| **Hacker** | Campeón | 70 | Bloquear slot 2 turnos → Ataque 13 → Defensa 12 | HEAD → LEG | +10 daño y desbloquea los slots |
+| Rust Crawler | Normal | 30 | Ataque 6 → 1 Rusted scrap al descarte → Ataque 7 | ARM → LEG | +6 daño |
+| Hydraulic Press | Veterano | 55 | Plating 3 todo el combate; Ataque 9 → **Cargado** 22 → Defensa 8 | ARM → LEG | +10 daño |
+| Overclocker | Veterano | 56 | Ataque 10 → Momentum 4 (2 turnos) → Ataque 12 (+4) → Weakened 1 al jugador (2 turnos) | HEAD → ARM | +10 daño |
+| Junk Golem | Veterano | 58 | Ataque 11 → 2 Rusted scrap al descarte → Ataque 12 → Defensa 10 + Fortified → Curar 6 | LEG → HEAD | +10 daño |
+| Magnet Bot | Veterano | 50 | Recablear un slot 2 turnos → Ataque 11 → Ataque 11 → Defensa 8 | ARM → ARM | +10 daño |
+| **Hacker** | Campeón | 75 | Bloquear slot 2 turnos → Ataque 13 → **Cargado** 20 → Defensa 12 | HEAD → LEG | +12 daño y desbloquea los slots |
+| **Foundry Titan** | Campeón | 85 | Plating 3 todo el combate; Quemar 2 → Ataque 11 → **Cargado** 22 → Defensa 10 | LEG → ARM | +12 daño y apaga las quemaduras |
+| **Overseer** | Campeón | 85 | Ataque 12 → Weakened 1 al jugador (2 turnos) → **Cargado** 24 → Momentum 3 + Evade → Ataque 12 (+3) | HEAD → ARM | +12 daño |
+
+El jefe del final del mapa es un campeón elegido al azar.
 
 En la primera columna del mapa solo salen Dummy Bot, Spiky Bot y Glitch Bot.
 
@@ -55,11 +64,19 @@ La debilidad se cumple con cartas **que hacen daño** jugadas seguidas en ese or
 | Spiky Bot | 4.7 | 4.2 | ~2.5 |
 | Spark Plug | 3.3 | 3.3 | ~3 |
 | Glitch Bot | 3.1 | 3.8 | ~3 |
-| Hacker | 18.1 | 15.8 | ~6 |
+| Rust Crawler | 3.6 | 2.8 | ~2.5 |
+| Hydraulic Press | 10.8 | 8.1 | ~4 |
+| Overclocker | 10.3 | 8.4 | ~3.5 |
+| Junk Golem | 11.7 | 10.6 | ~5 |
+| Magnet Bot | 9.3 | 7.2 | ~3.5 |
+| Hacker | 16.0 | 15.6 | ~5.5 |
+| Foundry Titan | 14.8 | 12.6 | ~6.5 |
+| Overseer | 14.1 | 14.5 | ~5 |
 
 \* Mazo inicial + Multiple punch + Echo kick + Scrap shield.
 
-Contra el Hacker llegando con 20 de vida, el jugador perfecto gana el 70 % de las veces (antes, 91 %).
+Llegando con 20 de vida, el jugador perfecto gana el 70 % de las veces contra el Hacker, el 73 % contra el Foundry
+Titan y el 71 % contra el Overseer. Los tres campeones están igualados a propósito, porque el jefe sale al azar.
 
 ## Reglas rápidas para escalar
 
@@ -69,6 +86,8 @@ Contra el Hacker llegando con 20 de vida, el jugador perfecto gana el 70 % de la
 - **Defensa enemiga:** una defensa de 10–12 se come casi un turno entero de daño del jugador.
 - **Normales:** 3–6 de vida perdida. Si el enemigo gasta un turno en un estado (Evade, Short-circuit…), conviene que ataque primero:
   empezar por el estado le regala al jugador un turno gratis y el combate sale demasiado fácil.
+- **Veteranos:** 8–12 de vida perdida, 50–60 de vida y ataques de 9–12. Un ataque cargado tarda 2 turnos del
+  enemigo (cargar y golpear) y el combo débil lo interrumpe: 22 es un golpe que obliga a defenderse o a cortarlo.
 - **Debilidad:** 2 tipos sale en ~50–70 % de las manos; 3 tipos en ~50 % y solo con los 3 slots libres.
   Premio típico: +6 en enemigos normales, +10 en los difíciles.
 - **Presupuesto de una partida:** 3–4 combates + jefe, y la vida no se recupera. Con estos números un
