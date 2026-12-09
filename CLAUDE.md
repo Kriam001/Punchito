@@ -15,6 +15,13 @@ Versión web: https://kriam001.github.io/Punchito/ (se despliega sola con cada p
 
 ## Trabajo en paralelo (varias sesiones y ramas)
 El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una en su propia rama `claude/<tema>-<sufijo>` sacada de `main`. Hay una sesión coordinadora que crea las demás, vigila el orden y fusiona.
+- **Quién es dueño de qué:**
+  - **Mecánicas base:** estados (bufos y debufos), palabras clave y ganchos del combate. Toca `scripts/statuses/`, `scripts/keywords.gd`, `scripts/Types.gd`, los helpers genéricos de `card.gd` y `chip.gd`, y las partes de estados y ganchos de `player.gd`, `enemy.gd`, `combat_manager.gd` y `score_manager.gd`. Va primero: las demás sesiones esperan a que se fusione en `main` para usar lo nuevo.
+  - **Cartas:** `scripts/cards/`, `scenes/cards/`, `card_art_icon.gd` y `CardManager.ALL_CARD_SCENES`.
+  - **Chips:** `scripts/chips/` y `ShopManager.ALL_CHIP_SCRIPTS`.
+  - **Enemigos:** `scripts/enemies/` y `scenes/enemies/`.
+  - **Mapa:** `scripts/map/`, `scenes/map.tscn` y los nodos del mapa (tienda, descanso, forja, eventos).
+  - Si una carta, un chip o un enemigo necesita un estado o un gancho nuevo, no se crea en su sesión: se pide a la sesión de mecánicas.
 - **Cada sesión se queda en su tema.** No edites archivos de otro tema (por ejemplo, la sesión del mapa no toca `scripts/chips/` ni `scripts/enemies/`) salvo que el usuario lo pida expresamente.
 - **Una funcionalidad que cruza temas la hace entera una sola sesión.** Ejemplo: "mejorar chips en una forja" lleva la mejora del chip y el nodo del mapa en la misma rama. Si no está claro qué sesión la hace, pregunta al usuario antes de empezar.
 - **Nunca uses código que todavía no esté en tu rama.** Si necesitas algo que hará otra sesión (una función, un campo, una escena), no lo inventes ni lo llames por adelantado. Para, avisa al usuario de la dependencia y sigue con otra parte del trabajo.
