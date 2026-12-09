@@ -111,7 +111,7 @@ func _set_pip_color(pip: Panel, color: Color) -> void:
 func _on_combat_ended(result: String) -> void:
 	if result == "victory":
 		AudioManager.play_music("menu")
-		GameState.screws += randi_range(10, 30)
+		# Screws, card and chip rewards are collected on the RewardScreen.
 		var reward := RewardScreen.new()
 		add_child(reward)
 		reward.reward_done.connect(_on_reward_done)
@@ -122,9 +122,7 @@ func _on_combat_ended(result: String) -> void:
 		add_child(game_over)
 
 
-func _on_reward_done(chosen_path: String) -> void:
-	if chosen_path != "":
-		GameState.add_card(chosen_path)
+func _on_reward_done() -> void:
 	if GameState.is_boss_fight:
 		add_child(RunCompleteScreen.new())
 	else:

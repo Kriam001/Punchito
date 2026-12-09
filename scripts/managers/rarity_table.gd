@@ -53,16 +53,24 @@ static func chip_price(rarity: int) -> int:
 	return CHIP_PRICES.get(rarity, CHIP_PRICES[Card.Rarity.COMMON])
 
 
-static func pick_cards(pool: Array, count: int) -> Array:
-	return _pick(pool, count, card_rarity)
+# min_rarity: only items of that rarity or better (e.g. the boss reward). If the
+# pool has none, the best rarity available is used instead.
+static func pick_cards(pool: Array, count: int, min_rarity: int = Card.Rarity.COMMON) -> Array:
+	return _pick(pool, count, card_rarity, min_rarity)
 
 
-static func pick_chips(pool: Array, count: int) -> Array:
-	return _pick(pool, count, chip_rarity)
+static func pick_chips(pool: Array, count: int, min_rarity: int = Card.Rarity.COMMON) -> Array:
+	return _pick(pool, count, chip_rarity, min_rarity)
 
 
 # Picks up to `count` different paths: first a rarity by WEIGHTS, then a random item of it.
-static func _pick(pool: Array, count: int, rarity_of: Callable) -> Array:
+static func _pick(pool: Array, count: int, rarity_of: Callable, min_rarity: int = Card.Rarity.COMMON) -> Array:
+	if min_rarity > Card.Rarity.COMMON and not pool.is_empty():
+		var best := -1
+		for path in pool:
+			best = maxi(best, rarity_of.call(path))
+		var floor_rarity := mini(min_rarity, best)
+		pool = pool.filter(func(p): return rarity_of.call(p) >= floor_rarity)
 	var by_rarity := {}
 	for path in pool:
 		var r: int = rarity_of.call(path)

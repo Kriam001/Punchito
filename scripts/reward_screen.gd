@@ -1,135 +1,273 @@
 extends CanvasLayer
 class_name RewardScreen
 
-# Emitted when the player finishes with the reward screen.
-# chosen_path is the scene path of the chosen card, or "" if skipped.
-signal reward_done(chosen_path: String)
+# After a won combat: a list of rewards the player collects one by one.
+#   - Screws: added with a counting animation.
+#   - Choose a card: opens the CardRewardPicker (3 cards, can go back).
+#   - Chip (veteran and boss only): player chips are equipped straight away;
+#     slot chips open the SlotSelectionScreen (with Cancel).
+# What is offered depends on the fight (GameState.current_node_type).
 
-var _chosen := false
-var _cards: Array[Card] = []
-var _feedback_labels: Array[Label] = []
-var _card_paths: Array[String] = []
-var _hovered_idx: int = -1
-var _start_x: int = 0
+# Emitted when the player presses Continue (rewards already applied to GameState).
+signal reward_done
 
-const CARD_W := 176
-const CARD_H := 240
-const GAP := 80
-const CARD_Y := 195
 const VIEWPORT_W := 1280
 const VIEWPORT_H := 720
+const ROW_W := 520
+const ROW_H := 74
+const ROW_GAP := 16
+
+# Screws, card rarity floor and chip per fight category.
+const REWARDS := {
+	"combat": {"screws": Vector2i(10, 20), "card_min": Card.Rarity.COMMON, "chip": false, "chip_min": Card.Rarity.COMMON},
+	"veteran": {"screws": Vector2i(25, 40), "card_min": Card.Rarity.COMMON, "chip": true, "chip_min": Card.Rarity.COMMON},
+	"boss": {"screws": Vector2i(60, 90), "card_min": Card.Rarity.RARE, "chip": true, "chip_min": Card.Rarity.RARE},
+}
+
+const SCREW_COLOR := Color(1.0, 0.85, 0.2)
+const CARD_COLOR := Color(0.5, 0.8, 1.0)
+const CHIP_COLOR := Color(0.75, 0.5, 1.0)
+const DONE_COLOR := Color(0.3, 1.0, 0.45)
+
+var _config: Dictionary
+var _screws_amount := 0
+var _chip_path := ""
+var _screws_label: Label
+var _rows: Dictionary = {}       # reward id -> Button
+var _collected: Dictionary = {}  # reward id -> true
+var _busy := false
+var _confirm: Control
 
 
 func _ready() -> void:
 	layer = 20
-	_build_ui()
+	var category: String = GameState.current_node_type
+	if not REWARDS.has(category):
+		category = "combat"
+	_config = REWARDS[category]
+	var range_screws: Vector2i = _config.screws
+	_screws_amount = randi_range(range_screws.x, range_screws.y)
+	if _config.chip:
+		_chip_path = _pick_chip(_config.chip_min)
+	_build_ui(category)
 
 
-func _process(_delta: float) -> void:
-	if _chosen:
-		return
-	# Update card hover highlight based on mouse position
-	var mouse := get_viewport().get_mouse_position()
-	var new_hovered := -1
-	for i in range(_cards.size()):
-		var card_x: int = _start_x + i * (CARD_W + GAP)
-		if Rect2(card_x, CARD_Y, CARD_W, CARD_H).has_point(mouse):
-			new_hovered = i
-			break
-	if new_hovered != _hovered_idx:
-		if _hovered_idx >= 0:
-			_cards[_hovered_idx].unhighlight()
-		if new_hovered >= 0:
-			_cards[new_hovered].highlight()
-		_hovered_idx = new_hovered
+# A random chip for the reward. Player chips the player already owns are left out.
+func _pick_chip(min_rarity: int) -> String:
+	var pool: Array = ShopManager.ALL_CHIP_SCRIPTS.filter(func(p):
+		return (load(p) as GDScript).new() is SlotChip or not GameState.owned_chips.has(p))
+	var picks: Array = RarityTable.pick_chips(pool, 1, min_rarity)
+	return picks[0] if not picks.is_empty() else ""
 
 
-func _input(event: InputEvent) -> void:
-	if _chosen:
-		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var mouse: Vector2 = event.position
-		for i in range(_cards.size()):
-			var card_x: int = _start_x + i * (CARD_W + GAP)
-			if Rect2(card_x, CARD_Y, CARD_W, CARD_H).has_point(mouse):
-				_on_card_pressed(i)
-				return
-
-
-func _build_ui() -> void:
-	# Semi-transparent dark overlay — blocks all clicks on the combat UI behind it
+func _build_ui(category: String) -> void:
 	var bg := ColorRect.new()
 	bg.color = Color(0.02, 0.03, 0.06, 0.85)
-	bg.position = Vector2.ZERO
 	bg.size = Vector2(VIEWPORT_W, VIEWPORT_H)
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bg)
 
-	# Title
-	var title := Label.new()
-	title.text = "Choose a reward!"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", UIConfig.REWARD_TITLE_FONT_SIZE)
-	title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4, 1.0))
-	title.add_theme_constant_override("outline_size", 6)
-	title.position = Vector2(0, 60)
+	var title := _label({"veteran": "Veteran defeated!", "boss": "Boss defeated!"}.get(category, "Victory!"),
+		UIConfig.REWARD_TITLE_FONT_SIZE, Color(1.0, 0.8, 0.4))
+	title.position = Vector2(0, 70)
 	title.size = Vector2(VIEWPORT_W, 55)
 	add_child(title)
 
-	# Pick 3 different cards (starter cards excluded); rarer ones show up less often.
-	var pool: Array = CardManager.ALL_CARD_SCENES.filter(
-		func(p): return not CardManager.STARTER_CARD_SCENES.has(p))
-	var picks: Array = RarityTable.pick_cards(pool, 3)
+	_screws_label = _label("", 20, SCREW_COLOR)
+	_screws_label.position = Vector2(0, 130)
+	_screws_label.size = Vector2(VIEWPORT_W, 30)
+	add_child(_screws_label)
+	_update_screws_label(GameState.screws)
 
-	var total_w := 3 * CARD_W + 2 * GAP
-	_start_x = (VIEWPORT_W - total_w) / 2
+	var entries: Array = [
+		["screws", "+%d Screws" % _screws_amount, SCREW_COLOR],
+		["card", "Choose a card" + (" (Rare or better)" if _config.card_min >= Card.Rarity.RARE else ""), CARD_COLOR],
+	]
+	if not _chip_path.is_empty():
+		var chip: Chip = (load(_chip_path) as GDScript).new()
+		var kind := "slot chip" if chip is SlotChip else "chip"
+		entries.append(["chip", "%s %s: %s\n%s" % [CardStyle.rarity_name(chip.rarity), kind, chip.chip_name, chip.description], CHIP_COLOR])
 
-	for i in range(3):
-		var card_x: int = _start_x + i * (CARD_W + GAP)
-		var scene_path: String = picks[i]
-		_card_paths.append(scene_path)
+	var y := 190.0
+	for e in entries:
+		var row := _reward_row(e[1], e[2])
+		row.position = Vector2((VIEWPORT_W - ROW_W) / 2.0, y)
+		var id: String = e[0]
+		row.pressed.connect(func(): _on_row_pressed(id))
+		add_child(row)
+		_rows[id] = row
+		y += row.size.y + ROW_GAP
 
-		# Card instance — displayed for preview; interaction area disabled to prevent dragging
-		var card: Card = load(scene_path).instantiate()
-		card.position = Vector2(card_x, CARD_Y)
-		card.scene_path = scene_path
-		add_child(card)
-		card.set_interaction_enabled(false)
-		_cards.append(card)
-
-		# "Added to deck!" feedback label, shown after picking
-		var fb := Label.new()
-		fb.text = "Added to deck!"
-		fb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		fb.add_theme_font_size_override("font_size", UIConfig.REWARD_CARD_BUTTON_FONT_SIZE)
-		fb.add_theme_color_override("font_color", Color(0.3, 1.0, 0.45, 1.0))
-		fb.position = Vector2(card_x, CARD_Y + CARD_H + 10)
-		fb.size = Vector2(CARD_W, 28)
-		fb.visible = false
-		add_child(fb)
-		_feedback_labels.append(fb)
-
-	# Skip button
-	var skip := Button.new()
-	skip.text = "Skip"
-	skip.position = Vector2((VIEWPORT_W - 160) / 2, 530)
-	skip.size = Vector2(160, 50)
-	skip.add_theme_font_size_override("font_size", UIConfig.REWARD_SKIP_BUTTON_FONT_SIZE)
-	skip.pressed.connect(_on_skip_pressed)
-	add_child(skip)
+	var cont := Button.new()
+	cont.text = "Continue"
+	cont.size = Vector2(200, 54)
+	cont.position = Vector2((VIEWPORT_W - 200) / 2.0, maxf(y + 30.0, 560.0))
+	cont.add_theme_font_size_override("font_size", UIConfig.REWARD_SKIP_BUTTON_FONT_SIZE)
+	cont.pressed.connect(_on_continue_pressed)
+	add_child(cont)
 
 
-func _on_card_pressed(idx: int) -> void:
-	_chosen = true
-	AudioManager.play_sfx("card_draw", 4.0)
-	_feedback_labels[idx].visible = true
-	_cards[idx].highlight2()
-	await get_tree().create_timer(0.9).timeout
-	reward_done.emit(_card_paths[idx])
+# A wide button with a wrapped label inside (Button text does not wrap to a fixed width).
+func _reward_row(text: String, accent: Color) -> Button:
+	var two_lines := text.contains("\n")
+	var b := Button.new()
+	b.size = Vector2(ROW_W, ROW_H + (26 if two_lines else 0))
+	var label := Label.new()
+	label.name = "Text"
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = Vector2(22, 4)
+	label.size = Vector2(ROW_W - 36, b.size.y - 8)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 16 if two_lines else 19)
+	label.add_theme_color_override("font_color", accent)
+	b.add_child(label)
+	b.mouse_entered.connect(func():
+		if not b.disabled:
+			label.add_theme_color_override("font_color", Color.WHITE))
+	b.mouse_exited.connect(func():
+		if not b.disabled:
+			label.add_theme_color_override("font_color", accent))
+	var normal := UIStyle.keyword_style(accent)
+	normal.content_margin_left = 22
+	normal.content_margin_right = 14
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.09, 0.11, 0.18, 0.98)
+	hover.shadow_size = 12
+	var done := UIStyle.keyword_style(Color(DONE_COLOR, 0.5))
+	done.content_margin_left = 22
+	done.bg_color = Color(0.03, 0.05, 0.05, 0.9)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", hover)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("disabled", done)
+	return b
 
 
-func _on_skip_pressed() -> void:
-	if _chosen:
+func _on_row_pressed(id: String) -> void:
+	if _busy or _collected.has(id):
 		return
-	_chosen = true
-	reward_done.emit("")
+	match id:
+		"screws": _collect_screws()
+		"card": _open_card_picker()
+		"chip": _take_chip()
+
+
+func _collect_screws() -> void:
+	AudioManager.play_sfx("card_draw", 4.0)
+	var before := GameState.screws
+	GameState.screws += _screws_amount
+	_mark_collected("screws", "Collected: +%d Screws" % _screws_amount)
+	var tween := create_tween()
+	tween.tween_method(func(v: float): _update_screws_label(roundi(v)), float(before), float(GameState.screws), 0.6)
+
+
+func _open_card_picker() -> void:
+	_busy = true
+	var picker := CardRewardPicker.new()
+	picker.min_rarity = _config.card_min
+	add_child(picker)
+	picker.card_picked.connect(func(path: String):
+		_busy = false
+		if path.is_empty():
+			return
+		GameState.add_card(path)
+		var card: Card = load(path).instantiate()
+		_mark_collected("card", "Added to deck: " + card.card_name)
+		card.free())
+
+
+func _take_chip() -> void:
+	var chip: Chip = (load(_chip_path) as GDScript).new()
+	if chip is SlotChip:
+		_busy = true
+		var screen := SlotSelectionScreen.new()
+		screen.chip_path = _chip_path
+		screen.cancellable = true
+		add_child(screen)
+		screen.slot_selected.connect(func(idx: int):
+			_busy = false
+			GameState.assign_chip_to_slot(idx, _chip_path)
+			AudioManager.play_sfx("card_place")
+			_mark_collected("chip", "Installed in slot %d: %s" % [idx + 1, chip.chip_name]))
+		screen.cancelled.connect(func(): _busy = false)
+	else:
+		GameState.add_chip(_chip_path)
+		AudioManager.play_sfx("card_place")
+		_mark_collected("chip", "Equipped: " + chip.chip_name)
+
+
+func _mark_collected(id: String, text: String) -> void:
+	_collected[id] = true
+	var row: Button = _rows[id]
+	row.disabled = true
+	var label: Label = row.get_node("Text")
+	label.text = text
+	label.add_theme_font_size_override("font_size", 19)
+	label.add_theme_color_override("font_color", DONE_COLOR)
+
+
+func _on_continue_pressed() -> void:
+	if _busy:
+		return
+	if _collected.size() < _rows.size():
+		_show_confirm()
+		return
+	reward_done.emit()
+
+
+func _show_confirm() -> void:
+	if _confirm:
+		return
+	_busy = true
+	_confirm = Control.new()
+	_confirm.size = Vector2(VIEWPORT_W, VIEWPORT_H)
+	add_child(_confirm)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.size = _confirm.size
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_confirm.add_child(shade)
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", UIStyle.tooltip_style(Color(1.0, 0.72, 0.25)))
+	panel.size = Vector2(460, 190)
+	panel.position = (Vector2(VIEWPORT_W, VIEWPORT_H) - panel.size) / 2.0
+	_confirm.add_child(panel)
+	var msg := _label("Leave the remaining rewards behind?", 22, Color(1.0, 0.85, 0.55))
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msg.position = Vector2(20, 26)
+	msg.size = Vector2(420, 70)
+	panel.add_child(msg)
+	var yes := Button.new()
+	yes.text = "Leave"
+	yes.size = Vector2(150, 48)
+	yes.position = Vector2(60, 116)
+	yes.add_theme_font_size_override("font_size", 18)
+	yes.pressed.connect(func(): reward_done.emit())
+	panel.add_child(yes)
+	var no := Button.new()
+	no.text = "Go back"
+	no.size = Vector2(150, 48)
+	no.position = Vector2(250, 116)
+	no.add_theme_font_size_override("font_size", 18)
+	no.pressed.connect(func():
+		_confirm.queue_free()
+		_confirm = null
+		_busy = false)
+	panel.add_child(no)
+
+
+func _update_screws_label(value: int) -> void:
+	_screws_label.text = "Screws: %d" % value
+
+
+func _label(text: String, font_size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 5)
+	return l
