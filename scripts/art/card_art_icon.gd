@@ -127,6 +127,14 @@ func _draw_named(n: String, b: Transform2D) -> bool:
 			IconPainter.heater_shield(self, _x(b, Vector2(0, 2), 1.2), c, "plus")
 			IconPainter.bolt(self, _x(b, Vector2(-52, -12), 0.55, -0.3), ELECTRIC)
 			IconPainter.bolt(self, _x(b, Vector2(52, 14), 0.55, 0.4), ELECTRIC)
+		"rusted scrap":
+			# A heap of rusty junk: bent nuts and a broken gear.
+			var rust := Color(0.8, 0.42, 0.18)
+			IconPainter.gear(self, _x(b, Vector2(-30, 12), 0.75, 0.3), rust, 7)
+			IconPainter.nut(self, _x(b, Vector2(30, 18), 0.9, 0.5), rust)
+			IconPainter.nut(self, _x(b, Vector2(12, -20), 0.6, -0.2), c)
+			IconPainter.gear(self, _x(b, Vector2(54, -16), 0.4, 0.8), c, 6)
+			IconPainter.cross_mark(self, _x(b, Vector2(-56, -26), 0.5), rust)
 		_:
 			return false
 	return true

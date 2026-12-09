@@ -12,13 +12,13 @@ var enemy_current_hp: int
 var enemy_attack: int = 12
 var enemy_defend: int = 8
 var enemy_shield: int = 0
-# Strength = permanent Strength + this turn's Momentum. Writing it changes the permanent part.
+# Strength = permanent Strength + this turn's Momentum − Weakened. Writing it changes the permanent part.
 var _base_strength: int = 0
 var strength: int:
 	get:
-		return _base_strength + get_status_stacks("Momentum")
+		return _base_strength + _strength_from_statuses()
 	set(value):
-		_base_strength = value - get_status_stacks("Momentum")
+		_base_strength = value - _strength_from_statuses()
 # Statuses (buffs/debuffs). Same API as Player: add_status, remove_status,
 # has_status, get_status, get_status_stacks… (see scripts/statuses/status.gd).
 var statuses: StatusList = StatusList.new()
@@ -39,6 +39,9 @@ var intro_pattern: Array = []
 var loop_pattern: Array = []
 var _action_index: int = 0
 var _intro_done: bool = false
+# Charged actions (EnemyChargedAction): true between the charging turn and the
+# turn the action runs. Completing the weakness combo meanwhile interrupts it.
+var _charging: bool = false
 
 # Enemy animation parameters
 var enemy_original_position: Vector2
@@ -149,6 +152,7 @@ func _try_advance_weakness_combo() -> void:
 			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
 			AudioManager.play_sfx("weakness_combo")
 			weakness_combo_triggered.emit()
+			interrupt_charge()
 			await on_weakness_combo_triggered()
 	else:
 		reset_combo_progress()
@@ -225,10 +229,34 @@ func _update_shield_display() -> void:
 func perform_action() -> void:
 	begin_turn()
 	var action = _get_current_action()
-	if action:
-		await action.execute(self)
-	_advance_action()
+	if action is EnemyChargedAction and not _charging:
+		# Charging turn: the action runs on the next enemy turn.
+		_charging = true
+		_update_intention_display()
+		await action.charge(self)
+	else:
+		_charging = false
+		if action:
+			await action.execute(self)
+		_advance_action()
 	end_turn()
+	_update_intention_display()
+
+
+# ── Charged actions ───────────────────────────────────────────────────────────
+
+func is_charging() -> bool:
+	return _charging
+
+
+# Cancels the action being charged: it never runs and the pattern moves on.
+# Called when the player completes the weakness combo during the charging turn.
+func interrupt_charge() -> void:
+	if not _charging:
+		return
+	_charging = false
+	_advance_action()
+	float_status_text("INTERRUPTED", Color(1.0, 0.85, 0.25, 1.0))
 	_update_intention_display()
 
 
@@ -275,6 +303,11 @@ func get_status(status_name: String) -> Status:
 
 func get_status_stacks(status_name: String) -> int:
 	return statuses.get_stacks(status_name)
+
+
+# Strength given or taken by statuses: +Momentum, −Weakened.
+func _strength_from_statuses() -> int:
+	return get_status_stacks("Momentum") - get_status_stacks("Weakened")
 
 
 func refresh_statuses() -> void:

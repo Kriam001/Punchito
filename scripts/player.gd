@@ -30,13 +30,13 @@ var active_statuses: Array[Status]:
 	get:
 		return statuses.active
 var took_damage_last_turn: bool = false
-# Strength = permanent Strength + this turn's Momentum. Writing it changes the permanent part.
+# Strength = permanent Strength + this turn's Momentum − Weakened. Writing it changes the permanent part.
 var _base_strength: int = 0
 var strength: int:
 	get:
-		return _base_strength + get_status_stacks("Momentum")
+		return _base_strength + _strength_from_statuses()
 	set(value):
-		_base_strength = value - get_status_stacks("Momentum")
+		_base_strength = value - _strength_from_statuses()
 # Extra cards drawn only at the start of the next turn (e.g. "draw 1 more next turn").
 var _next_turn_draw: int = 0
 
@@ -309,6 +309,11 @@ func get_status(status_name: String) -> Status:
 
 func get_status_stacks(status_name: String) -> int:
 	return statuses.get_stacks(status_name)
+
+
+# Strength given or taken by statuses: +Momentum, −Weakened.
+func _strength_from_statuses() -> int:
+	return get_status_stacks("Momentum") - get_status_stacks("Weakened")
 
 
 func refresh_statuses() -> void:

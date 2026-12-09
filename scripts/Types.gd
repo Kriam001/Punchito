@@ -11,5 +11,6 @@ enum CardSlotType {
 enum SlotUpgrade {
     POWERED,
     BURNED,
-    DISABLED
+    DISABLED,
+    REWIRED   # The slot temporarily takes another type (Slot.apply_rewire).
 }

@@ -9,6 +9,10 @@ var upgrades: Array = [] # List of SlotUpgrade enum ints identifying current slo
 var slot_tween: Tween = null
 var burn_amount: int = 0
 var disabled_turns: int = 0  # 0 = permanent, >0 = turns remaining
+# Rewired (Slot.apply_rewire): the slot shows and acts as another type for a few
+# player turns, then goes back to original_slot_type.
+var rewired_turns: int = 0
+var original_slot_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 var was_used_this_turn: bool = false
 
 # Chip port state
@@ -148,6 +152,7 @@ const _SLOT_SIZE := Vector2(208.0, 256.0)
 const _BURN_COLOR := Color(1.0, 0.5, 0.12)
 const _POWER_COLOR := Color(0.65, 0.4, 1.0)
 const _LOCK_COLOR := Color(1.0, 0.35, 0.35)
+const _REWIRE_COLOR := Color(0.3, 1.0, 0.85)
 
 var _fx_burn: ColorRect = null
 var _fx_power: ColorRect = null
@@ -161,6 +166,7 @@ var _badges: HBoxContainer = null
 #   Burning   -> the slot is on fire; badge with the burn amount.
 #   Empowered -> electric arcs crawl around the frame; badge with a bolt.
 #   Disabled  -> the slot is shut with hazard stripes and a padlock (and turns left).
+#   Rewired   -> the slot shows its new type; badge with a loop arrow and turns left.
 func update_upgrades_display() -> void:
 	for child in upgrades_container.get_children():
 		child.queue_free()
@@ -184,6 +190,8 @@ func update_upgrades_display() -> void:
 	if powered:
 		var stacks := upgrades.count(Types.SlotUpgrade.POWERED)
 		_badges.add_child(_make_badge("bolt", "x%d" % stacks if stacks > 1 else "", _POWER_COLOR))
+	if has_upgrade(Types.SlotUpgrade.REWIRED):
+		_badges.add_child(_make_badge("rewire", "%d" % rewired_turns, _REWIRE_COLOR))
 
 	# The red X is only for "you can't drop a card here" while dragging; the padlock covers Disabled.
 	cross_overlay.visible = is_crossed
@@ -294,6 +302,7 @@ class StatusGlyph extends Control:
 			"flame": IconPainter.flame(self, xf, color)
 			"bolt": IconPainter.bolt(self, xf, color)
 			"lock": IconPainter.padlock(self, xf * IconPainter.T(Vector2(0, -6)), color)
+			"rewire": IconPainter.circular_arrow(self, xf * IconPainter.T(Vector2.ZERO, 1.1), color)
 		IconPainter.reset(self)
 
 
@@ -325,6 +334,7 @@ func remove_upgrade(upgrade: int) -> bool:
 
 
 func clear_upgrades() -> void:
+	end_rewire()   # Rewired also changed the slot's type: put it back.
 	upgrades.clear()
 	update_upgrades_display()
 
@@ -383,6 +393,59 @@ func tick_disabled() -> void:
 		remove_upgrade(Types.SlotUpgrade.DISABLED)
 	else:
 		update_upgrades_display()
+
+
+# ── Rewired ──────────────────────────────────────────────────────────────────
+
+func is_rewired() -> bool:
+	return has_upgrade(Types.SlotUpgrade.REWIRED)
+
+
+# NOTHING slots can't be rewired.
+func can_rewire() -> bool:
+	return (original_slot_type if is_rewired() else slot_type) != Types.CardSlotType.NOTHING
+
+
+# Rewires the slot for `turns` player turns: it becomes ARM, LEG or HEAD at random
+# (never its own type), so another body part gets its slot bonus.
+# Not cumulative: on a slot that is already rewired it only renews the turns.
+# Counts down at the end of the player's turn (like Disabled), then the slot
+# goes back to its original type. Returns false if the slot can't be rewired.
+func apply_rewire(turns: int = 2) -> bool:
+	if not can_rewire():
+		return false
+	rewired_turns = turns
+	if not is_rewired():
+		original_slot_type = slot_type
+		var options: Array = [Types.CardSlotType.ARM, Types.CardSlotType.LEG, Types.CardSlotType.HEAD]
+		options.erase(original_slot_type)
+		slot_type = options[randi() % options.size()]
+		upgrades.append(Types.SlotUpgrade.REWIRED)
+		update_slot_display()
+	update_upgrades_display()
+	await play_pulse_animation()
+	return true
+
+
+# End of the player's turn.
+func tick_rewire() -> void:
+	if not is_rewired():
+		return
+	rewired_turns -= 1
+	if rewired_turns <= 0:
+		end_rewire()
+	else:
+		update_upgrades_display()
+
+
+# Puts the slot back to its original type right away.
+func end_rewire() -> void:
+	if not is_rewired():
+		return
+	rewired_turns = 0
+	slot_type = original_slot_type
+	remove_upgrade(Types.SlotUpgrade.REWIRED)
+	update_slot_display()
 
 
 func set_crossed(crossed: bool) -> void:
