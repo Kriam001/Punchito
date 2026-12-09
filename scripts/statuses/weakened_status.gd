@@ -1,22 +1,30 @@
 extends Status
 class_name WeakenedStatus
 
-# Weakened X: −X Strength while it lasts (the opposite of Momentum).
-# Player: every attack card hits X fewer times. Enemy: its attack deals X less.
-# The malus is read live by the holder's `strength` (see get_status_stacks),
-# so cards and EnemyAttackAction need no changes.
-# Suggested numbers: Weakened 1 (2 turns) on the player ≈ −3 damage a turn;
-# Weakened 2–3 on the enemy ≈ −25 % of a normal attack (see BALANCE.md).
+# Weakened: the holder's attacks deal 25 % less, rounded down, for `duration` turns
+# (whatever the attack hits for: 10 → 7, 4 → 3).
+# Player: each execution of an attack card lands that many fewer hits (the
+# animations ask player.modify_attack_damage). Enemy: each attack deals less
+# (Enemy.get_attack_damage, also shown in the intention).
+# It has no X: applying it again only keeps the longest duration.
+#   WeakenedStatus.new(2)  → 2 turns of the holder.
+# (Old calls WeakenedStatus.new(x, turns) still work: the x is ignored.)
 
-func _init(p_amount: int = 1, p_duration: int = 2) -> void:
+const DAMAGE_FACTOR := 0.75
+
+func _init(p_duration: int = 2, p_legacy_duration: int = -1) -> void:
 	super._init(
 		"Weakened",
 		"",
 		Color(0.65, 0.55, 0.85, 1.0),
-		p_duration,
-		p_amount
+		p_legacy_duration if p_legacy_duration >= 0 else p_duration,
+		0
 	)
 
 
 func get_description() -> String:
-	return "-%d Strength." % stacks
+	return "Attacks deal 25% less."
+
+
+func modify_attack_damage(_holder: Node, amount: int) -> int:
+	return floori(amount * DAMAGE_FACTOR)

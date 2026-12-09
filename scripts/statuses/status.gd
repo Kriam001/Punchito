@@ -103,6 +103,12 @@ func try_evade(_holder: Node, _attacker: Node) -> bool:
 	return false
 
 
+# The holder attacks for `amount`: return the damage it really deals (Weakened…).
+# Player: amount = the hits of one execution of an attack card. Enemy: one attack.
+func modify_attack_damage(_holder: Node, amount: int) -> int:
+	return amount
+
+
 # An attack hit the holder (it was not evaded; the shield may have blocked it).
 func on_attacked(_holder: Node, _attacker: Node) -> void:
 	pass

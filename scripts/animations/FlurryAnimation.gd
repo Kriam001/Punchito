@@ -31,10 +31,14 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var combat_x := player.position.x
 	var shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
 	var n := 0
+	# Weakened & co. cut the hits of this execution (one attack = all its bursts).
+	var allowed: int = player.modify_attack_damage(damage * burst_count)
 
 	# 2. Flurry bursts
 	for burst in range(burst_count):
 		for i in range(damage):
+			if n >= allowed:
+				break
 			var tilt_dir := 1.0 if n % 2 == 0 else -1.0
 			# Body leans into the punch while the fist flies.
 			var lean := player.create_tween().set_parallel(true)
@@ -56,6 +60,8 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 			await player.get_tree().create_timer(AnimationConfig.t(hit_duration * 0.3)).timeout
 			n += 1
 
+		if n >= allowed:
+			break
 		if burst < burst_count - 1:
 			await player.get_tree().create_timer(AnimationConfig.t(burst_pause)).timeout
 
