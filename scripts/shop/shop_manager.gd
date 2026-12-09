@@ -15,6 +15,9 @@ const ALL_CHIP_SCRIPTS: Array[String] = [
 	"res://scripts/chips/player_chips/parallel_processor_chip.gd",
 	"res://scripts/chips/player_chips/combo_breaker_chip.gd",
 	"res://scripts/chips/player_chips/repair_kit_chip.gd",
+	"res://scripts/chips/card_chips/formatting_chip.gd",
+	"res://scripts/chips/card_chips/ram_chip.gd",
+	"res://scripts/chips/card_chips/booster_chip.gd",
 ]
 
 
@@ -75,6 +78,7 @@ func _populate_chips() -> void:
 			slot.populate(chip, path)
 			slot.purchased.connect(_on_item_purchased)
 			slot.slot_chip_bought.connect(_on_slot_chip_bought)
+			slot.card_chip_requested.connect(_on_card_chip_requested)
 
 
 func _on_item_purchased() -> void:
@@ -86,6 +90,17 @@ func _on_slot_chip_bought(chip_path: String) -> void:
 	screen.chip_path = chip_path
 	get_parent().add_child(screen)
 	screen.slot_selected.connect(func(idx: int): GameState.assign_chip_to_slot(idx, chip_path))
+
+
+# Card chips are paid only once a card is chosen; cancelling (or having no card
+# that can take the chip) leaves the chip in the shop and the screws untouched.
+func _on_card_chip_requested(slot: ShopChipSlot, chip_path: String) -> void:
+	var screen := CardChipTargetScreen.new()
+	screen.chip_path = chip_path
+	get_parent().add_child(screen)
+	screen.card_selected.connect(func(idx: int):
+		GameState.add_chip_to_card(idx, chip_path)
+		slot.complete_purchase())
 
 
 func _update_screws_label() -> void:

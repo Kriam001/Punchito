@@ -184,9 +184,24 @@ func _on_debug_chip_picked(script_path: String) -> void:
 		screen.chip_path = script_path
 		add_child(screen)
 		screen.slot_selected.connect(func(idx: int): _on_debug_slot_chip_slot_selected(idx, script_path))
+	elif chip is CardChip:
+		var picker := CardChipTargetScreen.new()
+		picker.chip_path = script_path
+		add_child(picker)
+		picker.card_selected.connect(func(idx: int): _on_debug_card_chip_card_selected(idx, script_path))
 	else:
 		GameState.add_chip(script_path)
 		player.equip_chip((load(script_path) as GDScript).new())
+
+
+# Saves the chip for the deck and plugs it into that card's copy in this combat too.
+func _on_debug_card_chip_card_selected(deck_idx: int, script_path: String) -> void:
+	GameState.add_chip_to_card(deck_idx, script_path)
+	var live: Array = deck.cards_in_deck + deck.cards_in_discard_pile + deck.hand_zone.get_cards_in_hand()
+	for card in live:
+		if card is Card and card.deck_index == deck_idx:
+			card.attach_chip((load(script_path) as GDScript).new())
+			break
 
 
 func _on_debug_slot_chip_slot_selected(slot_idx: int, script_path: String) -> void:

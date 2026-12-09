@@ -12,6 +12,7 @@ class_name Card
 #   CardSlotBonusBox slot bonus text                                    → rarity
 # Colours live in CardStyle (scripts/cards/card_style.gd); update_card_display() applies them.
 # Each card's script sets card_type, card_subtype and rarity in _init().
+#   CardChipPorts    built in code: chip ports on the left edge (scripts/chips/card_chips/)
 
 const PulseConfig = preload("res://scripts/animations/PulseConfig.gd")
 
@@ -56,6 +57,14 @@ var rarity: Rarity = Rarity.COMMON
 
 #Card visual and combat values
 var scene_path: String = ""
+
+# ── Card chips (scripts/chips/card_chips/card_chip.gd) ──
+# Position of this card in GameState.deck_card_scenes (-1 = not a deck card, e.g. Scrap).
+var deck_index: int = -1
+# How many card chips the card can carry (ports on its left edge).
+var chip_ports: int = 1
+var card_chips: Array[CardChip] = []
+var _chip_ports_view: CardChipPorts = null
 var card_name: String = "Carta Genérica"
 var times_used: int = 0
 var effect_text: String = "Hace algo especial"
@@ -211,6 +220,25 @@ func empower_next_card() -> Card:
 	return next
 
 
+# True if `chip` can be plugged into this card: a free port, not a Scrap card,
+# and the chip would change something (e.g. the card doesn't have its keyword yet).
+func can_take_chip(chip: CardChip) -> bool:
+	if card_subtype == CardSubtype.SCRAP or is_unplayable:
+		return false
+	return card_chips.size() < chip_ports and chip.can_apply_to(self)
+
+
+# Plugs a card chip into the next free port and applies its effect.
+func attach_chip(chip: CardChip) -> void:
+	card_chips.append(chip)
+	chip.apply_to_card(self)
+	if not chip.card_text.is_empty():
+		effect_text += "
+" + chip.card_text
+	if is_node_ready():
+		update_card_display()
+
+
 func has_bonus() -> bool:
 	if current_slot == null:
 		return false
@@ -264,6 +292,8 @@ func update_card_display():
 		_art_icon.setup(card_name, card_type, card_subtype, part_color)
 	if _type_badge:
 		_type_badge.setup(card_subtype, pal.accent, pal.panel)
+	if _chip_ports_view:
+		_chip_ports_view.setup(chip_ports, card_chips, pal.accent)
 
 	# All text is white against the dark backgrounds.
 	name_label.modulate = Color(1, 1, 1, 1)
@@ -486,6 +516,13 @@ func _build_card_visuals() -> void:
 	_type_badge.position = Vector2(-_BADGE_SIZE / 2.0, card_name_box.offset_bottom - 3.0)
 	card_root.add_child(_type_badge)
 	card_root.move_child(_type_badge, card_art_box.get_index() + 1)
+
+	# Card chip ports on the left edge, from the top-left corner downwards.
+	_chip_ports_view = CardChipPorts.new()
+	_chip_ports_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chip_ports_view.position = Vector2(card_background.offset_left, card_background.offset_top)
+	_chip_ports_view.size = Vector2(1.0, card_background.size.y)
+	card_root.add_child(_chip_ports_view)
 
 
 func _apply_frame_state(border: Color, glow: Color, glow_size: int) -> void:

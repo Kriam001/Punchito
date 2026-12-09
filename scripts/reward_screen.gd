@@ -55,7 +55,8 @@ func _ready() -> void:
 # A random chip for the reward. Player chips the player already owns are left out.
 func _pick_chip(min_rarity: int) -> String:
 	var pool: Array = ShopManager.ALL_CHIP_SCRIPTS.filter(func(p):
-		return (load(p) as GDScript).new() is SlotChip or not GameState.owned_chips.has(p))
+		var c: Chip = (load(p) as GDScript).new()
+		return c is SlotChip or c is CardChip or not GameState.owned_chips.has(p))
 	var picks: Array = RarityTable.pick_chips(pool, 1, min_rarity)
 	return picks[0] if not picks.is_empty() else ""
 
@@ -85,7 +86,7 @@ func _build_ui(category: String) -> void:
 	]
 	if not _chip_path.is_empty():
 		var chip: Chip = (load(_chip_path) as GDScript).new()
-		var kind := "slot chip" if chip is SlotChip else "chip"
+		var kind := "slot chip" if chip is SlotChip else ("card chip" if chip is CardChip else "chip")
 		entries.append(["chip", "%s %s: %s\n%s" % [CardStyle.rarity_name(chip.rarity), kind, chip.chip_name, chip.description], CHIP_COLOR])
 
 	var y := 190.0
@@ -193,6 +194,20 @@ func _take_chip() -> void:
 			AudioManager.play_sfx("card_place")
 			_mark_collected("chip", "Installed in slot %d: %s" % [idx + 1, chip.chip_name]))
 		screen.cancelled.connect(func(): _busy = false)
+	elif chip is CardChip:
+		# Cancelling (or having no card that can take it) leaves the chip uncollected.
+		_busy = true
+		var picker := CardChipTargetScreen.new()
+		picker.chip_path = _chip_path
+		add_child(picker)
+		picker.card_selected.connect(func(idx: int):
+			_busy = false
+			GameState.add_chip_to_card(idx, _chip_path)
+			AudioManager.play_sfx("card_place")
+			var card: Card = GameState.instantiate_deck_card(idx)
+			_mark_collected("chip", "Plugged into %s: %s" % [card.card_name, chip.chip_name])
+			card.free())
+		picker.cancelled.connect(func(): _busy = false)
 	else:
 		GameState.add_chip(_chip_path)
 		AudioManager.play_sfx("card_place")

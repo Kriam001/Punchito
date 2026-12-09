@@ -15,6 +15,9 @@ const ALL_CHIP_SCRIPTS: Array[String] = [
 	"res://scripts/chips/player_chips/parallel_processor_chip.gd",
 	"res://scripts/chips/player_chips/combo_breaker_chip.gd",
 	"res://scripts/chips/player_chips/repair_kit_chip.gd",
+	"res://scripts/chips/card_chips/formatting_chip.gd",
+	"res://scripts/chips/card_chips/ram_chip.gd",
+	"res://scripts/chips/card_chips/booster_chip.gd",
 ]
 
 signal chip_picked(script_path: String)
@@ -79,6 +82,7 @@ func _build_ui() -> void:
 	for script_path in ALL_CHIP_SCRIPTS:
 		var chip: Chip = (load(script_path) as GDScript).new()
 		var is_slot := chip is SlotChip
+		var is_card := chip is CardChip
 
 		# Container that drives the row height and holds the visible layout.
 		var cell := Control.new()
@@ -129,9 +133,9 @@ func _build_ui() -> void:
 
 		# Type badge on the right.
 		var type_lbl := Label.new()
-		type_lbl.text = "SLOT" if is_slot else "PLAYER"
+		type_lbl.text = "SLOT" if is_slot else ("CARD" if is_card else "PLAYER")
 		type_lbl.add_theme_font_size_override("font_size", 12)
-		type_lbl.add_theme_color_override("font_color", Color(0.6, 0.9, 1.0, 1.0) if is_slot else Color(1.0, 0.8, 0.4, 1.0))
+		type_lbl.add_theme_color_override("font_color", Color(0.6, 0.9, 1.0, 1.0) if is_slot else (Color(0.6, 1.0, 0.6, 1.0) if is_card else Color(1.0, 0.8, 0.4, 1.0)))
 		type_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		type_lbl.custom_minimum_size = Vector2(60, 0)
 		type_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

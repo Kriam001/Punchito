@@ -24,6 +24,8 @@ var is_sold: bool = false
 
 signal purchased
 signal slot_chip_bought(chip_path: String)
+# Card chips: the shop asks for the card first and calls complete_purchase() once chosen.
+signal card_chip_requested(slot: ShopChipSlot, chip_path: String)
 
 
 func _ready() -> void:
@@ -218,6 +220,18 @@ func _on_hover_rect_gui_input(event: InputEvent) -> void:
 		return
 	if GameState.screws < cost:
 		return
+	if _chip is CardChip:
+		if _tooltip:
+			_tooltip.visible = false
+		card_chip_requested.emit(self, _chip_script_path)
+		return
+	complete_purchase()
+
+
+# Charges the chip and marks it sold. Slot chips then ask for a slot; player chips are equipped.
+func complete_purchase() -> void:
+	if is_sold:
+		return
 	is_sold = true
 	AudioManager.play_sfx("card_place")
 	GameState.screws -= cost
@@ -229,7 +243,7 @@ func _on_hover_rect_gui_input(event: InputEvent) -> void:
 	purchased.emit()
 	if _chip is SlotChip:
 		slot_chip_bought.emit(_chip_script_path)
-	else:
+	elif not (_chip is CardChip):
 		GameState.add_chip(_chip_script_path)
 
 
@@ -309,7 +323,7 @@ func _new_keyword_column() -> VBoxContainer:
 	return col
 
 
-func get_chip() -> SlotChip:
+func get_chip() -> Chip:
 	return _chip
 
 

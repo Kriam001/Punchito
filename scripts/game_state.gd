@@ -3,6 +3,9 @@ extends Node
 # Persists the player's deck across scene reloads as a list of scene paths.
 # Empty means "use the default starting deck".
 var deck_card_scenes: Array[String] = []
+# Card chips plugged into each deck card, parallel to deck_card_scenes: entry i is
+# the Array of CardChip script paths of card i (see scripts/chips/card_chips/card_chip.gd).
+var deck_card_chips: Array = []
 # Global / player chips (e.g. ProcessingUnitChip). Applied to the player node.
 var owned_chips: Array[String] = []
 # Slot chip assignments indexed by slot position (3 slots). "" means no chip.
@@ -123,10 +126,74 @@ func is_initialized() -> bool:
 
 func set_deck(scenes: Array[String]) -> void:
 	deck_card_scenes = scenes.duplicate()
+	deck_card_chips = []
+	_sync_card_chips()
 
 
 func add_card(scene_path: String) -> void:
 	deck_card_scenes.append(scene_path)
+	_sync_card_chips()
+
+
+# ── Card chips ────────────────────────────────────────────────────────────────
+
+# Keeps deck_card_chips the same length as deck_card_scenes.
+func _sync_card_chips() -> void:
+	while deck_card_chips.size() < deck_card_scenes.size():
+		deck_card_chips.append([])
+	if deck_card_chips.size() > deck_card_scenes.size():
+		deck_card_chips.resize(deck_card_scenes.size())
+
+
+# Script paths of the card chips plugged into deck card `card_idx`.
+func get_card_chips(card_idx: int) -> Array:
+	_sync_card_chips()
+	if card_idx < 0 or card_idx >= deck_card_chips.size():
+		return []
+	return (deck_card_chips[card_idx] as Array).duplicate()
+
+
+func add_chip_to_card(card_idx: int, chip_path: String) -> void:
+	if not is_initialized():
+		set_deck(get_deck_paths())   # Chip bought before the first combat.
+	_sync_card_chips()
+	if card_idx >= 0 and card_idx < deck_card_chips.size():
+		(deck_card_chips[card_idx] as Array).append(chip_path)
+
+
+# Unplugs chip number `chip_idx` of deck card `card_idx`. Returns its path ("" if none).
+func remove_chip_from_card(card_idx: int, chip_idx: int) -> String:
+	_sync_card_chips()
+	if card_idx < 0 or card_idx >= deck_card_chips.size():
+		return ""
+	var chips: Array = deck_card_chips[card_idx]
+	if chip_idx < 0 or chip_idx >= chips.size():
+		return ""
+	var path: String = chips[chip_idx]
+	chips.remove_at(chip_idx)
+	return path
+
+
+# Swaps chip number `chip_idx` of deck card `card_idx` for another one.
+func replace_card_chip(card_idx: int, chip_idx: int, chip_path: String) -> void:
+	_sync_card_chips()
+	if card_idx < 0 or card_idx >= deck_card_chips.size():
+		return
+	var chips: Array = deck_card_chips[card_idx]
+	if chip_idx >= 0 and chip_idx < chips.size():
+		chips[chip_idx] = chip_path
+
+
+# Creates deck card `card_idx` with its card chips plugged in (not added to the tree).
+# Before the first combat the deck is the character's starting deck (no chips yet).
+func instantiate_deck_card(card_idx: int) -> Card:
+	var path: String = get_deck_paths()[card_idx]
+	var card: Card = load(path).instantiate()
+	card.scene_path = path
+	card.deck_index = card_idx
+	for chip_path in get_card_chips(card_idx):
+		card.attach_chip((load(chip_path) as GDScript).new())
+	return card
 
 
 func add_chip(script_path: String) -> void:
@@ -140,6 +207,7 @@ func assign_chip_to_slot(slot_idx: int, script_path: String) -> void:
 
 func reset() -> void:
 	deck_card_scenes = []
+	deck_card_chips = []
 	owned_chips = []
 	slot_chip_assignments = ["", "", ""]
 	screws = 0
