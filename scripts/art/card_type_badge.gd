@@ -2,7 +2,7 @@ extends Control
 class_name CardTypeBadge
 
 # Round badge under the card name with a symbol for the card's kind:
-#   ATTACK → sword, DEFENSE → shield, POWER → upward arrow.
+#   ATTACK → sword, DEFENSE → shield, POWER → upward arrow, SCRAP → bent bolt.
 # The ring takes the rarity accent colour. Drawn in a 26×26 box.
 
 var subtype: int = 0
@@ -33,6 +33,8 @@ func _draw() -> void:
 			_shield(c, u)
 		Card.CardSubtype.POWER:
 			_arrow(c, u)
+		Card.CardSubtype.SCRAP:
+			_bolt(c, u)
 
 
 func _pts(c: Vector2, u: float, pts: Array) -> PackedVector2Array:
@@ -60,3 +62,18 @@ func _shield(c: Vector2, u: float) -> void:
 func _arrow(c: Vector2, u: float) -> void:
 	var head := _pts(c, u, [Vector2(0, -7.0), Vector2(6.0, -0.8), Vector2(2.4, -0.8), Vector2(2.4, 6.4), Vector2(-2.4, 6.4), Vector2(-2.4, -0.8), Vector2(-6.0, -0.8)])
 	draw_colored_polygon(head, GLYPH)
+
+
+func _bolt(c: Vector2, u: float) -> void:
+	# A bent, rusty bolt: hex head and a crooked shank.
+	var hex := PackedVector2Array()
+	for i in range(6):
+		var a := TAU * i / 6.0
+		hex.append(c + (Vector2(-2.6, -3.6) + Vector2(cos(a), sin(a)) * 3.2) * u)
+	draw_colored_polygon(hex, GLYPH)
+	draw_circle(c + Vector2(-2.6, -3.6) * u, 1.1 * u, Color(fill_color, 0.9))
+	var shank := PackedVector2Array([c + Vector2(-1.0, -1.2) * u, c + Vector2(1.6, 2.2) * u, c + Vector2(1.0, 6.4) * u])
+	draw_polyline(shank, GLYPH, 2.2 * u, true)
+	# Rust spots.
+	draw_circle(c + Vector2(4.8, -4.6) * u, 0.9 * u, Color(0.85, 0.45, 0.2, 0.95))
+	draw_circle(c + Vector2(4.4, 3.4) * u, 0.7 * u, Color(0.85, 0.45, 0.2, 0.95))

@@ -123,6 +123,16 @@ const DEFINITIONS: Dictionary = {
 		"description": "Removes all of the target's shield.",
 		"color": Color(1.0, 0.4, 0.6, 1.0),
 		"pattern": "Break(?:s)?\\b"
+	},
+	"Weakened": {
+		"description": "Loses that much Strength while it lasts: fewer hits per attack card, less damage per enemy attack.",
+		"color": Color(0.65, 0.55, 0.85, 1.0),
+		"pattern": "Weaken(?:ed|s)?\\b"
+	},
+	"Unplayable": {
+		"description": "This card can't be placed in a slot. It only takes up room in your hand.",
+		"color": Color(0.6, 0.45, 0.3, 1.0),
+		"pattern": "Unplayable"
 	}
 }
 

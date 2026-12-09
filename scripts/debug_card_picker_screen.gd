@@ -67,7 +67,7 @@ func _build_ui() -> void:
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(grid)
 
-	for scene_path in CardManager.ALL_CARD_SCENES:
+	for scene_path in CardManager.ALL_CARD_SCENES + CardManager.SCRAP_CARD_SCENES:
 		var card: Card = load(scene_path).instantiate()
 		card.scene_path = scene_path
 

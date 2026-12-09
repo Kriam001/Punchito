@@ -64,6 +64,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Vida del jugador: 30. Se mantiene entre combates y la única cura es el chip Repair Kit.
 - Debilidad combo: el enemigo tiene una lista de tipos de parte. Hay que jugar cartas de daño de esos tipos en ese orden; el progreso se reinicia en el turno del enemigo y la carta que rompe la cadena puede volver a empezarla. Preferir combos de 2 tipos: los de 3 son muy difíciles con el mazo inicial.
 - Los slots deshabilitados se descuentan al final del turno del jugador. El Hacker los bloquea 2 turnos y luego deja 1 libre.
+- **Recableado** (`SlotUpgrade.REWIRED`, `slot.apply_rewire(turnos)`): el slot cambia temporalmente a ARM, LEG o HEAD, al azar y distinto del suyo, así que el bonus de slot lo activa otra parte. El slot NOTHING no se recablea (`can_rewire()`). Dura 2 turnos del jugador por defecto y se descuenta al final de su turno, como DISABLED; después vuelve a `original_slot_type`. No se acumula: si se reaplica, solo renueva los turnos. El slot muestra su tipo nuevo y una insignia ⟳ con los turnos que le quedan. `is_rewired()` y `end_rewire()` completan la API. El Firewall y la elección del slot los gestiona la acción del enemigo (Magnet Bot, sesión de enemigos).
 
 ## Estados (`scripts/statuses/`, ver el comentario de `status.gd`)
 - Todos heredan de `Status`. El jugador y el enemigo tienen la misma API: `add_status(estado, next_turn)`, `remove_status`, `has_status`, `get_status`, `get_status_stacks`, `gain_shield`, `break_shield` y `take_status_damage`. Cada uno tiene su caja de estados (la del enemigo, a su derecha, creada por código).
@@ -76,15 +77,19 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - **Evade:** el próximo ataque hace 0. En el enemigo, todos los golpes de una ejecución de carta fallan y no avanza la debilidad combo.
   - **Plating X:** X de escudo al empezar cada turno.
   - **Thorns X:** el atacante recibe X de daño, una vez por ataque (en el enemigo, una vez por ejecución de carta). No cuenta para combos, pero el escudo sí lo para.
+  - **Weakened X:** −X de Strength mientras dura (lo contrario de Momentum). En el jugador, cada carta de ataque golpea X veces menos; en el enemigo, cada ataque hace X menos. La `strength` de ambos ya lo resta, así que las cartas y `EnemyAttackAction` no cambian (la intención del enemigo muestra el daño reducido). `WeakenedStatus.new(x, turnos)`, por defecto 1 durante 2 turnos. Números propuestos: Weakened 1 (2 turnos) al jugador ≈ −3 de daño por turno; Weakened 2–3 al enemigo ≈ −25 % de un ataque normal.
 - **Break:** `break_shield()` quita todo el escudo. Es un efecto directo, no un estado.
 - **Ganchos para las cartas** (`card.gd`): `empower_next_card()` (marca `temp_empowered`, que se borra al acabar la secuencia), `get_sequence_cards()`, `count_sequence_cards()`, `get_next_card_in_sequence()` y `get_following_slots()`.
 - Para robar más el turno siguiente: `player.add_draw_next_turn(n)`.
+- **Meter cartas en el mazo durante el combate:** `deck.add_card_to_combat(ruta_escena, Deck.Pile.DRAW o Deck.Pile.DISCARD, cantidad)`. En DRAW va a sitios al azar del mazo; en DISCARD, al descarte. Una copia vuela desde el enemigo hasta la pila. Solo dura el combate: no toca `GameState.deck_card_scenes`.
+- **Acciones cargadas del enemigo:** `EnemyChargedAction.new(accion)` envuelve cualquier `EnemyAction` (ataque, defensa, bufo o debufo). En el primer turno del enemigo solo carga y la intención pone "CHARGING …"; antes de empezar a cargar, pone "CHARGE …". En el turno siguiente ejecuta la acción. Si durante el turno de carga el jugador completa el combo débil, se interrumpe: la acción no se ejecuta y el patrón pasa a la siguiente. Lo gestiona `Enemy.perform_action()` con `is_charging()` e `interrupt_charge()`. Ejemplo: `loop_pattern = [EnemyAttackAction.new(), EnemyChargedAction.new(golpe_fuerte)]`.
 - Staggered y Exposed se descartaron: al usuario no le convencía cómo funcionaban.
 
 ## Diseño de la carta (`scripts/cards/card.gd`, ver el comentario de cabecera)
 - Nodos: CardFrame, CardNameBox, CardTypeBadge, CardArtBox (con CardArtIcon), CardTypeBox, CardEffectBox, CardSlotBonusBox.
 - **La parte** (ARM, LEG, HEAD, ACCESORY) solo colorea la ilustración: `CardStyle.part_color`.
-- **El subtipo** (`CardSubtype`: ATTACK, DEFENSE, POWER) se muestra con el símbolo bajo el nombre (`scripts/art/card_type_badge.gd`).
+- **El subtipo** (`CardSubtype`: ATTACK, DEFENSE, POWER, SCRAP) se muestra con el símbolo bajo el nombre (`scripts/art/card_type_badge.gd`). SCRAP lleva un tornillo doblado.
+- **Cartas Scrap:** chatarra que fastidia al jugador; la meten los enemigos con `deck.add_card_to_combat`. Van en `scripts/cards/scrap/` y `scenes/cards/scrap/`, y se registran en `CardManager.SCRAP_CARD_SCENES`, nunca en `ALL_CARD_SCENES`. Así no salen en recompensas ni en la tienda, pero sí en la lista de debug. Con `is_unplayable = true` ningún slot acepta la carta (palabra clave Unplayable). De momento solo existe **Rusted scrap**: no se puede jugar y solo ocupa hueco.
 - **La rareza** (`Card.Rarity`: COMMON, UNCOMMON, RARE, MYTHIC) colorea la carta entera (bordes, cajas, marco y fondo) con `CardStyle.RARITY_PALETTES`:
   - común: gris/blanco
   - infrecuente: plata
@@ -108,8 +113,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 ## Pendientes e ideas
 - **Cartas pendientes (bloque B del plan de cartas):** 17 cartas que dependían de la base de mecánicas, que ya está en `main`. Están sin implementar a la espera de que el usuario lo pida: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Las 7 que usaban Staggered o Exposed (Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook) se quitaron del plan sin rediseñarlas, por decisión del usuario.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
-- **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
+- **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns, Weakened), Break, las acciones cargadas ni Rusted scrap. Sirven como base para cartas, chips y enemigos nuevos.
 - **Acción de enemigo para aplicar estados** (`EnemyApplyStatusAction`): no existe todavía. La haría la sesión de enemigos sobre esta base.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates y solo cura el Repair Kit. Valorar alguna cura entre combates (ver `tools/balance/BALANCE.md`).
+- **Óxido (debufo de slot):** en espera. Enemigos propuso quitarlo porque Rusted scrap y Weakened ya cubren la idea; no se hace salvo que el usuario lo confirme.
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

@@ -43,9 +43,12 @@ var is_temp_buffered: bool = false # Temporary: protects for one turn only (e.g.
 var is_recalled: bool = false
 var is_split_second: bool = false  # Free execution: doesn't consume the normal execution for the turn.
 var is_echo: bool = false          # Executes an additional time at the end of the sequence.
+var is_unplayable: bool = false    # Can't be placed in any slot (Scrap cards); it just takes up room.
 
 # Kind of card, shown as a symbol under the name (see CardTypeBadge).
-enum CardSubtype {ATTACK, DEFENSE, POWER}
+# SCRAP: junk that hinders the player (Rusted scrap…). Enemies put it in the deck
+# with Deck.add_card_to_combat(); it never shows up in rewards or the shop.
+enum CardSubtype {ATTACK, DEFENSE, POWER, SCRAP}
 var card_subtype: CardSubtype = CardSubtype.ATTACK
 # Rarity sets the colours of the card itself (see CardStyle.RARITY_PALETTES).
 enum Rarity {COMMON, UNCOMMON, RARE, MYTHIC}

@@ -34,6 +34,7 @@ static func subtype_name(s: int) -> String:
 		Card.CardSubtype.ATTACK: return "Attack"
 		Card.CardSubtype.DEFENSE: return "Defense"
 		Card.CardSubtype.POWER: return "Power"
+		Card.CardSubtype.SCRAP: return "Scrap"
 	return ""
 
 

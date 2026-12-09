@@ -152,6 +152,7 @@ func _process_slot_disabled_ticks() -> void:
 	var command_zone = get_parent().get_node("CommandZone")
 	for slot in command_zone.get_slots_in_command_zone():
 		slot.tick_disabled()
+		slot.tick_rewire()
 
 
 func start_enemy_turn() -> void:

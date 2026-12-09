@@ -38,6 +38,13 @@ const ALL_CARD_SCENES: Array = [
 	"res://scenes/cards/arm/attack/haymaker_card.tscn",
 ]
 
+# Scrap cards (Card.CardSubtype.SCRAP): junk that enemies add during a combat.
+# Kept out of ALL_CARD_SCENES so they never show up in rewards or the shop;
+# the debug card list shows them.
+const SCRAP_CARD_SCENES: Array = [
+	"res://scenes/cards/scrap/rusted_scrap_card.tscn",
+]
+
 @export var basic_punch_attacK_card: PackedScene
 @export var multiple_punch_attack_card: PackedScene
 @export var basic_defense_card: PackedScene
