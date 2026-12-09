@@ -121,7 +121,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Tienda y descanso: un 15 % de probabilidad cada uno en las columnas intermedias (nunca en la primera), y al menos uno de cada por mapa.
 - Veteranos: entre 1 y 2 por mapa, solo en las 2 últimas columnas intermedias y nunca 2 en la misma columna.
   - No importa que todos los caminos pasen por un veterano: lo decidió el usuario.
-  - Cuando lleguen sus listas (`NORMAL_ENEMIES_FIRST`, `NORMAL_ENEMIES`, `VETERAN_ENEMIES` y `CHAMPION_ENEMIES`), hay que conectarlas en `_assign_enemies()` y en el jefe. El nodo boss elige un campeón al azar, así que el título "Road to the Hacker" y el tooltip del jefe deben usar el nombre del campeón.
+  - Los veteranos salen de `VETERAN_ENEMIES` y los normales de `NORMAL_ENEMIES` (`NORMAL_ENEMIES_FIRST` en la primera columna).
+- Jefe: se elige al azar de `CHAMPION_ENEMIES` una sola vez, al generar el mapa, y se guarda en el `enemy` del nodo boss. El título ("Road to the <jefe>", con `GameState.get_boss_name()`), el tooltip y el combate final usan ese mismo jefe.
 - Zona de descanso (`scenes/rest.tscn`): cura el 50 % de la vida máxima (`REST_HEAL_PERCENT`), sin pasar del máximo.
   - `GameState.PLAYER_MAX_HP` (30) debe coincidir con `player_initial_hp` de `player.gd`.
 - Pantalla de recompensas (`reward_screen.gd`): las recompensas se recogen una a una y, si quedan sin recoger, pide confirmación antes de continuar.
@@ -154,7 +155,6 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - **Cartas pendientes (bloque B del plan de cartas):** 17 cartas que dependían de la base de mecánicas, que ya está en `main`. Están sin implementar a la espera de que el usuario lo pida: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Las 7 que usaban Staggered o Exposed (Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook) se quitaron del plan sin rediseñarlas, por decisión del usuario.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
 - **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía en cartas los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns, Weakened) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
-- **Jefe al azar:** el jefe sale al azar de `CHAMPION_ENEMIES` (Hacker, Foundry Titan y Overseer) al entrar en el nodo, pero el mapa (`map_screen.gd`, de la sesión de Mapa) todavía dice "Road to the Hacker" y "BOSS: The Hacker". Habría que elegir el campeón al generar el mapa y mostrar su nombre.
 - **Sprite del Hacker:** usa el dibujo genérico de enemigo. Se le podría hacer uno propio.
 - **Cartas míticas:** de momento no hay ninguna. El único objeto mítico es el chip Parallel Processor.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).

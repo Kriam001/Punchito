@@ -218,6 +218,11 @@ func generate_map() -> void:
 			_convert_random(columns, range(1, MAP_COLUMNS - 1), needed, ["combat"])
 
 	_assign_enemies()
+	# The boss (a random champion) is chosen once per map, so the map title,
+	# the boss tooltip and the final fight all show the same one.
+	for node in map_nodes:
+		if node.type == "boss":
+			node.enemy = CHAMPION_ENEMIES[randi() % CHAMPION_ENEMIES.size()]
 
 	# Connect each column to the next one without crossing lines.
 	for col in range(MAP_COLUMNS - 1):
@@ -272,7 +277,8 @@ func _place_veterans(columns: Array) -> void:
 		if placed >= wanted:
 			break
 		# Prefer a combat node; if the column has none, a shop or rest area makes way.
-		if _convert_random(columns, [col], "veteran", ["combat"]) 				or _convert_random(columns, [col], "veteran", ["shop", "rest"]):
+		if _convert_random(columns, [col], "veteran", ["combat"]) \
+				or _convert_random(columns, [col], "veteran", ["shop", "rest"]):
 			placed += 1
 
 
@@ -294,6 +300,14 @@ func _assign_enemies() -> void:
 		node.enemy = pool[randi() % pool.size()]
 		used.append(node.enemy)
 		used_in_col[node.col] = used
+
+
+# Display name of this map's boss (chosen in generate_map).
+func get_boss_name() -> String:
+	for node in map_nodes:
+		if node.type == "boss":
+			return ENEMY_NAMES.get(node.get("enemy", ""), "Hacker")
+	return "Hacker"
 
 
 # Display name of the enemy waiting in a map node.
@@ -335,8 +349,7 @@ func enter_map_node(id: int) -> void:
 	var node: Dictionary = map_nodes[id]
 	current_node_type = node.type
 	is_boss_fight = node.type == "boss"
-	if is_boss_fight:
-		current_enemy_scene = CHAMPION_ENEMIES[randi() % CHAMPION_ENEMIES.size()]
-	else:
-		var enemy_scene: String = node.get("enemy", "")
-		current_enemy_scene = enemy_scene if not enemy_scene.is_empty() else DUMMY_SCENE
+	var enemy_scene: String = node.get("enemy", "")
+	if enemy_scene.is_empty():
+		enemy_scene = CHAMPION_ENEMIES[0] if is_boss_fight else DUMMY_SCENE
+	current_enemy_scene = enemy_scene

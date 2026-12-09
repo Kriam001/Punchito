@@ -71,7 +71,7 @@ func _ready() -> void:
 
 func _build_header() -> void:
 	var title := Label.new()
-	title.text = "Road to the Hacker"
+	title.text = "Road to the " + GameState.get_boss_name()
 	title.position = Vector2(32, 18)
 	title.add_theme_font_size_override("font_size", 34)
 	title.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
@@ -305,11 +305,10 @@ class MapNodeView extends Control:
 			queue_redraw())
 		tooltip_text = {
 			"combat": "Combat: " + enemy_name,
-			"veteran": "Veteran: " + enemy_name + "
-Tougher fight, better rewards",
+			"veteran": "Veteran: " + enemy_name + "\nTougher fight, better rewards",
 			"shop": "Shop",
 			"rest": "Rest area: recover %d%% HP" % GameState.REST_HEAL_PERCENT,
-			"boss": "BOSS: The Hacker",
+			"boss": "BOSS: " + enemy_name,
 		}[node_type]
 
 	func _clickable() -> bool:
