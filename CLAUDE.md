@@ -106,6 +106,11 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Las cartas iniciales nunca salen en recompensas ni en la tienda.
 
 ## Pendientes e ideas
+- **Plan de enemigos (aprobado con cambios, en curso; Cartas en pausa hasta que acabe):**
+  - Mecánicas: estado Weakened (jugador y enemigo); subtipo de carta Scrap con una sola carta, "Rusted scrap", que no se puede jugar; gancho para meter cartas en el mazo; acciones cargadas de enemigo, que tardan un turno y solo se interrumpen si se completa el combo débil.
+  - Enemigos: rediseño de los enemigos, acciones concretas y listas por categoría en `game_state.gd`.
+  - Mapa: nodo "veteran" (no "elite"), Zona de descanso que cura el 50 %, columnas a 4 y pantalla de recompensas.
+  - Descartado: dos fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás y resistencia a un tipo. Los nombres van en inglés.
 - **Cartas pendientes (bloque B del plan de cartas):** 17 cartas que dependían de la base de mecánicas, que ya está en `main`. Están sin implementar a la espera de que el usuario lo pida: Steel wall, Titan fist, Sweep, Sidestep, Springboard, Tornado kick, Phantom step, Battle plan, Analyze, Reboot, Predict, Overclock, Mastermind, Steel plating, Jet thrusters, Spiked knuckles y Reactor core. El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Las 7 que usaban Staggered o Exposed (Low kick, Retaliate, Roundhouse, Trip, Axe kick, Weak point scan y Grappling hook) se quitaron del plan sin rediseñarlas, por decisión del usuario.
 - **Bonus de slot inalcanzables:** Head shield y Dumbell lift tienen bonus de slot que no se pueden activar, porque no hay slot HEAD ni ACCESSORY. Solo funcionan con el Rainbow Chip.
 - **Palabras clave sin usar:** Chain (HEAD) y Short-circuit existen en el código, pero ninguna carta ni enemigo los usa. Tampoco se usan todavía los estados de la base de mecánicas (Momentum, Fortified, Evade, Plating, Thorns) ni Break. Sirven como base para cartas, chips y enemigos nuevos.
