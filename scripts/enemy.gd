@@ -12,7 +12,19 @@ var enemy_current_hp: int
 var enemy_attack: int = 12
 var enemy_defend: int = 8
 var enemy_shield: int = 0
-var strength: int = 0
+# Strength = permanent Strength + this turn's Momentum. Writing it changes the permanent part.
+var _base_strength: int = 0
+var strength: int:
+	get:
+		return _base_strength + get_status_stacks("Momentum")
+	set(value):
+		_base_strength = value - get_status_stacks("Momentum")
+# Statuses (buffs/debuffs). Same API as Player: add_status, remove_status,
+# has_status, get_status, get_status_stacks… (see scripts/statuses/status.gd).
+var statuses: StatusList = StatusList.new()
+var status_container: VBoxContainer
+# True while every hit of the current card execution is being evaded.
+var _evading_this_card: bool = false
 var pending_death: bool = false
 var weakness_combo: Array[Types.CardSlotType] = []
 var _weakness_display_nodes: Array[Node] = []
@@ -62,6 +74,7 @@ func _ready() -> void:
 	_name_label.text = enemy_name
 	_update_intention_display()
 	_build_weakness_badges()
+	_build_status_container()
 
 
 # ── Pattern helpers ───────────────────────────────────────────────────────────
@@ -210,14 +223,97 @@ func _update_shield_display() -> void:
 # ── Combat actions ────────────────────────────────────────────────────────────
 
 func perform_action() -> void:
-	# Shield resets at the start of each enemy action (Slay the Spire style).
-	enemy_shield = 0
-	_update_shield_display()
+	begin_turn()
 	var action = _get_current_action()
 	if action:
 		await action.execute(self)
 	_advance_action()
+	end_turn()
 	_update_intention_display()
+
+
+# Start of the enemy's turn: pending statuses start, the shield resets
+# (Slay the Spire style, unless something like Fortified keeps it),
+# then turn-start statuses (Plating…).
+func begin_turn() -> void:
+	statuses.activate_pending(self)
+	if not statuses.keeps_shield(self):
+		enemy_shield = 0
+		_update_shield_display()
+	statuses.turn_start(self)
+	refresh_statuses()
+
+
+# End of the enemy's turn: statuses count down.
+func end_turn() -> void:
+	statuses.turn_end(self)
+	refresh_statuses()
+
+
+# ── Statuses (same API as Player) ─────────────────────────────────────────────
+
+# next_turn = true: the status starts at the beginning of the enemy's next turn.
+# An enemy acts once per turn, so a buff it gives itself usually goes there.
+func add_status(status: Status, next_turn: bool = false) -> bool:
+	var ok := statuses.add(self, status, next_turn)
+	refresh_statuses()
+	return ok
+
+
+func remove_status(status_name: String) -> void:
+	if statuses.remove(self, status_name):
+		refresh_statuses()
+
+
+func has_status(status_name: String) -> bool:
+	return statuses.has(status_name)
+
+
+func get_status(status_name: String) -> Status:
+	return statuses.get_status(status_name)
+
+
+func get_status_stacks(status_name: String) -> int:
+	return statuses.get_stacks(status_name)
+
+
+func refresh_statuses() -> void:
+	statuses.render(status_container)
+	# Momentum changes the attack shown in the intention.
+	_update_intention_display()
+
+
+# The status box sits to the right of the enemy (the player's is to its left).
+func _build_status_container() -> void:
+	status_container = VBoxContainer.new()
+	status_container.name = "StatusContainer"
+	status_container.top_level = true
+	status_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_container.add_theme_constant_override("separation", 3)
+	add_child(status_container)
+	status_container.global_position = enemy_original_position + Vector2(100, -104)
+
+
+# Shield from a status or effect, with its visual (Plating…).
+func gain_shield(amount: int) -> void:
+	if amount <= 0:
+		return
+	CombatFX.shield_fx(get_parent(), enemy_sprite, amount, Color(0.35, 0.75, 1.0))
+	enemy_shield += amount
+	_update_shield_display()
+
+
+# Removes all the enemy's shield (Break).
+func break_shield() -> void:
+	if enemy_shield <= 0:
+		return
+	enemy_shield = 0
+	_update_shield_display()
+	float_status_text("BREAK", Color(1.0, 0.4, 0.6, 1.0))
+
+
+func float_status_text(text: String, col: Color) -> void:
+	CombatFX.float_text(get_parent(), CombatFX.sprite_rect(enemy_sprite).get_center() + Vector2(0, -60), text, col)
 
 
 func enemy_heal(amount: int) -> void:
@@ -270,9 +366,16 @@ func set_enemy_initial_shield() -> void:
 
 
 func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
+	# The first hit of each card execution is "the attack": Evade can cancel the
+	# whole execution and Thorns hits back once.
 	if not damage_dealt_this_card:
-		_try_advance_weakness_combo()
-	damage_dealt_this_card = true
+		damage_dealt_this_card = true
+		_evading_this_card = not statuses.process_incoming_attack(self, player)
+		if not _evading_this_card:
+			_try_advance_weakness_combo()
+	if _evading_this_card:
+		await enemy_shake_animation(shake_speed)
+		return
 	AudioManager.play_sfx("enemy_hurt")
 	# Count every hit toward the combo meter before shield absorbs it.
 	combo_count += amount
@@ -285,20 +388,42 @@ func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
 		_update_shield_display()
 
 	if amount > 0:
-		enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
-		enemy_health_bar.value = enemy_current_hp
-		UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
-
-		if enemy_current_hp == 0 and not pending_death:
-			pending_death = true
-			# Knockout: ring the boxing bell right on the killing blow.
-			AudioManager.play_sfx("boxing_bell")
-			AudioManager.play_sfx("enemy_death")
-			Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
-			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
+		_lose_hp(amount)
 
 	flash_damage()
 	await enemy_shake_animation(shake_speed)
+
+
+# Damage from a status (player's Thorns…). The shield absorbs it, but it is not
+# an attack: no combo meter, no weakness combo, no Evade.
+func take_status_damage(amount: int) -> void:
+	if amount <= 0:
+		return
+	AudioManager.play_sfx("enemy_hurt")
+	if enemy_shield > 0:
+		var absorbed := mini(amount, enemy_shield)
+		enemy_shield -= absorbed
+		amount -= absorbed
+		_update_shield_display()
+	if amount > 0:
+		_lose_hp(amount)
+	# Only a flash: shaking would kill `tween`, which may be the enemy's own
+	# attack animation (Thorns hits back in the middle of it).
+	flash_damage()
+
+
+func _lose_hp(amount: int) -> void:
+	enemy_current_hp = clamp(enemy_current_hp - amount, 0, enemy_initial_hp)
+	enemy_health_bar.value = enemy_current_hp
+	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
+
+	if enemy_current_hp == 0 and not pending_death:
+		pending_death = true
+		# Knockout: ring the boxing bell right on the killing blow.
+		AudioManager.play_sfx("boxing_bell")
+		AudioManager.play_sfx("enemy_death")
+		Engine.time_scale = 1.0 / AnimationConfig.SLOW_MO_FACTOR
+		get_parent().get_node("CombatManager").restore_time_scale_after_delay()
 
 
 func enemy_shake_animation(shake_speed: float = 0.05) -> void:
@@ -360,6 +485,8 @@ func enemy_die() -> void:
 		tween.tween_property(enemy_shield_bar, "modulate:a", 0.0, duration)
 	for node in _weakness_display_nodes:
 		tween.tween_property(node, "modulate:a", 0.0, duration)
+	if status_container:
+		tween.tween_property(status_container, "modulate:a", 0.0, duration)
 
 	tween.tween_property(self, "position:y", 20.0, duration).as_relative()
 
@@ -393,7 +520,8 @@ func enemy_generic_attack_animation(damage_to_deal: int = -1) -> void:
 			var pr := CombatFX.sprite_rect(player.player_sprite)
 			var hit_at := pr.get_center() + Vector2(randf_range(0, pr.size.x * 0.3), randf_range(-pr.size.y * 0.2, pr.size.y * 0.1))
 			CombatFX.impact(get_parent(), hit_at, CombatFX.ENEMY_HIT_COL, 1.2)
-			player.player_take_damage(damage_to_deal)
+			# Evade and Thorns on the player react here.
+			player.receive_attack(damage_to_deal, self)
 	)
 
 	tween.tween_property(self, "position:x", -shake_strength, AnimationConfig.t(impact_speed)).as_relative() \

@@ -93,6 +93,36 @@ const DEFINITIONS: Dictionary = {
 		"description": "Increases the damage of every attack by the indicated amount. Stacks.",
 		"color": Color(1.0, 0.7, 0.2, 1.0),
 		"pattern": "Strength"
+	},
+	"Momentum": {
+		"description": "Gain that much Strength until the end of the turn.",
+		"color": Color(1.0, 0.55, 0.2, 1.0),
+		"pattern": "Momentum"
+	},
+	"Fortified": {
+		"description": "The shield is not reset at the start of the next turn.",
+		"color": Color(0.35, 0.55, 1.0, 1.0),
+		"pattern": "Fortif(?:ied|y)"
+	},
+	"Evade": {
+		"description": "The next attack against you deals 0 damage.",
+		"color": Color(0.75, 0.95, 1.0, 1.0),
+		"pattern": "Evade[sd]?"
+	},
+	"Plating": {
+		"description": "Gain that much shield at the start of each turn.",
+		"color": Color(0.78, 0.82, 0.92, 1.0),
+		"pattern": "Plating"
+	},
+	"Thorns": {
+		"description": "Whenever you are attacked, the attacker takes that much damage.",
+		"color": Color(0.6, 0.9, 0.3, 1.0),
+		"pattern": "Thorns"
+	},
+	"Break": {
+		"description": "Removes all of the target's shield.",
+		"color": Color(1.0, 0.4, 0.6, 1.0),
+		"pattern": "Break(?:s)?\\b"
 	}
 }
 

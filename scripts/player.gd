@@ -23,9 +23,22 @@ var tween: Tween
 @onready var player_sprite: Sprite2D = $PlayerSprite
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
-var active_statuses: Array[PlayerStatus] = []
+# Statuses (buffs/debuffs). Same API as Enemy: add_status, remove_status,
+# has_status, get_status, get_status_stacks… (see scripts/statuses/status.gd).
+var statuses: StatusList = StatusList.new()
+var active_statuses: Array[Status]:
+	get:
+		return statuses.active
 var took_damage_last_turn: bool = false
-var strength: int = 0
+# Strength = permanent Strength + this turn's Momentum. Writing it changes the permanent part.
+var _base_strength: int = 0
+var strength: int:
+	get:
+		return _base_strength + get_status_stacks("Momentum")
+	set(value):
+		_base_strength = value - get_status_stacks("Momentum")
+# Extra cards drawn only at the start of the next turn (e.g. "draw 1 more next turn").
+var _next_turn_draw: int = 0
 
 var active_chips: Array[Chip] = []
 var extra_draw_cards: int = 0
@@ -103,6 +116,68 @@ func player_take_damage(amount: int) -> void:
 func reset_shield() -> void:
 	player_current_shield = 0
 	update_player_shield_display()
+
+
+# Removes all the shield (Break).
+func break_shield() -> void:
+	if player_current_shield <= 0:
+		return
+	player_current_shield = 0
+	update_player_shield_display()
+	float_status_text("BREAK", Color(1.0, 0.4, 0.6, 1.0))
+
+
+# Shield from a status or effect, with its visual (Plating…).
+func gain_shield(amount: int) -> void:
+	if amount <= 0:
+		return
+	CombatFX.shield_fx(get_parent(), player_sprite, amount)
+	player_add_shield(amount)
+
+
+# An enemy attack. Evade can cancel it; Thorns hits back.
+func receive_attack(amount: int, attacker: Node = null) -> void:
+	if not statuses.process_incoming_attack(self, attacker):
+		return
+	player_take_damage(amount)
+
+
+# Damage from a status (enemy Thorns…). The shield absorbs it; it isn't an attack.
+func take_status_damage(amount: int) -> void:
+	player_take_damage(amount)
+
+
+func float_status_text(text: String, col: Color) -> void:
+	CombatFX.float_text(get_parent(), CombatFX.sprite_rect(player_sprite).get_center() + Vector2(0, -60), text, col)
+
+
+# ── Turn hooks (called by CombatManager) ──────────────────────────────────────
+
+# Start of the player's turn: pending statuses start, the shield resets
+# (unless something like Fortified keeps it), then turn-start statuses (Plating…).
+func begin_turn() -> void:
+	statuses.activate_pending(self)
+	if not statuses.keeps_shield(self):
+		reset_shield()
+	statuses.turn_start(self)
+	refresh_statuses()
+
+
+# End of the player's turn: statuses count down.
+func end_turn() -> void:
+	statuses.turn_end(self)
+	refresh_statuses()
+
+
+func add_draw_next_turn(amount: int) -> void:
+	_next_turn_draw += amount
+
+
+# Returns and clears the extra draw saved for this turn.
+func take_next_turn_draw() -> int:
+	var n := _next_turn_draw
+	_next_turn_draw = 0
+	return n
 
 
 func reset_riposte() -> void:
@@ -185,22 +260,8 @@ func flash_burn() -> void:
 
 
 func add_strength(amount: int) -> void:
-	strength += amount
-	# Update existing Strength status display, or create one if it doesn't exist yet.
-	for s in active_statuses:
-		if s.status_name == "Strength":
-			s.description = "+%d damage to all attacks." % strength
-			_update_status_display()
-			await _bulk_up_anim.play(self, amount)
-			return
-	var status := PlayerStatus.new(
-		"Strength",
-		"+%d damage to all attacks." % strength,
-		Color(1.0, 0.7, 0.2, 1.0),
-		-1  # permanent for the whole combat
-	)
-	active_statuses.append(status)
-	_update_status_display()
+	_base_strength += amount
+	_refresh_strength_status()
 	await _bulk_up_anim.play(self, amount)
 
 
@@ -209,97 +270,53 @@ var _bulk_up_anim: BulkUpAnimation = BulkUpAnimation.new()
 
 # Applies permanent strength silently (no animation) — used on scene load.
 func _apply_permanent_strength(amount: int) -> void:
-	strength += amount
-	for s in active_statuses:
-		if s.status_name == "Strength":
-			s.description = "+%d damage to all attacks." % strength
-			_update_status_display()
-			return
-	var status := PlayerStatus.new(
-		"Strength",
-		"+%d damage to all attacks." % strength,
-		Color(1.0, 0.7, 0.2, 1.0),
-		-1
-	)
-	active_statuses.append(status)
-	_update_status_display()
+	_base_strength += amount
+	_refresh_strength_status()
 
 
-func add_status(status: PlayerStatus) -> void:
-	# If the same status type already exists, reset its duration instead of stacking
-	for existing in active_statuses:
-		if existing.status_name == status.status_name:
-			existing.duration = max(existing.duration, status.duration)
-			_update_status_display()
-			return
-	active_statuses.append(status)
-	status.on_applied(self)
-	_update_status_display()
+# The Strength box shows only the permanent part; Momentum has its own box.
+func _refresh_strength_status() -> void:
+	var desc := "+%d damage to all attacks." % _base_strength
+	var s := get_status("Strength")
+	if s:
+		s.description = desc
+	else:
+		statuses.add(self, PlayerStatus.new("Strength", desc, Color(1.0, 0.7, 0.2, 1.0), -1))
+	refresh_statuses()
+
+
+# ── Status API (same names on Enemy) ──────────────────────────────────────────
+
+# next_turn = true: the status starts at the beginning of the player's next turn.
+func add_status(status: Status, next_turn: bool = false) -> bool:
+	var ok := statuses.add(self, status, next_turn)
+	refresh_statuses()
+	return ok
 
 
 func remove_status(status_name: String) -> void:
-	for i in range(active_statuses.size()):
-		if active_statuses[i].status_name == status_name:
-			active_statuses[i].on_removed(self)
-			active_statuses.remove_at(i)
-			_update_status_display()
-			return
+	if statuses.remove(self, status_name):
+		refresh_statuses()
 
 
 func has_status(status_name: String) -> bool:
-	for s in active_statuses:
-		if s.status_name == status_name:
-			return true
-	return false
+	return statuses.has(status_name)
 
 
-func tick_statuses() -> void:
-	var expired: Array[String] = []
-	for s in active_statuses:
-		if s.tick():
-			expired.append(s.status_name)
-	for expired_name in expired:
-		remove_status(expired_name)
+func get_status(status_name: String) -> Status:
+	return statuses.get_status(status_name)
+
+
+func get_status_stacks(status_name: String) -> int:
+	return statuses.get_stacks(status_name)
+
+
+func refresh_statuses() -> void:
 	_update_status_display()
 
 
 func _update_status_display() -> void:
-	for child in status_container.get_children():
-		child.queue_free()
-	for s in active_statuses:
-		var panel := PanelContainer.new()
-		panel.add_theme_stylebox_override("panel", UIStyle.keyword_style(s.color))
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-		var margin := MarginContainer.new()
-		margin.add_theme_constant_override("margin_left", 4)
-		margin.add_theme_constant_override("margin_right", 4)
-		margin.add_theme_constant_override("margin_top", 2)
-		margin.add_theme_constant_override("margin_bottom", 2)
-		margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.add_child(margin)
-
-		var vbox := VBoxContainer.new()
-		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vbox.add_theme_constant_override("separation", 1)
-		margin.add_child(vbox)
-
-		var title := Label.new()
-		title.text = s.status_name + (" (%d)" % s.duration if s.duration >= 0 else "")
-		title.add_theme_color_override("font_color", s.color)
-		title.add_theme_font_size_override("font_size", UIConfig.STATUS_TITLE_FONT_SIZE)
-		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vbox.add_child(title)
-
-		var desc := Label.new()
-		desc.text = s.description
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.custom_minimum_size = Vector2(110, 0)
-		desc.add_theme_font_size_override("font_size", UIConfig.STATUS_DESC_FONT_SIZE)
-		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vbox.add_child(desc)
-
-		status_container.add_child(panel)
+	statuses.render(status_container)
 
 
 func _on_do_player_damage_button_pressed() -> void:

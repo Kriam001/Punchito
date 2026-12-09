@@ -36,7 +36,8 @@ var tween: Tween = null
 var _hovering_labels: int = 0
 var card_z_index_before_showing: int
 var card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
-var is_empowered: bool = false
+var is_empowered: bool = false     # Permanent: the card always triggers twice (keyword).
+var temp_empowered: bool = false   # This sequence only (empower_next_card); cleared after the sequence.
 var is_buffered: bool = false      # Permanent: card is never discarded at end of turn (keyword).
 var is_temp_buffered: bool = false # Temporary: protects for one turn only (e.g. Recall chip).
 var is_recalled: bool = false
@@ -142,8 +143,65 @@ func set_interaction_enabled(enabled: bool) -> void:
 	card_selection_area.input_pickable = enabled
 
 
+# Strength of the player, Momentum included (Player.strength adds it).
 func get_strength_bonus(p: Player) -> int:
 	return p.strength if p != null else 0
+
+
+# ── Sequence helpers (for cards that look at or change the other slots) ──────
+
+func _get_command_zone() -> CommandZone:
+	if current_slot and current_slot.get_parent() is CommandZone:
+		return current_slot.get_parent()
+	if is_inside_tree():
+		return get_tree().current_scene.get_node_or_null("CommandZone")
+	return null
+
+
+# Cards placed in the slots this turn, left to right (the sequence).
+func get_sequence_cards() -> Array[Card]:
+	var zone := _get_command_zone()
+	if zone == null:
+		return []
+	return zone.get_command_cards_in_slots()
+
+
+func count_sequence_cards() -> int:
+	return get_sequence_cards().size()
+
+
+# Slots to the right of this card's slot, in order.
+func get_following_slots() -> Array[Slot]:
+	var result: Array[Slot] = []
+	var zone := _get_command_zone()
+	if zone == null or current_slot == null:
+		return result
+	var found := false
+	for slot in zone.get_slots_in_command_zone():
+		if found:
+			result.append(slot)
+		elif slot == current_slot:
+			found = true
+	return result
+
+
+# The next card of the sequence after this one (skips empty slots), or null.
+func get_next_card_in_sequence() -> Card:
+	for slot in get_following_slots():
+		var c: Card = slot.get_command_card()
+		if c:
+			return c
+	return null
+
+
+# Empowers the next card of the sequence for this sequence only.
+# Works because ScoreManager reads Empowered when it reaches each slot.
+# Returns the card, or null if there is none.
+func empower_next_card() -> Card:
+	var next := get_next_card_in_sequence()
+	if next:
+		next.temp_empowered = true
+	return next
 
 
 func has_bonus() -> bool:
