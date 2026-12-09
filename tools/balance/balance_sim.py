@@ -178,7 +178,7 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
         for i in range(3):
             if burns[i] and i not in used:
                 burns[i] = 0
-        if combo and enemy.name == "Welder":
+        if combo and enemy.name in ("Welder", "Foundry Titan"):
             burns = [0, 0, 0]
         if combo and enemy.name == "Hacker":
             disabled = [0, 0, 0]
@@ -209,6 +209,8 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER):
             eshield += val; fortified = True
         elif kind == "momentum":
             momentum = val
+        elif kind == "evmom":         # Evade + Momentum in the same turn
+            evade = True; momentum = val
         elif kind == "weaken":
             weak = [val, 2]
         elif kind == "junk":
@@ -251,6 +253,7 @@ def enemies(which):
         Enemy("Drone Mk.I", 32, [("atk", 8), ("atk", 9), ("def", 10)], [ARM, LEG], 6),
         Enemy("Spiky Bot", 28, [("atk", 4), ("atk", 5), ("def", 5)], [HEAD, ARM], 6, thorns=1),
         Enemy("Spark Plug", 32, [("atk", 7), ("short", 0), ("atk", 8)], [ARM, HEAD], 6),
+        Enemy("Rust Crawler", 30, [("atk", 6), ("junk", 1), ("atk", 7)], [ARM, LEG], 6),
         Enemy("Glitch Bot", 30, [("atk", 8), ("evade", 0), ("atk", 8)], [LEG, HEAD], 6),
         # Veterans
         Enemy("Hyd. Press", 55, [("atk", 9), ("charge", 22), ("def", 8)], [ARM, LEG], 10, plating=3),
@@ -258,7 +261,9 @@ def enemies(which):
         Enemy("Junk Golem", 58, [("atk", 11), ("junk", 2), ("atk", 12), ("deffort", 10), ("heal", 6)], [LEG, HEAD], 10),
         Enemy("Magnet Bot", 50, [("rewire", 0), ("atk", 11), ("atk", 11), ("def", 8)], [ARM, ARM], 10),
         # Champions
-        Enemy("Hacker", 70, [("disable", 2), ("atk", 13), ("def", 12)], [HEAD, LEG], 10),
+        Enemy("Hacker", 75, [("disable", 2), ("atk", 13), ("charge", 20), ("def", 12)], [HEAD, LEG], 12),
+        Enemy("Foundry Titan", 85, [("burn", 2), ("atk", 11), ("charge", 22), ("def", 10)], [LEG, ARM], 12, plating=3),
+        Enemy("Overseer", 85, [("atk", 12), ("weaken", 1), ("charge", 24), ("evmom", 3), ("atk", 12)], [HEAD, ARM], 12),
     ]
 
 
