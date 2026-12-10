@@ -28,7 +28,8 @@ var _evading_this_card: bool = false
 var pending_death: bool = false
 var weakness_combo: Array[Types.CardSlotType] = []
 var _weakness_display_nodes: Array[Node] = []
-var _combo_badge_labels: Array[Label] = []
+var _combo_badge_labels: Array[TextureRect] = []
+const WEAKNESS_ICON_SIZE: float = 18.0
 var _combo_progress: int = 0
 var damage_dealt_this_card: bool = false
 var current_card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
@@ -111,32 +112,29 @@ func _build_weakness_badges() -> void:
 	_weakness_display_nodes.append(_weakness_bg)
 	_weakness_display_nodes.append(_weakness_label)
 
-	var type_colors: Dictionary = {
-		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
-		Types.CardSlotType.LEG:      Color(0.4, 0.95, 0.8, 1.0),
-		Types.CardSlotType.HEAD:     Color(0.2, 0.4, 0.9, 1.0),
-		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
-	}
-
-	var x_offset: float = _weakness_label.offset_right
+	var x_offset: float = _weakness_label.offset_right + 2.0
+	var row_height: float = _weakness_label.offset_bottom - _weakness_label.offset_top
 	for slot_type in weakness_combo:
-		var type_name: String = Types.CardSlotType.keys()[slot_type]
-		var full_color: Color = type_colors.get(slot_type, Color(1, 1, 1, 1))
-		var dim_color := Color(full_color.r * 0.35, full_color.g * 0.35, full_color.b * 0.35, 1.0)
-		var badge := Label.new()
-		badge.text = type_name
+		var badge := TextureRect.new()
+		badge.texture = PartIcons.texture(slot_type)
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		badge.offset_left = x_offset
-		badge.offset_top = _weakness_label.offset_top
-		badge.offset_right = x_offset + 36.0
-		badge.offset_bottom = _weakness_label.offset_bottom
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.add_theme_font_size_override("font_size", 10)
-		badge.add_theme_color_override("font_color", dim_color)
+		badge.offset_top = _weakness_label.offset_top + (row_height - WEAKNESS_ICON_SIZE) / 2.0
+		badge.offset_right = x_offset + WEAKNESS_ICON_SIZE
+		badge.offset_bottom = badge.offset_top + WEAKNESS_ICON_SIZE
+		badge.modulate = _weakness_badge_color(slot_type, false)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(badge)
 		_weakness_display_nodes.append(badge)
 		_combo_badge_labels.append(badge)
-		x_offset += 36.0
+		x_offset += WEAKNESS_ICON_SIZE + 8.0
+
+
+# Weakness icons: the part's icon colour, dimmed until the combo step is done.
+func _weakness_badge_color(slot_type: int, bright: bool) -> Color:
+	var c: Color = PartIcons.icon_color(slot_type)
+	return c if bright else Color(c.r * 0.35, c.g * 0.35, c.b * 0.35, 1.0)
 
 
 func _try_advance_weakness_combo() -> void:
@@ -164,27 +162,12 @@ func _try_advance_weakness_combo() -> void:
 
 func reset_combo_progress() -> void:
 	_combo_progress = 0
-	var type_colors: Dictionary = {
-		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
-		Types.CardSlotType.LEG:      Color(0.4, 0.95, 0.8, 1.0),
-		Types.CardSlotType.HEAD:     Color(0.2, 0.4, 0.9, 1.0),
-		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
-	}
 	for i in range(_combo_badge_labels.size()):
-		var full_color: Color = type_colors.get(weakness_combo[i], Color(1, 1, 1, 1))
-		var dim_color := Color(full_color.r * 0.35, full_color.g * 0.35, full_color.b * 0.35, 1.0)
-		_combo_badge_labels[i].add_theme_color_override("font_color", dim_color)
+		_combo_badge_labels[i].modulate = _weakness_badge_color(weakness_combo[i], false)
 
 
 func _set_badge_bright(index: int) -> void:
-	var type_colors: Dictionary = {
-		Types.CardSlotType.ARM:      Color(1.0, 0.6, 0.1, 1.0),
-		Types.CardSlotType.LEG:      Color(0.4, 0.95, 0.8, 1.0),
-		Types.CardSlotType.HEAD:     Color(0.2, 0.4, 0.9, 1.0),
-		Types.CardSlotType.ACCESORY: Color(1.0, 0.2, 0.2, 1.0),
-	}
-	var full_color: Color = type_colors.get(weakness_combo[index], Color(1, 1, 1, 1))
-	_combo_badge_labels[index].add_theme_color_override("font_color", full_color)
+	_combo_badge_labels[index].modulate = _weakness_badge_color(weakness_combo[index], true)
 
 
 func is_weakness_combo_complete() -> bool:

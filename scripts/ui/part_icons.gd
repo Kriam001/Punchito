@@ -48,6 +48,14 @@ static func icon_color(part: int) -> Color:
 	return CardStyle.part_color(part).lightened(0.25)
 
 
+# The part's icon as a texture (white: tint it with icon_color or modulate). null for NOTHING.
+static func texture(part: int) -> Texture2D:
+	var key := token_name(part)
+	if key.is_empty():
+		return null
+	return load(ICON_PATHS[key])
+
+
 # BBCode image of the part, for a RichTextLabel.
 static func bbcode(part: int, size: int = ICON_SIZE) -> String:
 	var key := token_name(part)
