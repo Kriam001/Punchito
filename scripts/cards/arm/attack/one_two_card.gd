@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "One-two"
-	effect_text = "Punches {hits} times.\nChain (ARM): +3 punches."
+	effect_text = "Punches {hits} times.\nChain {ARM}: +3 punches."
 	bonus_slot_effect = "Slot bonus: +1 punch."
 	damage = 3
 	card_type = Types.CardSlotType.ARM

@@ -304,7 +304,7 @@ class CardDetails extends PanelContainer:
 		_type.add_theme_color_override("font_color", type_col)
 		var t := "[b]Effect[/b]\n" + card.get_effect_bbcode()
 		if not card.bonus_slot_effect.is_empty():
-			t += "\n\n[b]Slot bonus[/b] [color=#8a94aa](%s slot)[/color]\n" % _type_name(card.card_type) \
+			t += "\n\n[b]Slot bonus[/b] [color=#8a94aa]([/color]%s[color=#8a94aa] slot)[/color]\n" % PartIcons.bbcode(card.card_type) \
 				+ Keywords.apply_to_text(card.bonus_slot_effect)
 		var kws := _keywords_in(card.get_effect_plain_text() + " " + card.bonus_slot_effect)
 		if not kws.is_empty():
