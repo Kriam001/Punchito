@@ -6,7 +6,7 @@ class_name Keywords
 #   color: Color         — highlight color used in BBCode
 #   pattern: String      — (optional) regex pattern to match; defaults to the keyword name.
 #                          Use this when multiple word forms should map to the same keyword.
-const _CHAIN_DESC: String = "This effect triggers if the previous card played was of the matching type."
+const _CHAIN_DESC: String = "This effect triggers if the previous card played was of the part shown by the icon."
 
 const DEFINITIONS: Dictionary = {
 	"Slot bonus": {
@@ -22,25 +22,10 @@ const DEFINITIONS: Dictionary = {
 		"color": Color(0.6, 0.3, 1.0, 1.0),
 		"pattern": "empower(?:s|ed)?"
 	},
-	"Chain (ARM)": {
+	"Chain": {
 		"description": _CHAIN_DESC,
-		"color": Color(1.0, 0.6, 0.1, 1.0),
-		"pattern": "Chain \\(ARM\\)"
-	},
-	"Chain (LEG)": {
-		"description": _CHAIN_DESC,
-		"color": Color(0.4, 0.95, 0.8, 1.0),
-		"pattern": "Chain \\(LEG\\)"
-	},
-	"Chain (HEAD)": {
-		"description": _CHAIN_DESC,
-		"color": Color(0.2, 0.4, 0.9, 1.0),
-		"pattern": "Chain \\(HEAD\\)"
-	},
-	"Chain (ACCESORY)": {
-		"description": _CHAIN_DESC,
-		"color": Color(1.0, 0.2, 0.2, 1.0),
-		"pattern": "Chain \\(ACCESORY\\)"
+		"color": Color(0.95, 0.78, 0.35, 1.0),
+		"pattern": "Chain\\b"
 	},
 	"Burn": {
 		"description": "Burning deals damage at the beginning of the turn. It clears at the end of the turn if no card was executed there.",
@@ -158,4 +143,5 @@ static func apply_to_text(text: String) -> String:
 			"[url=%s][color=#%s]$0[/color][/url]" % [keyword, hex],
 			true
 		)
-	return result
+	# Body parts are written as {ARM}, {LEG}… and shown as icons (PartIcons).
+	return PartIcons.apply(result)

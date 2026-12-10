@@ -5,7 +5,7 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
 	card_name = "Spare battery"
-	effect_text = "Grants 4 shield.\nChain (ACCESORY): +4 shield."
+	effect_text = "Grants 4 shield.\nChain {ACCESSORY}: +4 shield."
 	bonus_slot_effect = "Slot bonus: +2 shield."
 	shield = 4
 	card_type = Types.CardSlotType.ACCESORY
