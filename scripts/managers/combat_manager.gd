@@ -48,8 +48,15 @@ func combat_loop() -> void:
 			end_combat("defeat")
 			break
 
-		#Waits for player to execute the commands by pressing the button
-		await wait_for_player_end_turn()
+		var player_turn: Player = get_parent().get_node("Player")
+		if player_turn.has_status("Stunned"):
+			# Stunned: the player skips the whole turn (no cards were drawn).
+			is_player_turn = false
+			player_turn.float_status_text("STUNNED", StunnedStatus.STUN_COL)
+			await get_tree().create_timer(AnimationConfig.t(1.0)).timeout
+		else:
+			#Waits for player to execute the commands by pressing the button
+			await wait_for_player_end_turn()
 
 		await deck.discard_hand()
 		# The player's statuses count down at the end of their turn.
@@ -131,6 +138,8 @@ func start_player_turn() -> void:
 	player.begin_turn()
 	await _process_slot_chip_turn_start()
 	await score_manager.process_turn_start_burn()
+	if player.has_status("Stunned"):
+		return
 	await deck.draw_cards(5 + player.extra_draw_cards + player.take_next_turn_draw())
 
 

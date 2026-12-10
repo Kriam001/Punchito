@@ -4,12 +4,11 @@ class_name Hacker
 # Champion. Pattern: Disable a random slot for 2 turns → Attack → CHARGED hit 20
 # → Defend → repeat.
 # The lock covers two player turns, so the charging turn is usually played with
-# a slot down: complete the weakness combo then to cut the charge.
-# Weakness: headbutt then kick — doable with only two free slots, and it unlocks them.
+# a slot down: complete the weakness combo then to stun it and cut the charge.
+# Weakness: headbutt then kick — doable with only two free slots.
 
 const DISABLE_TURNS: int = 2
 const CHARGED_DAMAGE: int = 20
-const WEAKNESS_DAMAGE: int = 12
 
 
 func _init() -> void:
@@ -29,13 +28,3 @@ func _init() -> void:
 		EnemyChargedAction.new(big_hit),
 		EnemyDefendAction.new(),
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	# Remove all Disabled debuffs from player slots.
-	var command_zone = get_parent().get_node_or_null("CommandZone")
-	if command_zone:
-		for slot in command_zone.get_slots_in_command_zone():
-			if slot.has_upgrade(Types.SlotUpgrade.DISABLED):
-				slot.remove_upgrade(Types.SlotUpgrade.DISABLED)
-	await enemy_take_damage(WEAKNESS_DAMAGE)

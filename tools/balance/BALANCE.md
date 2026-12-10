@@ -60,6 +60,8 @@ Marta es la más débil (25 de vida y un mazo de puñetazos) y Miytko la más fu
 Categorías (listas en `GameState`): **normales** (salas normales), **veteranos** (salas "veteran")
 y **campeones** (el jefe del final del mapa).
 
+> **Aviso (diciembre de 2026):** el combo débil ya no hace daño extra: aturde al enemigo (pierde su siguiente turno). La columna "Bonus del combo" y las cifras de esta tabla son de antes del cambio; `balance_sim.py` ya simula el aturdimiento.
+
 | Enemigo | Categoría | Vida | Patrón (se repite) | Debilidad | Bonus del combo |
 |---|---|---|---|---|---|
 | Dummy Bot | Normal | 34 | Ataque 6 → Defensa 5 → Ataque 7 | ARM → ARM | +6 daño |

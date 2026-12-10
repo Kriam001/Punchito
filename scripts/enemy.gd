@@ -43,6 +43,7 @@ var _intro_done: bool = false
 # Charged actions (EnemyChargedAction): true between the charging turn and the
 # turn the action runs. Completing the weakness combo meanwhile interrupts it.
 var _charging: bool = false
+var _charge_aura: Node2D = null
 
 # Enemy animation parameters
 var enemy_original_position: Vector2
@@ -150,7 +151,6 @@ func _try_advance_weakness_combo() -> void:
 			get_parent().get_node("CombatManager").restore_time_scale_after_delay()
 			AudioManager.play_sfx("weakness_combo")
 			weakness_combo_triggered.emit()
-			interrupt_charge()
 			await on_weakness_combo_triggered()
 	else:
 		reset_combo_progress()
@@ -174,8 +174,14 @@ func is_weakness_combo_complete() -> bool:
 	return not weakness_combo.is_empty() and _combo_progress == weakness_combo.size()
 
 
+# Completing the weakness combo stuns the enemy: it skips its next turn, and a
+# charge in progress is lost. Override to add effects; call super to keep the stun.
 func on_weakness_combo_triggered() -> void:
-	await get_tree().process_frame
+	if _charging:
+		float_status_text("INTERRUPTED", EnemyChargedAction.CHARGE_COL)
+		set_charge_fx(false)
+	add_status(StunnedStatus.new())
+	await get_tree().create_timer(AnimationConfig.t(0.3)).timeout
 
 
 func _on_weakness_combo_triggered_chips() -> void:
@@ -190,12 +196,19 @@ func _on_weakness_combo_triggered_chips() -> void:
 func _update_intention_display() -> void:
 	if not _intention_label:
 		return
+	if has_status("Stunned"):
+		_intention_label.text = "STUNNED"
+		_intention_label.add_theme_color_override("font_color", StunnedStatus.STUN_COL)
+		return
 	var action = _get_current_action()
 	if action == null:
 		_intention_label.text = ""
 		return
 	_intention_label.text = action.get_display_text(self)
-	_intention_label.add_theme_color_override("font_color", action.get_display_color())
+	var col: Color = action.get_display_color()
+	if _charging and action is EnemyChargedAction and action.action:
+		col = action.action.get_display_color()
+	_intention_label.add_theme_color_override("font_color", col)
 
 
 # ── Shield display ────────────────────────────────────────────────────────────
@@ -212,13 +225,22 @@ func _update_shield_display() -> void:
 func perform_action() -> void:
 	begin_turn()
 	var action = _get_current_action()
-	if action is EnemyChargedAction and not _charging:
+	if has_status("Stunned"):
+		# Stunned: the turn is skipped and this turn's action is lost (a charge too).
+		_charging = false
+		set_charge_fx(false)
+		_advance_action()
+		float_status_text("STUNNED", StunnedStatus.STUN_COL)
+		await get_tree().create_timer(AnimationConfig.t(0.9)).timeout
+	elif action is EnemyChargedAction and not _charging:
 		# Charging turn: the action runs on the next enemy turn.
 		_charging = true
 		_update_intention_display()
 		await action.charge(self)
+		set_charge_fx(true)
 	else:
 		_charging = false
+		set_charge_fx(false)
 		if action:
 			await action.execute(self)
 		_advance_action()
@@ -232,12 +254,29 @@ func is_charging() -> bool:
 	return _charging
 
 
+# Energy gathering into the enemy while it charges (ChargeAura).
+func set_charge_fx(on: bool) -> void:
+	if on and not is_instance_valid(_charge_aura):
+		_charge_aura = ChargeAura.new()
+		_charge_aura.sprite = enemy_sprite
+		add_child(_charge_aura)
+	elif not on and is_instance_valid(_charge_aura):
+		_charge_aura.queue_free()
+		_charge_aura = null
+
+
+# Called by StunnedStatus when the enemy gets stunned.
+func on_stunned() -> void:
+	_update_intention_display()
+
+
 # Cancels the action being charged: it never runs and the pattern moves on.
 # Called when the player completes the weakness combo during the charging turn.
 func interrupt_charge() -> void:
 	if not _charging:
 		return
 	_charging = false
+	set_charge_fx(false)
 	_advance_action()
 	float_status_text("INTERRUPTED", Color(1.0, 0.85, 0.25, 1.0))
 	_update_intention_display()

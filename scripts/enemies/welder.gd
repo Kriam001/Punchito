@@ -7,7 +7,6 @@ class_name Welder
 # Weakness: kick then punch.
 
 const BURN_STACKS: int = 2
-const WEAKNESS_DAMAGE: int = 6
 
 
 func _init() -> void:
@@ -26,14 +25,3 @@ func _init() -> void:
 		EnemyAttackAction.new(),
 		heavy_attack,
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	# The torch sputters out: every burning slot is extinguished.
-	var command_zone = get_parent().get_node_or_null("CommandZone")
-	if command_zone:
-		for slot in command_zone.get_slots_in_command_zone():
-			if slot.has_upgrade(Types.SlotUpgrade.BURNED):
-				slot.remove_upgrade(Types.SlotUpgrade.BURNED)
-				slot.burn_amount = 0
-	await enemy_take_damage(WEAKNESS_DAMAGE)

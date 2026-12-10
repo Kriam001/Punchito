@@ -3,12 +3,11 @@ class_name FoundryTitan
 
 # Champion. Starts the combat with Plating 3.
 # Pattern: Burn a random slot → Attack → CHARGED molten slam 22 → Defend → repeat.
-# Weakness: kick then punch. It cuts a charge in progress and puts out every burn.
+# Weakness: kick then punch (stuns it and cuts a charge in progress).
 
 const PLATING: int = 3
 const BURN_STACKS: int = 2
 const SLAM_DAMAGE: int = 22
-const WEAKNESS_DAMAGE: int = 12
 
 
 func _init() -> void:
@@ -33,13 +32,3 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	add_status(PlatingStatus.new(PLATING))
-
-
-func on_weakness_combo_triggered() -> void:
-	var command_zone = get_parent().get_node_or_null("CommandZone")
-	if command_zone:
-		for slot in command_zone.get_slots_in_command_zone():
-			if slot.has_upgrade(Types.SlotUpgrade.BURNED):
-				slot.remove_upgrade(Types.SlotUpgrade.BURNED)
-				slot.burn_amount = 0
-	await enemy_take_damage(WEAKNESS_DAMAGE)

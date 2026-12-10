@@ -19,7 +19,3 @@ func _init() -> void:
 		EnemyAddCardAction.new(EnemyAddCardAction.RUSTED_SCRAP, 1),
 		heavy_attack,
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(6)

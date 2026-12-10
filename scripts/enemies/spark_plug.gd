@@ -20,7 +20,3 @@ func _init() -> void:
 		EnemyApplyStatusAction.new(func(): return ShortCircuitStatus.new(1), true),
 		heavy_attack,
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(6)

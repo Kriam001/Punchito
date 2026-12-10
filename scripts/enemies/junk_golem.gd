@@ -6,8 +6,6 @@ class_name JunkGolem
 # Rusted scrap can't be played: it only clogs the player's hand.
 # Weakness: kick then headbutt.
 
-const WEAKNESS_DAMAGE: int = 10
-
 
 func _init() -> void:
 	enemy_name = "Junk Golem"
@@ -29,7 +27,3 @@ func _init() -> void:
 		]),
 		heal,
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(WEAKNESS_DAMAGE)
