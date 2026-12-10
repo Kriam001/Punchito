@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Haymaker"
-	effect_text = "Punches 4 times.\nFinisher: punches 11 times instead."
+	effect_text = "Punches {hits} times.\nFinisher: punches {hits:11} times instead."
 	bonus_slot_effect = "Slot bonus: +2 punches."
 	damage = 4
 	card_type = Types.CardSlotType.ARM

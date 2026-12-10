@@ -144,7 +144,11 @@ func _process(_delta: float) -> void:
 		return
 	if is_dragging:
 		global_position = get_global_mouse_position() - drag_offset
-	
+	# Live numbers: redraw the text when Strength, Momentum, Weakened… change them.
+	if _shown_hits_bonus != NO_HITS_KEY and is_node_ready() \
+			and _get_hits_display_key() != _shown_hits_bonus:
+		update_card_display()
+
 
 #Virtual effect that is overwritten by every card subclass
 func card_special_effect(_player: Player, _enemy: Enemy) -> void:
@@ -162,6 +166,93 @@ func get_strength_bonus(p: Player) -> int:
 	if card_subtype == CardSubtype.ATTACK:
 		bonus += GameState.get_attack_bonus(card_type)
 	return bonus
+
+
+# ── Live numbers in the card text ────────────────────────────────────────────
+# Attack cards write their hits as a placeholder instead of a fixed number:
+#   {hits}      → damage + get_strength_bonus(player)
+#   {hits:11}   → 11 + get_strength_bonus(player) (another base, e.g. Haymaker's Finisher)
+# The number shown also goes through player.modify_attack_damage (Weakened).
+# It is painted green if it ends up higher than the base and red if lower, so the
+# player sees the character passive, Strength, Momentum and Weakened on the card.
+# Only the base hits use it: "+2 punches" bonuses are written as plain numbers.
+# Out of combat (shop, rewards, deck) there is no Player: only the passive counts.
+const NO_HITS_KEY := "-"
+const HITS_UP_COLOR := "#7dff8a"
+const HITS_DOWN_COLOR := "#ff6b6b"
+# Chip icon shown before each card chip's text, tinted with the chip's colour.
+const CHIP_ICON_PATH := "res://sprites/ui/card_chip_icon.png"
+const CHIP_ICON_SIZE := 13
+var _shown_hits_bonus: String = NO_HITS_KEY
+var _hits_regex: RegEx = null
+
+
+func _get_player_for_display() -> Player:
+	return player if player != null and is_instance_valid(player) else null
+
+
+# The hits shown for a base number (placeholder value).
+func get_display_hits(base: int) -> int:
+	var p := _get_player_for_display()
+	var hits: int = base + get_strength_bonus(p)
+	if p != null:
+		hits = p.modify_attack_damage(hits)
+	return maxi(0, hits)
+
+
+# Changes whenever the live numbers would change (NO_HITS_KEY if the text has none).
+func _get_hits_display_key() -> String:
+	if not effect_text.contains("{hits"):
+		return NO_HITS_KEY
+	var p := _get_player_for_display()
+	var weak_key: int = p.modify_attack_damage(100) if p != null else 100
+	return "%d|%d" % [get_strength_bonus(p), weak_key]
+
+
+# effect_text with its placeholders replaced. colored: BBCode colours for changed numbers.
+func _fill_hits(text: String, colored: bool) -> String:
+	if not text.contains("{hits"):
+		return text
+	if _hits_regex == null:
+		_hits_regex = RegEx.new()
+		_hits_regex.compile("\\{hits(?::(\\d+))?\\}")
+	var result := ""
+	var last := 0
+	for m in _hits_regex.search_all(text):
+		var base: int = damage if m.get_string(1).is_empty() else int(m.get_string(1))
+		var shown := get_display_hits(base)
+		var num := str(shown)
+		if colored and shown != base:
+			num = "[color=%s]%s[/color]" % [HITS_UP_COLOR if shown > base else HITS_DOWN_COLOR, num]
+		result += text.substr(last, m.get_start() - last) + num
+		last = m.get_end()
+		# "1 times" → "1 time" (e.g. a kick at 2 with Punchito's -1).
+		if shown == 1 and text.substr(last).begins_with(" times"):
+			result += " time"
+			last += 6
+	return result + text.substr(last)
+
+
+# The card's own text plus one line per card chip, as BBCode for a RichTextLabel:
+# keywords coloured, live numbers coloured and a chip icon before each chip's text.
+func get_effect_bbcode() -> String:
+	var t := _fill_hits(Keywords.apply_to_text(effect_text), true)
+	for chip in card_chips:
+		if chip == null or chip.card_text.is_empty():
+			continue
+		t += "\n[img=%dx%d color=#%s]%s[/img] %s" % [
+			CHIP_ICON_SIZE, CHIP_ICON_SIZE, chip.color.lightened(0.15).to_html(false),
+			CHIP_ICON_PATH, Keywords.apply_to_text(chip.card_text)]
+	return t
+
+
+# Same text without BBCode (for finding keywords, tooltips…).
+func get_effect_plain_text() -> String:
+	var t := _fill_hits(effect_text, false)
+	for chip in card_chips:
+		if chip != null and not chip.card_text.is_empty():
+			t += "\n" + chip.card_text
+	return t
 
 
 # ── Sequence helpers (for cards that look at or change the other slots) ──────
@@ -232,9 +323,8 @@ func can_take_chip(chip: CardChip) -> bool:
 func attach_chip(chip: CardChip) -> void:
 	card_chips.append(chip)
 	chip.apply_to_card(self)
-	if not chip.card_text.is_empty():
-		effect_text += "
-" + chip.card_text
+	# The chip's text is not added to effect_text: get_effect_bbcode() shows it
+	# below the card's own text, after a chip icon in the chip's colour.
 	if is_node_ready():
 		update_card_display()
 
@@ -250,7 +340,8 @@ func has_bonus() -> bool:
 func update_card_display():
 	name_label.text = card_name
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, UIConfig.CARD_NAME_MAX_FONT_SIZE)
-	effect_label.text = "[center]" + Keywords.apply_to_text(effect_text) + "[/center]"
+	_shown_hits_bonus = _get_hits_display_key()
+	effect_label.text = "[center]" + get_effect_bbcode() + "[/center]"
 	effect_label.add_theme_font_size_override("normal_font_size", UIConfig.CARD_EFFECT_FONT_SIZE)
 	effect_label.meta_underlined = false
 	_center_effect_label_vertically.call_deferred()
@@ -320,7 +411,7 @@ func _build_keyword_boxes() -> void:
 
 	# Collect keywords present in either text
 	var found: Array[String] = []
-	var combined := effect_text + " " + bonus_slot_effect
+	var combined := get_effect_plain_text() + " " + bonus_slot_effect
 	for keyword in Keywords.DEFINITIONS:
 		var entry: Dictionary = Keywords.DEFINITIONS[keyword]
 		var pattern: String = entry.get("pattern", keyword)

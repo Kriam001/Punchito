@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Overloaded punch"
-	effect_text = "Punches 8 times. \nBurn x3."
+	effect_text = "Punches {hits} times. \nBurn x3."
 	bonus_slot_effect = "Slot bonus: +2 damage."
 	damage = 8
 	card_type = Types.CardSlotType.ARM

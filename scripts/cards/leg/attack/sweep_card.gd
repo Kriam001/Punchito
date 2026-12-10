@@ -5,7 +5,7 @@ var kick_animation: FlurryKickAnimation = FlurryKickAnimation.new()
 
 func _init():
 	card_name = "Sweep"
-	effect_text = "Break.\nKicks 2 times."
+	effect_text = "Break.\nKicks {hits} times."
 	bonus_slot_effect = "Slot bonus: +2 kicks."
 	damage = 2
 	card_type = Types.CardSlotType.LEG

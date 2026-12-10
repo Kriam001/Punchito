@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Swift Strike"
-	effect_text = "Punches 3 times.\nSplit-second."
+	effect_text = "Punches {hits} times.\nSplit-second."
 	bonus_slot_effect = "Slot bonus: +1 hit."
 	damage = 3
 	card_type = Types.CardSlotType.ARM

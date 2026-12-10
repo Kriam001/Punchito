@@ -5,7 +5,7 @@ var kick_animation: FlurryKickAnimation = FlurryKickAnimation.new()
 
 func _init():
 	card_name = "Low kick"
-	effect_text = "Kicks 2 times.\nWeakens the enemy for 2 turns."
+	effect_text = "Kicks {hits} times.\nWeakens the enemy for 2 turns."
 	bonus_slot_effect = "Slot bonus: Weakened lasts 1 more turn."
 	damage = 2
 	card_type = Types.CardSlotType.LEG
