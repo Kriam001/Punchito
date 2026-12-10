@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Counterattack"
-	effect_text = "Riposte: punches 6 times.\nOtherwise, does nothing.\nBuffer."
+	effect_text = "Riposte: punches {hits} times.\nOtherwise, does nothing.\nBuffer."
 	bonus_slot_effect = "Slot bonus: +2 damage."
 	damage = 6
 	is_buffered = true

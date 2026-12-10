@@ -5,7 +5,7 @@ var kick_animation: FlurryKickAnimation = FlurryKickAnimation.new()
 
 func _init():
 	card_name = "Tornado kick"
-	effect_text = "Kicks 2 times.\nFinisher: +3 kicks for each card in the sequence."
+	effect_text = "Kicks {hits} times.\nFinisher: +3 kicks for each card in the sequence."
 	bonus_slot_effect = "Slot bonus: +2 kicks."
 	damage = 2
 	card_type = Types.CardSlotType.LEG

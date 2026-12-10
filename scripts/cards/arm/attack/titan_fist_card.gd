@@ -5,7 +5,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Titan fist"
-	effect_text = "Punches 12 times.\nEmpowered.\nShort-circuits you next turn."
+	effect_text = "Punches {hits} times.\nEmpowered.\nShort-circuits you next turn."
 	bonus_slot_effect = "Slot bonus: +3 punches."
 	damage = 12
 	is_empowered = true

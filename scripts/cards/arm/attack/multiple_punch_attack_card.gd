@@ -6,7 +6,7 @@ var punch_animation: FlurryAnimation = FlurryAnimation.new()
 
 func _init():
 	card_name = "Multiple punch"
-	effect_text = "Punches 3 times twice."
+	effect_text = "Punches {hits} times twice."
 	bonus_slot_effect = "Slot bonus: +1 extra punch on each burst."
 	damage = 3
 	card_type = Types.CardSlotType.ARM

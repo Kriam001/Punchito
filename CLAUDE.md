@@ -125,6 +125,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Los poderes permanentes llevan **Purge** para que no se acumulen sin límite.
 - Las cartas ABILITY de LEG van en `scripts/cards/leg/ability/` y `scenes/cards/leg/ability/`.
 - Weakened al enemigo: Low kick se lo da durante 2 turnos (sus ataques hacen un 25 % menos).
+- **Números vivos en el texto** (`card.gd`, `_fill_hits`): las cartas ATTACK escriben sus golpes base como `{hits}` (= `damage`) o `{hits:11}` (otra base, como el Finisher de Haymaker), nunca como número fijo. Se muestra `base + get_strength_bonus(player)` pasado por `player.modify_attack_damage` (Weakened): verde si sube y rojo si baja. Así se ven la pasiva del personaje, Strength, Momentum y Weakened. Fuera de combate solo cuenta la pasiva. Los extras como "+2 punches" van en número fijo. Si sale 1, pone "1 time". Toda carta de ataque nueva debe usar `{hits}`.
+- **Texto de los chips de carta:** `attach_chip()` no toca `effect_text`. `get_effect_bbcode()` pinta el texto de la carta y debajo una línea por chip, con el icono `sprites/ui/card_chip_icon.png` teñido del color del chip. Para leer el texto completo (palabras clave, visor del mazo) se usa `get_effect_bbcode()` o `get_effect_plain_text()`, nunca `effect_text` directamente.
 
 ## Mapa y nodos (`game_state.gd`, `scripts/map/`)
 - El mapa tiene 6 columnas: la de inicio, 4 intermedias y la del jefe (`MAP_COLUMNS`).
@@ -169,7 +171,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - **Plan de enemigos: hecho y en `main`** (bab1a18): mecánicas (Weakened, Scrap/Rusted scrap, acciones cargadas, recableado), enemigos normales, veteranos y campeones, y el mapa (descanso, veteran, 4 columnas, recompensas, jefe al azar). El usuario lo ha probado en una partida y funciona. Descartado: fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás, resistencia a un tipo y óxido.
 - **Plan de cartas: hecho.** El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed, Predict y Jet thrusters (quizá más adelante, potenciar solo ciertas partes).
 - **Bonus de slot de ACCESSORY inalcanzable:** Dumbell lift tiene un bonus de slot que no se puede activar, porque ningún personaje tiene slot ACCESSORY. Solo funciona con el Rainbow Chip. (Head shield sí se activa con Miytko.)
-- **Personajes, siguientes pasos:** mazos iniciales y cartas propias para Marta y Miytko (ahora usan los de Punchito, así que a Marta, con un mazo de puñetazos, le cuesta más), un dibujo propio para cada uno (ahora es el de Punchito teñido) y equilibrarlos con su script de balance (Marta sale floja y Miytko fuerte; la pasiva de Punchito le resta contra los campeones). La pasiva no se ve en el texto de las cartas.
+- **Personajes, siguientes pasos:** mazos iniciales y cartas propias para Marta y Miytko (ahora usan los de Punchito, así que a Marta, con un mazo de puñetazos, le cuesta más), un dibujo propio para cada uno (ahora es el de Punchito teñido) y equilibrarlos con su script de balance (Marta sale floja y Miytko fuerte; la pasiva de Punchito le resta contra los campeones).
 - **Palabras clave sin usar:** Chain (HEAD) existe pero ninguna carta la usa.
 - **Sprite del Hacker:** usa el dibujo genérico de enemigo. Se le podría hacer uno propio.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
