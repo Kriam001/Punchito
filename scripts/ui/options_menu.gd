@@ -234,6 +234,7 @@ func _toggle_overlay(kind: String) -> void:
 
 
 # Shows any list of cards (e.g. the draw or discard pile) in the deck viewer.
+# Each entry is a scene path or {"path", "chips"} (see DeckViewer.card_paths).
 func open_card_list(title: String, paths: Array, subtitle: String = "") -> void:
 	var viewer := DeckViewer.new()
 	viewer.title_text = title

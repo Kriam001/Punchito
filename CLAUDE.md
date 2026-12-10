@@ -63,6 +63,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Cada carta tiene `chip_ports` huecos, 1 por defecto, dibujados como puertos USB en el lateral izquierdo (`CardChipPorts`).
   - Los chips de cada carta se guardan en `GameState.deck_card_chips`, una lista paralela a `deck_card_scenes` con las rutas de los chips de cada carta. API: `add_chip_to_card`, `remove_chip_from_card`, `replace_card_chip` y `get_card_chips`.
   - Las cartas del mazo se crean siempre con `GameState.instantiate_deck_card(i)`, que les pone sus chips y fija `card.deck_index`. Lo usan el mazo del combate y el visor del mazo.
+  - Los chips son parte de la carta y se ven en todos los visores. Las pilas de robo y descarte se abren con `OptionsMenu.open_card_list`, pasando por cada carta `{"path": ruta, "chips": card.get_chip_paths()}`; el visor la rehace con `Card.make_with_chips(ruta, chips)`. Así se ven también los chips de cartas que no son del mazo.
   - Al conseguir uno se elige la carta en `CardChipTargetScreen`. Salen en gris las cartas que no pueden llevarlo: sin hueco libre, Scrap, o que ya tienen esa palabra clave.
   - En la tienda solo se cobra al elegir la carta; si se cancela, no se compra. En la recompensa, si se cancela, el chip queda sin recoger. Los chips de carta salen siempre, aunque ninguna carta pueda llevarlos: en ese caso la pantalla lo dice y solo deja salir.
   - Primeros chips: Formatting (común, Purge), RAM (infrecuente, Buffer) y Booster (mítico, Empowered).
@@ -171,7 +172,6 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 
 ## Pendientes e ideas
 - **Quitar o cambiar chips de carta:** la API de `GameState` ya existe. Falta el servicio en la tienda o en una forja.
-- **Chips de carta en los visores del robo y el descarte:** esas listas se abren con rutas de escena y no enseñan los chips de cada carta. El visor del mazo sí los enseña.
 - **Plan de enemigos: hecho y en `main`** (bab1a18): mecánicas (Weakened, Scrap/Rusted scrap, acciones cargadas, recableado), enemigos normales, veteranos y campeones, y el mapa (descanso, veteran, 4 columnas, recompensas, jefe al azar). El usuario lo ha probado en una partida y funciona. Descartado: fases de campeón y Adaptación, Frágil, Furia, robar tornillos, cuenta atrás, resistencia a un tipo y óxido.
 - **Plan de cartas: hecho.** El plan está en `C:/Users/panch/.claude/plans/punchito-plan-cartas.md`. Descartadas: las 7 cartas con Staggered o Exposed, Predict y Jet thrusters (quizá más adelante, potenciar solo ciertas partes).
 - **Bonus de slot de ACCESSORY inalcanzable:** Dumbell lift tiene un bonus de slot que no se puede activar, porque ningún personaje tiene slot ACCESSORY. Solo funciona con el Rainbow Chip. (Head shield sí se activa con Miytko.)
