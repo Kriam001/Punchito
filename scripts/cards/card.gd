@@ -319,6 +319,24 @@ func can_take_chip(chip: CardChip) -> bool:
 	return card_chips.size() < chip_ports and chip.can_apply_to(self)
 
 
+# Script paths of the card chips plugged into this card, in port order.
+# With them a viewer can rebuild the card exactly: see make_with_chips().
+func get_chip_paths() -> Array[String]:
+	var out: Array[String] = []
+	for chip in card_chips:
+		out.append(chip.get_script().resource_path)
+	return out
+
+
+# A new card from its scene with these card chips plugged in (for viewers).
+static func make_with_chips(scene_path: String, chip_paths: Array = []) -> Card:
+	var card: Card = load(scene_path).instantiate()
+	card.scene_path = scene_path
+	for chip_path in chip_paths:
+		card.attach_chip((load(chip_path) as GDScript).new())
+	return card
+
+
 # Plugs a card chip into the next free port and applies its effect.
 func attach_chip(chip: CardChip) -> void:
 	card_chips.append(chip)

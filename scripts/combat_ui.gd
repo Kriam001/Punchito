@@ -57,10 +57,11 @@ func _make_pile_clickable(pile: Control, is_draw: bool) -> void:
 
 func _open_pile(is_draw: bool) -> void:
 	var cards: Array = deck.cards_in_deck if is_draw else deck.cards_in_discard_pile
+	# Each card with its card chips: they are part of the card.
 	var paths: Array = []
 	for c in cards:
 		if c != null and is_instance_valid(c) and c.scene_path != "":
-			paths.append(c.scene_path)
+			paths.append({"path": c.scene_path, "chips": c.get_chip_paths()})
 	if is_draw:
 		OptionsMenu.open_card_list("Draw Pile", paths, "shown sorted, not in draw order")
 	else:

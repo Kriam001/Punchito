@@ -29,7 +29,10 @@ var TYPE_ORDER := {
 
 var title_text: String = "Your Deck"
 var subtitle_text: String = ""
-var card_paths: Variant = null   # Array[String]; null = the player's whole deck.
+# null = the player's whole deck. Otherwise an Array whose entries are a scene path
+# (String) or {"path": scene path, "chips": [card chip script paths]}, so the
+# cards show their card chips in every viewer.
+var card_paths: Variant = null
 
 var _details: CardDetails
 var _zoom_layer: Control = null
@@ -100,12 +103,12 @@ func _instantiate_deck() -> Array[Card]:
 		for i in range(GameState.get_deck_paths().size()):
 			cards.append(GameState.instantiate_deck_card(i))
 	else:
-		for path in card_paths:
+		for entry in card_paths:
+			var path: String = entry["path"] if entry is Dictionary else entry
+			var chips: Array = entry.get("chips", []) if entry is Dictionary else []
 			if not ResourceLoader.exists(path):
 				continue
-			var card: Card = load(path).instantiate()
-			card.scene_path = path
-			cards.append(card)
+			cards.append(Card.make_with_chips(path, chips))
 	cards.sort_custom(func(a: Card, b: Card) -> bool:
 		var ta: int = TYPE_ORDER.get(a.card_type, 9)
 		var tb: int = TYPE_ORDER.get(b.card_type, 9)
@@ -212,8 +215,7 @@ func _open_zoom(source: Card) -> void:
 	if source.deck_index >= 0:
 		card = GameState.instantiate_deck_card(source.deck_index)
 	else:
-		card = load(source.scene_path).instantiate()
-		card.scene_path = source.scene_path
+		card = Card.make_with_chips(source.scene_path, source.get_chip_paths())
 	card.scale = Vector2(ZOOM_SCALE, ZOOM_SCALE)
 	holder.add_child(card)
 	_make_display_only(card)
