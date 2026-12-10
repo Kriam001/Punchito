@@ -113,6 +113,7 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, w
 
 
 class Enemy:
+    # combo_dmg: old extra damage of the weakness combo, no longer used (the combo now stuns).
     def __init__(self, name, hp, pattern, weakness, combo_dmg, intro=(), thorns=0, plating=0):
         self.name, self.max_hp, self.pattern = name, hp, pattern
         self.weakness, self.combo_dmg, self.intro = weakness, combo_dmg, list(intro)
@@ -174,10 +175,11 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
                     dmg, sh, combo, used, th = run_sequence(seq, enemy.weakness, evade, enemy.thorns,
                                                             slot_types, weak[0] if weak[1] else 0,
                                                             char.passive)
-                    total = dmg + (enemy.combo_dmg if combo else 0)
+                    total = dmg
                     eff = max(0, total - eshield)
                     kill = eff >= ehp
-                    blocked = min(sh, incoming)
+                    # The combo stuns the enemy: its next action is lost.
+                    blocked = incoming + 4 if combo else min(sh, incoming)
                     # burn left on a used slot keeps hurting next turn
                     burn_cost = sum(burns[i] for i in used)
                     score = (1000 if kill else 0) + eff + 1.1 * blocked - 0.9 * burn_cost - th
@@ -190,8 +192,6 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
         if any(CARDS[c][1] > 0 for c in seq if c):
             evade = False
         short = False
-        if combo and actions[ai][0] == "chargehit":
-            ai += 1               # the combo interrupts the charge: the pattern moves on
         if weak[1]:
             weak[1] -= 1
         for i in range(3):
@@ -209,10 +209,6 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
         for i in range(3):
             if burns[i] and i not in used:
                 burns[i] = 0
-        if combo and enemy.name in ("Welder", "Foundry Titan"):
-            burns = [0, 0, 0]
-        if combo and enemy.name == "Hacker":
-            disabled = [0, 0, 0]
         if ehp <= 0:
             return True, turn, lost
         # player shield lasts until the enemy acts; disabled ticks at end of player turn
@@ -223,6 +219,11 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
             eshield = 0
         fortified = False
         eshield += plating
+        if combo:
+            # Stunned: this turn's action is lost. Stunned before charging = the whole charge is lost.
+            if kind == "charging":
+                ai += 1
+            continue
         if kind in ("atk", "chargehit"):
             d = max(0, val + momentum - sh); hp -= d; lost += d
             momentum = 0

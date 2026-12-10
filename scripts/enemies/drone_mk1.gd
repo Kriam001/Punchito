@@ -18,7 +18,3 @@ func _init() -> void:
 		heavy_attack,
 		EnemyDefendAction.new(),
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(6)

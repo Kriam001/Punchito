@@ -6,8 +6,6 @@ class_name MagnetBot
 # their slot bonus there.
 # Weakness: two punches in a row.
 
-const WEAKNESS_DAMAGE: int = 10
-
 
 func _init() -> void:
 	enemy_name = "Magnet Bot"
@@ -21,7 +19,3 @@ func _init() -> void:
 		EnemyAttackAction.new(),
 		EnemyDefendAction.new(),
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(WEAKNESS_DAMAGE)

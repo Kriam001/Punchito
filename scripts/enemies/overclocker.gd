@@ -6,7 +6,6 @@ class_name Overclocker
 # Weakness: headbutt then punch.
 
 const MOMENTUM: int = 4
-const WEAKNESS_DAMAGE: int = 10
 
 
 func _init() -> void:
@@ -25,7 +24,3 @@ func _init() -> void:
 		heavy_attack,
 		EnemyApplyStatusAction.new(func(): return WeakenedStatus.new(2), true),
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(WEAKNESS_DAMAGE)

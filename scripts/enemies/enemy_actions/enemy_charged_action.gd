@@ -2,10 +2,13 @@ extends EnemyAction
 class_name EnemyChargedAction
 
 # A charged action wraps ANY other action (attack, defend, buff, debuff…):
-#   1st enemy turn: the enemy only charges (the intention says "CHARGING …").
+#   Before it starts, the intention says "CHARGE …": next enemy turn it charges.
+#   1st enemy turn: the enemy only charges. From then on the intention shows the
+#     wrapped action as usual ("ATTACK 20"): that is what it will do next turn.
+#     While it charges, energy gathers into it (ChargeAura, Enemy.set_charge_fx).
 #   2nd enemy turn: it runs the wrapped action.
-# If the player completes the enemy's weakness combo during the charging turn,
-# the charge is interrupted: the wrapped action never runs and the pattern moves on.
+# If the player completes the enemy's weakness combo while it charges, the enemy
+# is Stunned and the charge is lost: the wrapped action never runs.
 # Enemy.perform_action() drives this (see "Charged actions" in enemy.gd).
 #
 # Usage in an enemy's pattern:
@@ -44,10 +47,11 @@ func execute(enemy: Enemy) -> void:
 func get_display_text(enemy: Enemy) -> String:
 	var inner := action.get_display_text(enemy) if action else "ACTION"
 	if enemy.is_charging():
-		return "CHARGING  " + inner
+		return inner
 	return "CHARGE  " + inner
 
 
-# Always the charge colour, so a coming charged action stands out.
+# The charge colour, so a coming charged action stands out. While it charges,
+# Enemy._update_intention_display uses the wrapped action's colour instead.
 func get_display_color() -> Color:
 	return CHARGE_COL

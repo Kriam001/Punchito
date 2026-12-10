@@ -19,7 +19,3 @@ func _init() -> void:
 		EnemyApplyStatusAction.new(func(): return EvadeStatus.new(1)),
 		EnemyAttackAction.new(),
 	]
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(6)

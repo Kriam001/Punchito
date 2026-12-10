@@ -27,7 +27,3 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	add_status(ThornsStatus.new(THORNS))
-
-
-func on_weakness_combo_triggered() -> void:
-	await enemy_take_damage(6)
