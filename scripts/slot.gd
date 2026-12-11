@@ -483,9 +483,10 @@ func get_command_card() -> Card:
 
 # ── Chip Port UI ──────────────────────────────────────────────────────────────
 
-const _PORT_STRIP_H: float = 22.0   # height of the port strip below the slot
+const _PORT_STRIP_H: float = 30.0   # height of the port strip below the slot
 const _PORT_STRIP_GAP: float = 0.0  # the strip is attached to the slot's bottom edge (chips sit in its ports)
 const _BADGE_ROW_H: float = 26.0    # status badges (burn, power, rewire, lock…) go under the strip
+const PORT_SIZE := Vector2(52.0, 28.0)   # one chip port (RamSocket)
 
 func _build_chip_ports_ui() -> void:
 	# Compute slot-type-matched header color
@@ -551,37 +552,33 @@ func _rebuild_port_visuals() -> void:
 	for i in range(port_count):
 		var chip_for_port: SlotChip = equipped_chip if i == 0 else null
 		_chip_ports_row.add_child(_create_port_visual(chip_for_port))
+	# The strip grows with the number of ports.
+	var half := maxf(70.0, (port_count * (PORT_SIZE.x + 4.0) + 12.0) / 2.0)
+	if _chip_ports_header:
+		_chip_ports_header.offset_left = -half
+		_chip_ports_header.offset_right = half
+	_chip_ports_row.offset_left = -half
+	_chip_ports_row.offset_right = half
 
 
+# One chip port: a memory socket (RamSocket), with the chip's RAM stick in it.
 func _create_port_visual(chip: SlotChip) -> PanelContainer:
 	var port := PanelContainer.new()
-	port.custom_minimum_size = Vector2(32.0, 21.0)
+	port.custom_minimum_size = PORT_SIZE
+	port.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
-	var style := StyleBoxFlat.new()
-	style.set_corner_radius_all(4)
-	style.anti_aliasing = true
-	style.border_width_left   = 1
-	style.border_width_right  = 1
-	style.border_width_top    = 1
-	style.border_width_bottom = 1
+	var socket := RamSocket.new()
+	socket.custom_minimum_size = PORT_SIZE
+	socket.size = PORT_SIZE
+	port.add_child(socket)
+	var accent: Color = _chip_ports_header_style.border_color if _chip_ports_header_style else Color(0.35, 0.35, 0.4)
+	socket.setup(chip, Color(accent, 1.0).darkened(0.2))
 
 	if chip:
-		style.bg_color = Color(chip.color.r * 0.25, chip.color.g * 0.25, chip.color.b * 0.25, 1.0)
-		style.border_color = chip.color
-
-		var center := CenterContainer.new()
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		port.add_child(center)
-
-		center.add_child(ChipIcon.make(chip, Vector2(20.0, 20.0)))
-
 		port.mouse_entered.connect(_on_chip_port_hovered)
 		port.mouse_exited.connect(_on_chip_port_unhovered)
 	else:
-		style.bg_color    = Color(0.08, 0.08, 0.10, 1.0)
-		style.border_color = Color(0.30, 0.30, 0.35, 1.0)
-
-	port.add_theme_stylebox_override("panel", style)
+		port.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return port
 
 

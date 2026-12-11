@@ -105,7 +105,7 @@ func _build_ui() -> void:
 		cell.add_child(hbox)
 
 		# Chip symbol on the left edge.
-		var swatch := ChipIcon.make(chip, Vector2(40, 40))
+		var swatch := ChipIcon.make(chip, Vector2(40.0 * maxf(1.0, ChipIcon.aspect_of(chip) * 0.75), 40.0))
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		hbox.add_child(swatch)
 

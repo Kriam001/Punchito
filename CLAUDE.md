@@ -67,6 +67,12 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - `scripts/chips/slot_chips/` (se equipan en un slot) y `scripts/chips/player_chips/` (pasivos).
   - `scripts/chips/card_chips/` (chips de carta): se enchufan en una carta del mazo. Heredan de `CardChip` (`can_apply_to`, `apply_to_card` y `card_text`, la línea que se añade al texto de la carta).
   - Hay que registrar cada chip en `ShopManager.ALL_CHIP_SCRIPTS` y en la lista de `debug_chip_picker_screen.gd`.
+- **Forma de los chips** (`scripts/art/chip_icon.gd`, `ChipIcon.make`, elegida por la clase del chip): cada tipo es una pieza de ordenador con su símbolo encima, para que se distingan y peguen con el robot al que se le ponen componentes.
+  - Chips de jugador: **CPU**, con patillas en los cuatro lados (también en la barra de chips del combate, ya sin recuadro).
+  - Chips de slot: **memoria RAM**, con chips negros y contactos dorados. Es más corta que una real (`RAM_ASPECT` 1,75) para que quepan 3 bajo cada slot con holgura (lo pidió el usuario). Los puertos del slot son zócalos de RAM (`scripts/art/ram_socket.gd`, `RamSocket`, 52×28) donde se ve el módulo enchufado; la tira crece con el número de puertos.
+  - Chips de carta: **memoria USB**. Enchufada en un puerto del lateral de la carta (`CardChipPorts`) no se ve su conector metálico, que está dentro del puerto (`ChipIcon.plugged`). El puerto es pequeño (10×14, del tamaño del conector; un puerto cada 25 px) y el cuerpo del USB (40×19) tapa su lado izquierdo, como si estuviera metido. En el hueco que queda a la derecha asoma un filo del conector plateado (así lo eligió el usuario).
+  - En la tienda los chips se ven sin recuadro de fondo, solo con su forma; al pasar el ratón se iluminan y crecen un poco, y al comprarlos se oscurecen.
+  - `ChipIcon.aspect_of(chip)` da la proporción (la RAM y el USB son alargados) para reservar el hueco. `make(chip, tamaño, false)` dibuja solo el símbolo.
 - Chips de carta:
   - Cada carta tiene `chip_ports` huecos, 1 por defecto, dibujados como puertos USB en el lateral izquierdo (`CardChipPorts`).
   - Los chips de cada carta se guardan en `GameState.deck_card_chips`, una lista paralela a `deck_card_scenes` con las rutas de los chips de cada carta. API: `add_chip_to_card`, `remove_chip_from_card`, `replace_card_chip` y `get_card_chips`.
