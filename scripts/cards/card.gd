@@ -206,7 +206,9 @@ func _get_hits_display_key() -> String:
 		return NO_HITS_KEY
 	var p := _get_player_for_display()
 	var weak_key: int = p.modify_attack_damage(100) if p != null else 100
-	return "%d|%d" % [get_strength_bonus(p), weak_key]
+	# damage is in the key too: chips like Offensive Chip raise it for one execution
+	# and lower it again, and the text must follow both changes.
+	return "%d|%d|%d" % [damage, get_strength_bonus(p), weak_key]
 
 
 # effect_text with its placeholders replaced. colored: BBCode colours for changed numbers.
