@@ -7,8 +7,8 @@ class_name EnemyChargedAction
 #     wrapped action as usual ("ATTACK 20"): that is what it will do next turn.
 #     While it charges, energy gathers into it (ChargeAura, Enemy.set_charge_fx).
 #   2nd enemy turn: it runs the wrapped action.
-# If the player completes the enemy's weakness combo while it charges, the enemy
-# is Stunned and the charge is lost: the wrapped action never runs.
+# If the enemy gets Stunned while it charges (its stagger bar fills up), the charge
+# is lost: the wrapped action never runs.
 # Enemy.perform_action() drives this (see "Charged actions" in enemy.gd).
 #
 # Usage in an enemy's pattern:

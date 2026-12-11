@@ -330,8 +330,18 @@ func _strength_from_statuses() -> int:
 
 
 # Damage of one of this fighter's attacks after its statuses (Weakened: −25 %, rounded down).
+# Then the enemy's statuses (Exposed: +50 %, rounded up), so the cards show it too.
 func modify_attack_damage(amount: int) -> int:
-	return statuses.modify_attack_damage(self, amount)
+	amount = statuses.modify_attack_damage(self, amount)
+	var enemy: Enemy = get_parent().get_node_or_null("Enemy") as Enemy if get_parent() else null
+	if enemy != null and is_instance_valid(enemy):
+		amount = enemy.modify_incoming_attack_damage(amount)
+	return amount
+
+
+# Damage of an attack against the player after its statuses (Exposed…).
+func modify_incoming_attack_damage(amount: int) -> int:
+	return statuses.modify_incoming_attack_damage(self, amount)
 
 
 func refresh_statuses() -> void:

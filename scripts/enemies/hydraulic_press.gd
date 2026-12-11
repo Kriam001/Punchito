@@ -3,8 +3,8 @@ class_name HydraulicPress
 
 # Veteran. Starts the combat with Plating 3 (3 shield at the start of each of its turns).
 # Pattern: Attack → CHARGED crush 22 → Defend → repeat.
-# The crush takes a turn to charge: complete the weakness combo during that
-# turn to stun it and lose the crush, or get ready to block it.
+# The crush takes a turn to charge: fill its stagger bar during that turn to
+# stun it and lose the crush, or get ready to block it.
 # Weakness: punch then kick.
 
 const PLATING: int = 3

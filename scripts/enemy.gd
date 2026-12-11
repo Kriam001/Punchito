@@ -31,6 +31,13 @@ var _weakness_display_nodes: Array[Node] = []
 var _combo_badge_labels: Array[TextureRect] = []
 const WEAKNESS_ICON_SIZE: float = 18.0
 var _combo_progress: int = 0
+# Stagger: each weakness combo fills stagger_per_combo % of the bar (and leaves the
+# enemy Exposed); at 100 % the enemy is stunned and the bar empties when the
+# stunned turn is over. Tougher enemies can set a lower stagger_per_combo.
+const STAGGER_MAX: int = 100
+var stagger_per_combo: int = 50
+var stagger: int = 0
+var _stagger_bar: StaggerBar = null
 var damage_dealt_this_card: bool = false
 var current_card_type: Types.CardSlotType = Types.CardSlotType.NOTHING
 
@@ -131,6 +138,16 @@ func _build_weakness_badges() -> void:
 		_combo_badge_labels.append(badge)
 		x_offset += WEAKNESS_ICON_SIZE + 8.0
 
+	# Stagger bar along the bottom of the weakness box.
+	_stagger_bar = StaggerBar.new()
+	_stagger_bar.offset_left = _weakness_bg.offset_left + 6.0
+	_stagger_bar.offset_right = _weakness_bg.offset_right - 6.0
+	_stagger_bar.offset_bottom = _weakness_bg.offset_bottom - 4.0
+	_stagger_bar.offset_top = _stagger_bar.offset_bottom - 6.0
+	_stagger_bar.step = stagger_per_combo / float(STAGGER_MAX)
+	add_child(_stagger_bar)
+	_weakness_display_nodes.append(_stagger_bar)
+
 
 # Weakness icons: the part's icon colour, dimmed until the combo step is done.
 func _weakness_badge_color(slot_type: int, bright: bool) -> Color:
@@ -174,14 +191,34 @@ func is_weakness_combo_complete() -> bool:
 	return not weakness_combo.is_empty() and _combo_progress == weakness_combo.size()
 
 
-# Completing the weakness combo stuns the enemy: it skips its next turn, and a
-# charge in progress is lost. Override to add effects; call super to keep the stun.
+# Completing the weakness combo drops the enemy's guard: Exposed for 2 turns (the
+# rest of the player's turn and the next one) and stagger_per_combo % of the
+# stagger bar. Override to add effects; call super to keep these.
 func on_weakness_combo_triggered() -> void:
+	add_status(ExposedStatus.new(2))
+	await get_tree().create_timer(AnimationConfig.t(0.3)).timeout
+	await add_stagger(stagger_per_combo)
+
+
+# Fills the stagger bar. When it is full the enemy is stunned: it skips its next
+# turn and a charge in progress is lost. The bar empties after that turn.
+func add_stagger(amount: int) -> void:
+	if amount <= 0 or has_status("Stunned"):
+		return
+	stagger = mini(stagger + amount, STAGGER_MAX)
+	_update_stagger_bar()
+	if stagger < STAGGER_MAX:
+		return
 	if _charging:
 		float_status_text("INTERRUPTED", EnemyChargedAction.CHARGE_COL)
 		set_charge_fx(false)
-	add_status(StunnedStatus.new())
 	await get_tree().create_timer(AnimationConfig.t(0.3)).timeout
+	add_status(StunnedStatus.new())
+
+
+func _update_stagger_bar() -> void:
+	if _stagger_bar:
+		_stagger_bar.value = stagger / float(STAGGER_MAX)
 
 
 func _on_weakness_combo_triggered_chips() -> void:
@@ -232,6 +269,9 @@ func perform_action() -> void:
 		_advance_action()
 		float_status_text("STUNNED", StunnedStatus.STUN_COL)
 		await get_tree().create_timer(AnimationConfig.t(0.9)).timeout
+		# The stunned turn is over: the stagger bar starts again.
+		stagger = 0
+		_update_stagger_bar()
 	elif action is EnemyChargedAction and not _charging:
 		# Charging turn: the action runs on the next enemy turn.
 		_charging = true
@@ -327,10 +367,14 @@ func get_status_stacks(status_name: String) -> int:
 	return statuses.get_stacks(status_name)
 
 
-# Damage of an attack whose base is `base`: + Strength, then statuses (Weakened).
-# EnemyAttackAction uses it for the hit and for the intention.
+# Damage of an attack whose base is `base`: + Strength, then statuses (Weakened),
+# then the player's statuses (Exposed). EnemyAttackAction uses it for the hit and
+# for the intention.
 func get_attack_damage(base: int) -> int:
-	return modify_attack_damage(base + strength)
+	var dmg := modify_attack_damage(base + strength)
+	if player != null and is_instance_valid(player):
+		dmg = player.modify_incoming_attack_damage(dmg)
+	return dmg
 
 
 # Permanent Strength for this combat (Fury…). Shown in the enemy's status box
@@ -365,6 +409,11 @@ func _strength_from_statuses() -> int:
 # Damage of one of this fighter's attacks after its statuses (Weakened: −25 %, rounded down).
 func modify_attack_damage(amount: int) -> int:
 	return statuses.modify_attack_damage(self, amount)
+
+
+# Damage of an attack against this enemy after its statuses (Exposed: +50 %, rounded up).
+func modify_incoming_attack_damage(amount: int) -> int:
+	return statuses.modify_incoming_attack_damage(self, amount)
 
 
 func refresh_statuses() -> void:
