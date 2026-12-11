@@ -44,6 +44,14 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Simulador de balance: un script por personaje, porque cada uno se equilibra por separado: `python tools/balance/balance_punchito.py` (también `balance_marta.py` y `balance_miytko.py`). El motor común es `balance_sim.py` (`balance_sim.py old` = Punchito sin pasiva contra los enemigos antiguos). Al cambiar un personaje en `characters.gd`, cambiar también su script. Las cifras de referencia y las reglas para escalar la dificultad están en `tools/balance/BALANCE.md`.
 - Después de fusionar ramas que añaden clases nuevas (`class_name`), ejecutar `Godot.exe --headless --path . --import` antes de las pruebas. Si no, salen errores falsos de "Could not find type".
 - Versión web instalable: guarda el juego en caché. El `head_include` de `export_presets.cfg` (generado con un script de Python) hace que se actualice y se recargue sola cuando hay un deploy nuevo. Si el usuario no ve un cambio en el móvil, lo primero es sospechar de la caché.
+- **Herramientas de debug del combate** (botones a la izquierda de `combat_ui`):
+  - "Add card to hand" y "Add chip": elegir cualquier carta o chip.
+  - "Edit slots", "Statuses" y "Slot statuses" abren `DebugCombatPanel` (`scripts/debug_combat_panel.gd`), un panel a la izquierda que deja ver el combate y se queda abierto hasta cerrarlo.
+    - **Statuses:** dar o quitar cualquier estado al jugador o al enemigo, con X, turnos y "Next turn". También escudo, Break, Strength, daño, curar, stagger y robar más.
+    - **Slot statuses:** quemar, potenciar, bloquear o recablear (a la parte elegida) cualquier slot, quitar cada estado, y añadir o quitar puertos y el chip.
+    - **Edit slots:** cambiar el tipo de cada slot, reordenarlos, quitarlos (su carta vuelve a la mano) y añadir slots de cualquier tipo, hasta `player_max_slots`.
+  - Lo que se cambia con el panel solo dura el combate: no toca `GameState`.
+  - Al añadir un estado, una mecánica o un tipo de slot nuevo, añadirlo también al panel.
 - Deploy: GitHub Actions (`.github/workflows/deploy-web.yml`). `gh` no está instalado; el estado de un run se consulta con curl a la API de GitHub.
 
 ## Estructura
@@ -76,7 +84,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
 - Estilo de los archivos: algunos scripts de carta usan espacios y otros tabuladores. Respetar siempre la indentación del archivo que se edita.
 
 ## Reglas del combate
-- Mano de 5 cartas y 1 GO por turno. La vida se mantiene entre combates; curan el chip Repair Kit y la zona de descanso.
+- Mano de 5 cartas y 1 GO por turno. Para cambiar los GO por turno se usa `ScoreManager.change_executions_per_turn(n)`, que cambia también los que quedan en el turno actual (así el Parallel Processor sirve en cuanto se consigue). La vida se mantiene entre combates; curan el chip Repair Kit y la zona de descanso.
 - **Personajes** (`scripts/characters/characters.gd`, primera iteración): cada uno tiene vida, slots, pasiva, mazo inicial y pool de cartas. Mazo y pool vacíos = los de Punchito. La pasiva suma o resta golpes a las cartas ATTACK de una parte, dentro de `Card.get_strength_bonus()`. Para leer la vida máxima, los slots o el pool se usan `GameState.get_player_max_hp()`, `get_slot_layout()` y `get_card_pool()`, nunca un número fijo.
   - **Punchito** (por defecto): 30 de vida; slots NOTHING, ARM, ARM; puñetazos +1 y patadas -1.
   - **Marta:** 25 de vida; slots LEG, LEG, NOTHING; patadas +1 y puñetazos -1.
@@ -129,8 +137,8 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - **POWER:** solo efectos permanentes durante el combate, y llevan Purge.
 - **Cartas Scrap:** chatarra que fastidia al jugador; la meten los enemigos con `deck.add_card_to_combat`. Van en `scripts/cards/scrap/` y `scenes/cards/scrap/`, y se registran en `CardManager.SCRAP_CARD_SCENES`, nunca en `ALL_CARD_SCENES`. Así no salen en recompensas ni en la tienda, pero sí en la lista de debug. Con `is_unplayable = true` ningún slot acepta la carta (palabra clave Unplayable). De momento solo existe **Rusted scrap**: no se puede jugar y solo ocupa hueco.
 - **La rareza** (`Card.Rarity`: COMMON, UNCOMMON, RARE, MYTHIC) colorea la carta entera (bordes, cajas, marco y fondo) con `CardStyle.RARITY_PALETTES`:
-  - común: gris/blanco
-  - infrecuente: plata
+  - común: gris oscuro y mate
+  - infrecuente: plata brillante y fría, con un toque azul (el 11-12-2026 se separaron más las dos, porque se confundían)
   - rara: oro
   - mítica: rojo
 - Los chips usan el mismo enum `Card.Rarity` (`var rarity`, asignada en `_init`).
@@ -164,7 +172,7 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - `GameState.PLAYER_MAX_HP` (30) debe coincidir con `player_initial_hp` de `player.gd`.
 - Pantalla de recompensas (`reward_screen.gd`): las recompensas se recogen una a una y, si quedan sin recoger, pide confirmación antes de continuar.
   - "Choose a card" abre `CardRewardPicker`, con las 3 cartas de siempre y un botón Back.
-  - Los chips de slot abren `SlotSelectionScreen` con la opción de cancelar.
+  - Los chips de slot abren `SlotSelectionScreen` con la opción de cancelar. Esa pantalla (también en la tienda y en el debug) muestra los slots reales del personaje en pequeño, con su icono, sus puertos y el chip que ya tienen ("Replaces …" o "Free port"); se elige haciendo clic en el slot.
   - No se ofrecen chips de jugador que ya se tengan.
   - Por tipo de combate:
 
