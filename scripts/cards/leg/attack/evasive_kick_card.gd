@@ -7,25 +7,20 @@ var shield_animation = preload("res://scripts/animations/ShieldAnimation.gd").ne
 
 func _init():
     card_name = "Evasive kick"
-    effect_text = "Kicks {hits} times. \nChain {LEG}: grants 4 shield."
+    effect_text = "Kicks {hits} times.\nChain {LEG}: grants {shield} shield."
     bonus_slot_effect = "Slot bonus: +2 extra kick and +2 extra shield."
+    shield = 4
+    slot_bonus_values = {"hits": 2, "shield": 2}
     card_type = Types.CardSlotType.LEG
     card_subtype = Card.CardSubtype.ATTACK
     rarity = Card.Rarity.UNCOMMON
     damage = 4
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-    var effective_damage: int = damage + get_strength_bonus(_player)
-    var base_shield := 4
-    if has_bonus():
-        effective_damage += 2
-        base_shield += 2
+    await kick_animation.play(_player, _enemy, {"damage": get_value("hits")})
+    if chained_after(Types.CardSlotType.LEG):
+        await shield_animation.play(_player, get_value("shield"))
 
-    var params: Dictionary = {
-        "damage": effective_damage,
-    }
 
-    await kick_animation.play(_player, _enemy, params)
-
-    if previous_was_type(Types.CardSlotType.LEG):
-        await shield_animation.play(_player, base_shield)
+func get_condition_extras() -> Array:
+    return [extra("shield", 0, chained_after(Types.CardSlotType.LEG), "Chain")]

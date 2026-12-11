@@ -9,11 +9,8 @@ func _init() -> void:
 	color = Color(0.95, 0.3, 0.2, 1.0)  # Red-orange
 
 
-func on_before_card_executed(_slot: Slot, card: Card) -> void:
-	await _slot.get_tree().process_frame
-	card.damage += DAMAGE_BONUS
-
-
-func on_card_executed(_slot: Slot, card: Card) -> void:
-	await _slot.get_tree().process_frame
-	card.damage -= DAMAGE_BONUS
+# +3 hits for attack cards placed in this slot (shown on the card, see Card.get_value).
+func get_card_value_bonus(card: Card, stat: String) -> int:
+	if stat == "hits" and card.card_subtype == Card.CardSubtype.ATTACK:
+		return DAMAGE_BONUS
+	return 0

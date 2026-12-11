@@ -7,20 +7,14 @@ func _init():
     card_name = "Powered kick"
     effect_text = "Kicks {hits} times. \nChain {ARM}: +2 kicks."
     bonus_slot_effect = "Slot bonus: +2 kicks."
+    slot_bonus_values = {"hits": 2}
     damage = 2
     card_type = Types.CardSlotType.LEG
     card_subtype = Card.CardSubtype.ATTACK
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-    var effective_damage: int = damage + get_strength_bonus(_player)
-    var extra_on_prev_arm := 2
-    if has_bonus():
-        effective_damage += 2
-    if previous_was_type(Types.CardSlotType.ARM):
-        effective_damage += extra_on_prev_arm
+    await kick_animation.play(_player, _enemy, {"damage": get_value("hits")})
 
-    var params: Dictionary = {
-        "damage": effective_damage,
-    }
 
-    await kick_animation.play(_player, _enemy, params)
+func get_condition_extras() -> Array:
+    return [extra("hits", 2, chained_after(Types.CardSlotType.ARM), "Chain")]

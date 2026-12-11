@@ -5,8 +5,8 @@ class_name ExposedStatus
 # rounded up (5 → 8, 4 → 6), for `duration` turns of the holder.
 # Player or enemy.
 #   Enemy: each execution of a player's attack card lands that many more hits
-#     (player.modify_attack_damage asks the enemy's statuses), and the card
-#     texts show the raised number.
+#     (Card.get_value → player.modify_attack_damage, which asks the enemy's
+#     statuses), counting the slot bonus and every other flat extra.
 #   Player: each enemy attack deals more (Enemy.get_attack_damage, also shown in
 #     the intention).
 # Not for status damage (Thorns, burn). It has no X: applying it again only keeps

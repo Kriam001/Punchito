@@ -5,8 +5,9 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
 	card_name = "Echo step"
-	effect_text = "Grants 3 shield.\nEcho."
+	effect_text = "Grants {shield} shield.\nEcho."
 	bonus_slot_effect = "Slot bonus: +1 shield."
+	slot_bonus_values = {"shield": 1}
 	shield = 3
 	is_echo = true
 	card_type = Types.CardSlotType.LEG
@@ -14,7 +15,4 @@ func _init():
 	rarity = Card.Rarity.UNCOMMON
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var amount: int = shield
-	if has_bonus():
-		amount += 1
-	await shield_animation.play(_player, amount)
+	await shield_animation.play(_player, get_value("shield"))

@@ -4,7 +4,7 @@ class_name KickAnimation
 
 func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
     var damage: int = params.get("damage", 0)
-    damage = player.modify_attack_damage(damage)   # Weakened & co.
+    # The card already applied Weakened, Exposed… (Card.get_value): no change here.
     var attack_distance: float = params.get("attack_distance", 120.0)
     var attack_speed: float = params.get("attack_speed", 0.12)
     var impact_speed: float = params.get("impact_speed", 0.06)

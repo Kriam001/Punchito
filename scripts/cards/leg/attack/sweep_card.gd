@@ -7,6 +7,7 @@ func _init():
 	card_name = "Sweep"
 	effect_text = "Break.\nKicks {hits} times."
 	bonus_slot_effect = "Slot bonus: +2 kicks."
+	slot_bonus_values = {"hits": 2}
 	damage = 2
 	card_type = Types.CardSlotType.LEG
 	card_subtype = Card.CardSubtype.ATTACK
@@ -14,5 +15,4 @@ func _init():
 
 func card_special_effect(_player: Player, _enemy: Enemy):
 	_enemy.break_shield()
-	var hits: int = damage + get_strength_bonus(_player) + (2 if has_bonus() else 0)
-	await kick_animation.play(_player, _enemy, {"damage": hits})
+	await kick_animation.play(_player, _enemy, {"damage": get_value("hits")})

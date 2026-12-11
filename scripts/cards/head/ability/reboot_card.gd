@@ -5,16 +5,16 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
 	card_name = "Reboot"
-	effect_text = "Grants 2 shield.\nRemoves Short-circuit, unlocks a disabled slot and undoes a rewire."
+	effect_text = "Grants {shield} shield.\nRemoves Short-circuit, unlocks a disabled slot and undoes a rewire."
 	bonus_slot_effect = "Slot bonus: +2 shield."
+	slot_bonus_values = {"shield": 2}
 	shield = 2
 	card_type = Types.CardSlotType.HEAD
 	card_subtype = Card.CardSubtype.ABILITY
 	rarity = Card.Rarity.UNCOMMON
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var amount: int = shield + (2 if has_bonus() else 0)
-	await shield_animation.play(_player, amount)
+	await shield_animation.play(_player, get_value("shield"))
 	_player.remove_status("Short-circuit")
 	var zone := _get_command_zone()
 	if zone == null:

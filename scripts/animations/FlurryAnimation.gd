@@ -32,7 +32,7 @@ func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var shake_speed: float = AnimationConfig.t(hit_duration * 0.2)
 	var n := 0
 	# Weakened & co. cut the hits of this execution (one attack = all its bursts).
-	var allowed: int = player.modify_attack_damage(damage * burst_count)
+	var allowed: int = damage * burst_count   # Final hits: the card applied Weakened, Exposed…
 
 	# 2. Flurry bursts
 	for burst in range(burst_count):
