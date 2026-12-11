@@ -19,6 +19,7 @@ var _tooltip_title: Label
 var _tooltip_desc: RichTextLabel
 var _tooltip_kw_boxes: HBoxContainer
 var _chip: Chip = null
+var _icon: ChipIcon = null
 var _chip_script_path: String = ""
 var is_sold: bool = false
 
@@ -136,23 +137,10 @@ func populate(chip: Chip, script_path: String = "") -> void:
 
 
 func _build_chip_visual(chip: Chip) -> void:
-	var dark_color := Color(
-		lerp(chip.color.r, 0.0, 0.55),
-		lerp(chip.color.g, 0.0, 0.55),
-		lerp(chip.color.b, 0.0, 0.55),
-		1.0
-	)
-
-	_border.color = chip.color
-
-	var panel_bg := ColorRect.new()
-	panel_bg.color = dark_color
-	panel_bg.position = Vector2(3.0, 3.0)
-	panel_bg.size = Vector2(SLOT_SIZE - 6.0, SLOT_SIZE - 6.0)
-	panel_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Insert before the hover rect so mouse events still reach it.
-	add_child(panel_bg)
-	move_child(panel_bg, get_child_count() - 2)
+	# No box around it: only the chip with its own shape (CPU, RAM or USB, see
+	# ChipIcon) and its name underneath.
+	_border.visible = false
+	_bg.visible = false
 
 	# RichTextLabel + [center] tag guarantees horizontal centering at the paragraph
 	# level, which is more reliable than Label.horizontal_alignment in a Node2D context.
@@ -169,10 +157,13 @@ func _build_chip_visual(chip: Chip) -> void:
 	name_rtl.add_theme_font_size_override("normal_font_size", 10)
 
 	# Chip symbol in the upper part of the box; the name sits underneath.
-	var icon := ChipIcon.make(chip, Vector2(58.0, 58.0))
-	icon.position = Vector2((SLOT_SIZE - 58.0) / 2.0, 6.0)
-	add_child(icon)
-	move_child(icon, get_child_count() - 2)
+	# CPU, RAM stick or USB drive (ChipIcon): the long ones use the box's width.
+	var icon_size := Vector2(100.0, 70.0) if ChipIcon.aspect_of(chip) > 1.0 else Vector2(70.0, 70.0)
+	_icon = ChipIcon.make(chip, icon_size)
+	_icon.pivot_offset = icon_size / 2.0
+	_icon.position = Vector2((SLOT_SIZE - icon_size.x) / 2.0, 2.0)
+	add_child(_icon)
+	move_child(_icon, get_child_count() - 2)
 	name_rtl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(name_rtl)
 	move_child(name_rtl, get_child_count() - 2)
@@ -191,7 +182,8 @@ func _on_chip_hovered() -> void:
 	if _chip == null or _tooltip == null:
 		return
 	if not is_sold:
-		_border.color = _chip.color.lightened(0.3)
+		_icon.modulate = Color(1.3, 1.3, 1.3)
+		_icon.scale = Vector2(1.06, 1.06)
 	_tooltip_title.text = _chip.chip_name
 	_tooltip.add_theme_stylebox_override("panel", UIStyle.tooltip_style(_chip.color))
 	_tooltip_title.add_theme_color_override("font_color", _chip.color)
@@ -208,7 +200,8 @@ func _on_chip_hovered() -> void:
 
 func _on_chip_unhovered() -> void:
 	if _chip and not is_sold:
-		_border.color = _chip.color
+		_icon.modulate = Color.WHITE
+		_icon.scale = Vector2.ONE
 	if _tooltip:
 		_tooltip.visible = false
 
@@ -235,7 +228,8 @@ func complete_purchase() -> void:
 	is_sold = true
 	AudioManager.play_sfx("card_place")
 	GameState.screws -= cost
-	_border.color = Color(0.3, 0.85, 0.3, 1.0)
+	_icon.modulate = Color(0.45, 0.45, 0.45)
+	_icon.scale = Vector2.ONE
 	_cost_label.text = "Added!"
 	_cost_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.45, 1.0))
 	if _tooltip:

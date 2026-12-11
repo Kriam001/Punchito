@@ -101,30 +101,14 @@ func _add_chip_box(chip: Chip) -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(CHIP_SIZE, CHIP_SIZE)
 
-	var dark_color := Color(
-		lerp(chip.color.r, 0.0, 0.55),
-		lerp(chip.color.g, 0.0, 0.55),
-		lerp(chip.color.b, 0.0, 0.55),
-		1.0
-	)
-	var stylebox := StyleBoxFlat.new()
-	stylebox.bg_color = dark_color
-	stylebox.border_width_left = 2
-	stylebox.border_width_right = 2
-	stylebox.border_width_top = 2
-	stylebox.border_width_bottom = 2
-	stylebox.border_color = chip.color
-	stylebox.corner_radius_top_left = 4
-	stylebox.corner_radius_top_right = 4
-	stylebox.corner_radius_bottom_left = 4
-	stylebox.corner_radius_bottom_right = 4
-	panel.add_theme_stylebox_override("panel", stylebox)
+	# The chip draws its own body (a CPU, see ChipIcon): no box around it.
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
 	var center := CenterContainer.new()
 	center.mouse_filter = MOUSE_FILTER_IGNORE
 	panel.add_child(center)
 
-	center.add_child(ChipIcon.make(chip, Vector2(CHIP_SIZE - 8, CHIP_SIZE - 8)))
+	center.add_child(ChipIcon.make(chip, Vector2(CHIP_SIZE, CHIP_SIZE)))
 
 	panel.mouse_entered.connect(_on_chip_hovered.bind(chip, panel))
 	panel.mouse_exited.connect(_on_chip_unhovered)
