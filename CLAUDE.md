@@ -164,7 +164,14 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
     3. Los porcentajes, solo en los golpes y solo con la carta en un slot: Weakened (hacia abajo) y Exposed (hacia arriba), con `player.modify_attack_damage`. Las animaciones ya no los aplican.
   - Es el valor de **una** ejecución: un slot potenciado, Empowered u Overload la repiten.
   - **En la mano** solo cuentan los extras planos que suman a la base (pasiva, Strength, Momentum). Los porcentajes no, porque actúan sobre el daño final y aún no se sabe qué bonus tendrá (lo decidió el usuario). **Dentro de un slot**, el bonus, las condiciones que se cumplen, el chip y los porcentajes se aplican al número de arriba.
-  - **Qué se enciende:** el recuadro "Slot bonus" se pone dorado cuando el bonus está activo, aunque no sea un número (Analyze, Head protection). La línea del efecto que empieza por la palabra de una condición cumplida ("Chain", "Opener"…) también se pone dorada.
+  - **Qué se enciende** (con la carta en un slot): el texto "Slot bonus" y la línea del efecto que empieza por la palabra de una condición ("Chain", "Opener"…).
+    - Activo: las letras brillan (un contorno claro, sin cambiar su color), aunque el bonus no sea un número (Analyze, Head protection). Al encenderse, las letras hacen un pulso (crecen y vuelven, `[pop]`, `scripts/ui/text_fx_pulse.gd`) y suena `bonus_on`.
+    - Inactivo: las letras se ven apagadas (`[dim]`, `scripts/ui/text_fx_dim.gd`), como los iconos de la barra de debilidad aún no acertados. Si estaba activo y se apaga, suena `bonus_off`.
+    - En la mano, en el visor del mazo o mientras se arrastra, el texto se ve normal. La caja del bonus ya no cambia de color.
+    - Un número que cambia (al colocar la carta, al mover otras, con Momentum…) también hace el pulso.
+    - "pulse" es una etiqueta propia de RichTextLabel: por eso el efecto se llama `pop`. Los iconos `[img]` no son letras: `_dim_images` les baja el color a mano.
+    - Sonidos generados con `python tools/audio/synth.py audio/sfx bonus_on bonus_off` (con nombres, solo escribe esos; hay sonidos grabados que una ejecución completa sobrescribiría).
+  - **Carta arrastrada:** cuenta como fuera del slot (`is_placed()`), así que muestra los valores de la mano y deja de contar para la secuencia de las demás (su Chain, Opener… se recalculan).
   - El contexto de la secuencia (`in_opener`, `in_finisher`, `in_node`, `previous_in_sequence`, `chained_after`) sale de las cartas que hay ahora en los slots, igual al colocar que al ejecutar.
   - El texto se redibuja solo (`_get_live_key`) cuando cambia algún valor, el bonus o una condición, también durante las animaciones de la secuencia.
   - El número sale en verde si supera la base impresa y en rojo si es menor. "1 times" pasa a "1 time" (también turns y cards).
@@ -229,4 +236,11 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Desglose al pasar el ratón por un número ("4 base + 4 bonus de slot = 8, × 1,5 Exposed = 12").
   - Previsualización en las barras: la vida que se le va a quitar al enemigo parpadea, y en la del jugador se ve el escudo con el que llegará a su ataque.
   - Avisos de la secuencia: progreso del combo débil, si se llenará la barra de stagger, si un slot se va a quemar.
+- **Golpes, daño y maniobras** (idea para más adelante; de momento se queda como está). Cada punto de daño se ve como un golpe (aluvión), y eso le gusta al usuario, pero choca con nombres de un solo golpe (Jab, Haymaker) y con los combos, que cuentan cartas y no golpes. Sugerencias:
+  - El número es potencia, no golpes contados: "Punch: 4 damage" o icono de puño con el número, en lugar de "Punches 4 times". El aluvión es solo cómo reparte esa potencia un robot.
+  - Una carta es una maniobra ("move"): "Weakness: an {ARM} move, then a {LEG} move"; en el tutorial, "Each card is one move, however many hits it lands". Thorns y Evade, "once per move".
+  - Narrativa: Punchito ejecuta rutinas de golpe a velocidad de pistón; el aluvión es el motor a tope.
+  - El último golpe del aluvión lleva el nombre de la carta: más grande, más sacudida, otro sonido y el nombre en pantalla ("HAYMAKER!"). El paso del combo se enciende en ese golpe.
+  - Detalles: un contador que sube durante el aluvión y se queda con el total; iconos de la barra de debilidad que se encienden al acabar la carta.
+  - Recomendación: daño en lugar de "times", la carta como maniobra y el golpe final con nombre.
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.

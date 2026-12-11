@@ -32,6 +32,8 @@ const SFX_VOLUME := {
 	"card_place": -6.0,
 	"go_button": -5.0,
 	"ui_click": -10.0,
+	"bonus_on": -10.0,
+	"bonus_off": -13.0,
 	"boxing_bell": 0.0,
 	"enemy_death": -3.0,
 	"defeat": -5.0,

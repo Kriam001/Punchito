@@ -147,6 +147,15 @@ func _process(_delta: float) -> void:
 	# Live values: redraw when a slot bonus, Strength, Exposed, the sequence… change them.
 	if is_node_ready() and _live_key != "" and _get_live_key() != _live_key:
 		update_card_display()
+	elif _pulse_end_ms > 0:
+		if Time.get_ticks_msec() > _pulse_end_ms:
+			# The pulses are over: redraw without their tags.
+			_pulse_end_ms = 0
+			update_card_display()
+		else:
+			# TextFxPulse animates with the clock: redraw the texts every frame.
+			effect_label.queue_redraw()
+			card_slot_bonus_label.queue_redraw()
 
 
 #Virtual effect that is overwritten by every card subclass
@@ -190,16 +199,21 @@ func get_strength_bonus(p: Player) -> int:
 # Other conditions go in get_condition_extras(), made with extra(): for example
 #   extra("hits", 3, chained_after(Types.CardSlotType.ARM), "Chain")
 # The last argument is the effect text line it belongs to (the line that starts
-# with it): that line lights up while the extra is active. The slot bonus lights
-# the Slot bonus box. An extra with amount 0 only lights its line ("instead"
-# effects change the base in get_base() and light their line this way).
+# with it): with the card in a slot, that line shines while the extra is active
+# and looks switched off ([dim]) while it is not; in the hand it looks normal.
+# The slot bonus does the same with the Slot bonus text. When one switches on its
+# letters pulse ([pop], TextFxPulse) and "bonus_on" sounds; when it switches off, "bonus_off".
+# A number that changes pulses too. An extra with amount 0 only lights its line
+# ("instead" effects change the base in get_base() and light their line this way).
+# A card being dragged counts as out of its slot (is_placed), like in the hand.
 # The sequence context (opener, finisher, previous card…) comes from the cards
 # now in the slots, so it is the same while placing cards and while executing.
 const LINE_SLOT := "slot"
 const HITS_UP_COLOR := "#7dff8a"
 const HITS_DOWN_COLOR := "#ff6b6b"
-const LIT_LINE_COLOR := "#ffe27a"
-const LIT_BONUS_COLOR := Color(1.0, 0.89, 0.48)
+# Glow around the letters of an active bonus / condition (their colour stays).
+const LIT_OUTLINE := "[outline_size=6][outline_color=#ffe08a66]"
+const LIT_OUTLINE_END := "[/outline_color][/outline_size]"
 # Chip icon shown before each card chip's text, tinted with the chip's colour.
 const CHIP_ICON_PATH := "res://sprites/ui/card_chip_icon.png"
 const CHIP_ICON_SIZE := 13
@@ -207,6 +221,13 @@ var base_values: Dictionary = {}
 var slot_bonus_values: Dictionary = {}
 var _live_key: String = ""
 var _value_regex: RegEx = null
+# Lit lines: line tag → 1 on, -1 off (in a slot, not active), 0 neutral.
+var _line_states: Dictionary = {}
+var _line_states_ready := false
+var _shown_numbers: Dictionary = {}   # number position in the text → value shown
+var _pulses: Dictionary = {}          # "line:<tag>" / "num:<i>" → start (ms)
+var _pulse_end_ms: int = 0
+static var _last_bonus_sfx_ms: int = -1000
 
 
 func _get_player_for_display() -> Player:
@@ -248,7 +269,7 @@ func get_value(stat: String, base_override: int = -1) -> int:
 	for e in get_extras():
 		if e.active and e.stat == stat:
 			v += e.amount
-	if current_slot != null and is_instance_valid(current_slot) and current_slot.equipped_chip:
+	if is_placed() and current_slot.equipped_chip:
 		v += current_slot.equipped_chip.get_card_value_bonus(self, stat)
 	if stat == "hits":
 		var p := _get_player_for_display()
@@ -256,7 +277,7 @@ func get_value(stat: String, base_override: int = -1) -> int:
 		# Percentages (Weakened, Exposed…) act on the final number, which is only
 		# known once the card is in a slot (slot bonus, chip, conditions): in the
 		# hand the card shows the base and the general flat extras only.
-		if p != null and current_slot != null:
+		if p != null and is_placed():
 			v = p.modify_attack_damage(v)
 	return maxi(0, v)
 
@@ -268,8 +289,13 @@ func get_display_hits(base: int) -> int:
 
 # ── Sequence context (the cards now in the slots, left to right) ──
 
+# In a slot and not being dragged out of it: a dragged card shows the hand values.
+func is_placed() -> bool:
+	return current_slot != null and is_instance_valid(current_slot) and not is_dragging
+
+
 func _sequence_index() -> int:
-	if current_slot == null:
+	if not is_placed():
 		return -1
 	return get_sequence_cards().find(self)
 
@@ -305,7 +331,7 @@ func chained_after(t: int) -> bool:
 func _get_live_key() -> String:
 	if not is_inside_tree():
 		return ""
-	var parts: Array = [has_bonus()]
+	var parts: Array = [has_bonus(), is_placed()]
 	for e in get_extras():
 		parts.append(e.active)
 	if effect_text.contains("{"):
@@ -319,7 +345,7 @@ func _get_live_key() -> String:
 
 # text with its value placeholders replaced. colored: green / red when the number
 # differs from the printed base.
-func _fill_values(text: String, colored: bool) -> String:
+func _fill_values(text: String, colored: bool, pulse_scope: String = "") -> String:
 	if not text.contains("{"):
 		return text
 	if _value_regex == null:
@@ -334,6 +360,13 @@ func _fill_values(text: String, colored: bool) -> String:
 		var num := str(shown)
 		if colored and shown != base:
 			num = "[color=%s]%s[/color]" % [HITS_UP_COLOR if shown > base else HITS_DOWN_COLOR, num]
+		if colored:
+			# A number that changes pulses (see TextFxPulse).
+			var key := "num:%s:%d" % [pulse_scope, m.get_start()]
+			if _shown_numbers.has(key) and _shown_numbers[key] != shown:
+				_start_pulse(key)
+			_shown_numbers[key] = shown
+			num = _pulse_wrap(key, num)
 		result += text.substr(last, m.get_start() - last) + num
 		last = m.get_end()
 		# "1 times" → "1 time", "1 turns" → "1 turn"…
@@ -346,25 +379,98 @@ func _fill_values(text: String, colored: bool) -> String:
 	return result + text.substr(last)
 
 
-# Effect text lines that start with an active extra's line light up.
-func _lit_lines() -> Array:
-	var out: Array = []
-	for e in get_extras():
-		if e.active and e.line != LINE_SLOT:
-			out.append(e.line)
+# State of each line with an extra (LINE_SLOT = the Slot bonus text):
+# 1 on, -1 off (in a slot but not active), 0 neutral (not in a slot).
+func _get_line_states() -> Dictionary:
+	var out: Dictionary = {}
+	var placed := is_placed()
+	if not bonus_slot_effect.is_empty():
+		out[LINE_SLOT] = (1 if has_bonus() else -1) if placed else 0
+	for e in get_condition_extras():
+		if not placed:
+			out[e.line] = 0
+		elif e.active or out.get(e.line, -1) == 1:
+			out[e.line] = 1
+		else:
+			out[e.line] = -1
 	return out
+
+
+# Compares the line states with the last ones: pulses and sounds the changes.
+func _update_line_states() -> void:
+	var states := _get_line_states()
+	var turned_on := false
+	var turned_off := false
+	if _line_states_ready:
+		for tag in states:
+			var old: int = _line_states.get(tag, 0)
+			if states[tag] == 1 and old != 1:
+				_start_pulse("line:" + tag)
+				turned_on = true
+			elif states[tag] == -1 and old == 1:
+				turned_off = true
+	_line_states = states
+	_line_states_ready = true
+	if (turned_on or turned_off) and is_inside_tree() and is_visible_in_tree():
+		# One sound at a time when several cards change together.
+		var now := Time.get_ticks_msec()
+		if now - _last_bonus_sfx_ms > 90:
+			_last_bonus_sfx_ms = now
+			AudioManager.play_sfx("bonus_on" if turned_on else "bonus_off")
+
+
+func _start_pulse(key: String) -> void:
+	var now := Time.get_ticks_msec()
+	_pulses[key] = now
+	_pulse_end_ms = maxi(_pulse_end_ms, now + int(TextFxPulse.DURATION * 1000.0) + 40)
+
+
+func _pulse_wrap(key: String, text: String) -> String:
+	if not _pulses.has(key):
+		return text
+	var at: int = _pulses[key]
+	if Time.get_ticks_msec() - at > int(TextFxPulse.DURATION * 1000.0):
+		_pulses.erase(key)
+		return text
+	return "[pop at=%d]%s[/pop]" % [at, text]
+
+
+# A line's BBCode as its state shows it: shining (and pulsing if it just switched
+# on), switched off, or as it is.
+func _style_line(tag: String, line: String) -> String:
+	match int(_line_states.get(tag, 0)):
+		1:
+			return LIT_OUTLINE + _pulse_wrap("line:" + tag, line) + LIT_OUTLINE_END
+		-1:
+			return "[dim]" + _dim_images(line) + "[/dim]"
+	return line
+
+
+# [img … color=#rrggbb] icons are not glyphs: dim their colour by hand.
+func _dim_images(line: String) -> String:
+	var re := RegEx.new()
+	re.compile("(\\[img[^\\]]*color=#)([0-9a-fA-F]{6,8})")
+	var out := ""
+	var last := 0
+	for m in re.search_all(line):
+		out += line.substr(last, m.get_start(2) - last)
+		out += TextFxDim.dim_color(Color.html(m.get_string(2))).to_html(false)
+		last = m.get_end(2)
+	return out + line.substr(last)
 
 
 # The card's own text plus one line per card chip, as BBCode for a RichTextLabel:
 # keywords coloured, live numbers coloured and a chip icon before each chip's text.
 func get_effect_bbcode() -> String:
-	var lit := _lit_lines()
 	var lines: Array = []
+	var n := 0
 	for raw in effect_text.split("\n"):
-		var line := _fill_values(Keywords.apply_to_text(raw), true)
-		for tag in lit:
-			if raw.begins_with(tag):
-				line = "[color=%s]%s[/color]" % [LIT_LINE_COLOR, line]
+		# Numbers first: a keyword inside a placeholder ({shield}) must not be coloured.
+		var line := Keywords.apply_to_text(_fill_values(raw, true, str(n)))
+		n += 1
+		for tag in _line_states:
+			if tag != LINE_SLOT and raw.begins_with(tag):
+				line = _style_line(tag, line)
 				break
 		lines.append(line)
 	var t := "\n".join(lines)
@@ -396,12 +502,17 @@ func _get_command_zone() -> CommandZone:
 	return null
 
 
-# Cards placed in the slots this turn, left to right (the sequence).
+# Cards placed in the slots this turn, left to right (the sequence). A card being
+# dragged out of its slot does not count.
 func get_sequence_cards() -> Array[Card]:
 	var zone := _get_command_zone()
 	if zone == null:
 		return []
-	return zone.get_command_cards_in_slots()
+	var out: Array[Card] = []
+	for c in zone.get_command_cards_in_slots():
+		if not c.is_dragging:
+			out.append(c)
+	return out
 
 
 func count_sequence_cards() -> int:
@@ -479,22 +590,36 @@ func attach_chip(chip: CardChip) -> void:
 
 
 func has_bonus() -> bool:
-	if current_slot == null:
+	if not is_placed():
 		return false
 	if current_slot.equipped_chip and current_slot.equipped_chip.forces_slot_bonus:
 		return true
 	return card_type == current_slot.slot_type
 
 	
+var _text_fx_installed := false
+
+# [pop] and [dim] for the effect and Slot bonus texts (TextFxPulse, TextFxDim).
+func _install_text_fx() -> void:
+	if _text_fx_installed:
+		return
+	_text_fx_installed = true
+	for label in [effect_label, card_slot_bonus_label]:
+		label.install_effect(TextFxPulse.new())
+		label.install_effect(TextFxDim.new())
+
+
 func update_card_display():
 	name_label.text = card_name
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, UIConfig.CARD_NAME_MAX_FONT_SIZE)
 	_live_key = _get_live_key()
+	_install_text_fx()
+	_update_line_states()
 	effect_label.text = "[center]" + get_effect_bbcode() + "[/center]"
 	effect_label.add_theme_font_size_override("normal_font_size", UIConfig.CARD_EFFECT_FONT_SIZE)
 	effect_label.meta_underlined = false
 	_center_effect_label_vertically.call_deferred()
-	card_slot_bonus_label.text = "[center]" + Keywords.apply_to_text(bonus_slot_effect) + "[/center]"
+	card_slot_bonus_label.text = "[center]" + _style_line(LINE_SLOT, Keywords.apply_to_text(bonus_slot_effect)) + "[/center]"
 	card_slot_bonus_label.add_theme_font_size_override("normal_font_size", UIConfig.CARD_EFFECT_FONT_SIZE)
 	card_slot_bonus_label.meta_underlined = false
 	_center_slot_bonus_label_vertically.call_deferred()
@@ -508,10 +633,8 @@ func update_card_display():
 		card_art_box.color = pal.panel
 	if card_effect_box:
 		card_effect_box.color = pal.panel
-	# The Slot bonus box lights up while the bonus is active.
-	var bonus_on := has_bonus() and not bonus_slot_effect.is_empty()
 	if card_slot_bonus_box:
-		card_slot_bonus_box.color = pal.panel.lerp(LIT_BONUS_COLOR, 0.28) if bonus_on else pal.panel
+		card_slot_bonus_box.color = pal.panel
 
 
 	_frame_base_border = pal.accent
@@ -534,7 +657,7 @@ func update_card_display():
 	name_label.modulate = Color(1, 1, 1, 1)
 	name_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	effect_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
-	card_slot_bonus_label.add_theme_color_override("default_color", LIT_BONUS_COLOR if bonus_on else Color(1, 1, 1, 1))
+	card_slot_bonus_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
 	
 	
 func _center_effect_label_vertically() -> void:
