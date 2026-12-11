@@ -218,4 +218,9 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - campeones: de 7–13 a 17–26, con un 51–84 % de victorias (Foundry Titan es el peor).
   - Es más difícil que antes de añadir el aturdimiento. Si cuesta demasiado, se puede bajar la vida de los campeones o subir el stagger por combo. Falta probarlo jugando.
 - **Vida justa:** la vida se mantiene entre combates. Ahora cura el Repair Kit y la zona de descanso (50 %). Comprobar con partidas si basta (ver `tools/balance/BALANCE.md`).
+- **Predecir el resultado del GO** (idea del usuario: que el jugador no tenga que calcular a mano lo que pasará). Todo debe salir de `Card.get_value`, para que coincida con la ejecución. Ideas, de menos a más trabajo:
+  - Total previsto junto al GO: daño de la secuencia y escudo ganado, frente a la vida y el escudo del enemigo ("40 de daño: le quedan 18" o "¡KO!").
+  - Desglose al pasar el ratón por un número ("4 base + 4 bonus de slot = 8, × 1,5 Exposed = 12").
+  - Previsualización en las barras: la vida que se le va a quitar al enemigo parpadea, y en la del jugador se ve el escudo con el que llegará a su ataque.
+  - Avisos de la secuencia: progreso del combo débil, si se llenará la barra de stagger, si un slot se va a quemar.
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.
