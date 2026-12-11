@@ -42,16 +42,16 @@ leave_button_path = NodePath("../LeaveButton")
 [node name="CardSlots" type="Node2D" parent="."]
 
 [node name="CardSlot1" parent="CardSlots" instance=ExtResource("2_cardslot")]
-position = Vector2(32, 176)
+position = Vector2(32, 156)
 
 [node name="CardSlot2" parent="CardSlots" instance=ExtResource("2_cardslot")]
-position = Vector2(240, 176)
+position = Vector2(240, 156)
 
 [node name="CardSlot4" parent="CardSlots" instance=ExtResource("2_cardslot")]
-position = Vector2(32, 448)
+position = Vector2(32, 452)
 
 [node name="CardSlot5" parent="CardSlots" instance=ExtResource("2_cardslot")]
-position = Vector2(240, 448)
+position = Vector2(240, 452)
 
 [node name="ChipSlots" type="Node2D" parent="."]
 
