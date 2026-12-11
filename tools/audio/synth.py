@@ -1,6 +1,8 @@
 """Procedural sound effect generator for Punchito.
 
-Usage (from the project root):  python tools/audio/synth.py audio/sfx
+Usage (from the project root):  python tools/audio/synth.py audio/sfx [name ...]
+With names, only those sounds are written (some files in audio/sfx are recordings
+that a full run would overwrite).
 Writes 44.1 kHz 16-bit mono WAVs. Tweak the functions below and re-run to change a sound.
 """
 import os, sys, wave
@@ -296,6 +298,27 @@ def ui_click():
     return osc(1400, d, "square") * env(d, 0.0005, 0.015, 5) * 0.3 + lowpass(noise(d), 6000) * env(d, 0.0003, 0.005, 5) * 0.3
 
 
+# A card's slot bonus or condition (Chain, Opener…) switches on: a bright,
+# rising two-note chime with a little sparkle.
+def bonus_on():
+    out = []
+    for f, d in ((1046.5, 0.07), (1568.0, 0.22)):
+        t = t_axis(d)
+        tone = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2 * t)) * env(d, 0.003, d * 0.6, 3)
+        out.append(tone)
+    x = np.concatenate(out)
+    sparkle = highpass(noise(len(x) / SR), 5000) * (rng.random(len(x)) > 0.985) * np.exp(-t_axis(len(x) / SR) * 10)
+    return delay_verb(x + sparkle * 0.4, wet=0.18, tail=0.2)
+
+
+# ...and switches off: a soft, falling blip.
+def bonus_off():
+    d = 0.16
+    t = t_axis(d)
+    x = sweep_sine(700, 380, d) * env(d, 0.004, 0.08, 3)
+    return lowpass(x + 0.3 * osc(1, d) * 0, 2500)
+
+
 # ───────────────────────── Bell / defeat ─────────────────────────
 
 def bell_strike():
@@ -336,11 +359,14 @@ SOUNDS = {
     "enemy_attack": enemy_attack, "player_hurt": player_hurt, "enemy_hurt": enemy_hurt,
     "enemy_defend": enemy_defend, "enemy_debuff": enemy_debuff, "weakness_combo": weakness_combo,
     "card_draw": card_draw, "card_discard": card_discard, "card_place": card_place,
-    "go_button": go_button, "ui_click": ui_click,
+    "go_button": go_button, "ui_click": ui_click, "bonus_on": bonus_on, "bonus_off": bonus_off,
     "boxing_bell": boxing_bell, "defeat": defeat,
 }
 
 if __name__ == "__main__":
+    only = sys.argv[2:]
     for name, fn in SOUNDS.items():
+        if only and name not in only:
+            continue
         save(name, fn())
         print("ok", name)
