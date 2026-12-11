@@ -109,6 +109,12 @@ func modify_attack_damage(_holder: Node, amount: int) -> int:
 	return amount
 
 
+# The holder is attacked for `amount`: return the damage it really takes (Exposed…).
+# Runs after the attacker's modify_attack_damage.
+func modify_incoming_attack_damage(_holder: Node, amount: int) -> int:
+	return amount
+
+
 # An attack hit the holder (it was not evaded; the shield may have blocked it).
 func on_attacked(_holder: Node, _attacker: Node) -> void:
 	pass

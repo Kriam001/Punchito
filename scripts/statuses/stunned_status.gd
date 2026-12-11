@@ -4,7 +4,7 @@ class_name StunnedStatus
 # Stunned: the holder skips its next turn entirely; the turn passes to the opponent.
 # Player or enemy. While it lasts, stars spin around the holder's head (StunStars).
 #   Enemy: its action of that turn is lost (the pattern moves on); a charge in
-#     progress is lost too. The weakness combo gives it (Enemy._stun_from_weakness).
+#     progress is lost too. A full stagger bar gives it (Enemy.add_stagger).
 #   Player: no cards are drawn and the turn ends by itself.
 # It lasts 1 turn of the holder and counts down at the end of that skipped turn,
 # so give it during the opponent's turn: add_status(StunnedStatus.new()).

@@ -4,7 +4,7 @@ class_name Hacker
 # Champion. Pattern: Disable a random slot for 2 turns → Attack → CHARGED hit 20
 # → Defend → repeat.
 # The lock covers two player turns, so the charging turn is usually played with
-# a slot down: complete the weakness combo then to stun it and cut the charge.
+# a slot down: filling its stagger bar then stuns it and cuts the charge.
 # Weakness: headbutt then kick — doable with only two free slots.
 
 const DISABLE_TURNS: int = 2

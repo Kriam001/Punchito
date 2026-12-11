@@ -37,6 +37,7 @@ CARDS = {
 }
 # How many times a card applies its base damage (the passive counts once per time).
 TIMES = {"multi": 2, "echo": 2}
+STAGGER_PER_COMBO = 50     # % of the stagger bar filled by each weakness combo (Enemy.stagger_per_combo)
 STARTER = ["defend"] * 3 + ["punch"] * 3 + ["kick"] * 2 + ["headbutt"] * 2
 MID = STARTER + ["multi", "echo", "scrap"]
 
@@ -73,8 +74,11 @@ def card_value(name, slot_type, prev_type, passive=None):
     return t, d, s
 
 
-def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, weak=0, passive=None):
+def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, weak=0, passive=None,
+                 exposed=False):
     """cards_in_slots: list (per slot) of card name or None.
+    exposed: the enemy is Exposed (+50 % per attack card, rounded up). Completing the
+    weakness combo exposes it for the cards that come after it too.
     evade: the first attack card misses (0 damage, no combo step).
     thorns: damage the player takes per attack card (shield gained so far stops it).
     Returns dmg, shield, combo, used_slots, thorns_taken."""
@@ -91,6 +95,8 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, w
         t, d, s = card_value(c, slots[i], prev, passive)
         if d > 0 and weak:
             d = (d * 3) // 4          # Weakened: each attack deals 25 % less, rounded down
+        if d > 0 and exposed:
+            d = -(-d * 3 // 2)        # Exposed: +50 %, rounded up
         shield += s
         if d > 0 and evade:
             evade = False
@@ -108,6 +114,7 @@ def run_sequence(cards_in_slots, weakness, evade=False, thorns=0, slots=SLOTS, w
                 prog = 1 if t == weakness[0] else 0   # (fixed) re-check the first step
             if prog == len(weakness):
                 combo = True
+                exposed = True        # the guard drops: the next cards hit harder
         prev = t
     return dmg, shield, combo, used, taken
 
@@ -136,6 +143,8 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
     momentum = 0                  # enemy: + damage on its next attack
     fortified = False             # enemy keeps its shield at its next action
     plating = enemy.plating
+    exposed = 0                   # enemy Exposed: player turns left
+    stagger = 0                   # enemy stagger bar (%); each combo adds STAGGER_PER_COMBO
     actions = []
     for a in enemy.intro + enemy.pattern * 100:
         if a[0] == "charge":      # one turn charging, the hit on the next
@@ -174,12 +183,14 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
                         continue
                     dmg, sh, combo, used, th = run_sequence(seq, enemy.weakness, evade, enemy.thorns,
                                                             slot_types, weak[0] if weak[1] else 0,
-                                                            char.passive)
+                                                            char.passive, exposed > 0)
                     total = dmg
                     eff = max(0, total - eshield)
                     kill = eff >= ehp
-                    # The combo stuns the enemy: its next action is lost.
-                    blocked = incoming + 4 if combo else min(sh, incoming)
+                    # A combo fills the stagger bar; a full bar stuns: the next action is lost.
+                    # A combo is also worth something by itself (Exposed next turn).
+                    stun = combo and stagger + STAGGER_PER_COMBO >= 100
+                    blocked = incoming + 4 if stun else min(sh, incoming) + (3 if combo else 0)
                     # burn left on a used slot keeps hurting next turn
                     burn_cost = sum(burns[i] for i in used)
                     score = (1000 if kill else 0) + eff + 1.1 * blocked - 0.9 * burn_cost - th
@@ -211,6 +222,14 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
                 burns[i] = 0
         if ehp <= 0:
             return True, turn, lost
+        # Exposed lasts the rest of this player turn (run_sequence) and the next one.
+        exposed = 1 if combo else max(0, exposed - 1)
+        stun = False
+        if combo:
+            stagger += STAGGER_PER_COMBO
+            if stagger >= 100:
+                stun = True
+                stagger = 0
         # player shield lasts until the enemy acts; disabled ticks at end of player turn
         disabled = [max(0, d - 1) for d in disabled]
         kind, val = actions[ai]
@@ -219,7 +238,7 @@ def simulate(enemy, player_hp=30, rng=random, max_turns=40, base=STARTER, char=L
             eshield = 0
         fortified = False
         eshield += plating
-        if combo:
+        if stun:
             # Stunned: this turn's action is lost. Stunned before charging = the whole charge is lost.
             if kind == "charging":
                 ai += 1

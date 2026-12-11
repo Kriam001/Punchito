@@ -3,7 +3,7 @@ class_name FoundryTitan
 
 # Champion. Starts the combat with Plating 3.
 # Pattern: Burn a random slot → Attack → CHARGED molten slam 22 → Defend → repeat.
-# Weakness: kick then punch (stuns it and cuts a charge in progress).
+# Weakness: kick then punch (Exposed and stagger; a full bar stuns it and cuts a charge).
 
 const PLATING: int = 3
 const BURN_STACKS: int = 2
