@@ -50,14 +50,12 @@ void fragment() {
 
 	if (mode == 0) {
 		// ── Fire ──
-		float h = clamp((half_size.y - p.y) / rect_size.y, -0.2, 1.2);   // 0 = bottom edge, 1 = top
 		vec2 q = vec2(p.x * 0.035, p.y * 0.03 + t * 1.9);
 		float n = fbm(q) * 0.7 + fbm(q * 2.3 + vec2(3.1, t * 0.7)) * 0.45;
-		// Tall flames at the bottom, a burning band all around the frame.
-		float bottom = 1.0 - smoothstep(0.0, 0.3 * strength, h);
+		// A burning band of the same thickness all around the frame (bottom included).
 		float frame = exp(-abs(d) / 12.0) * 0.9;
-		float outside = d > 0.0 ? exp(-d / (10.0 + 10.0 * (1.0 - clamp(h, 0.0, 1.0)))) : 1.0;
-		float heat = max(bottom, frame) * outside;
+		float outside = d > 0.0 ? exp(-d / 10.0) : 1.0;
+		float heat = frame * outside;
 		float f = clamp((n * 1.35 - (1.0 - heat) * 0.95) * 1.7, 0.0, 1.0);
 		vec3 c = mix(vec3(0.9, 0.12, 0.02), vec3(1.0, 0.55, 0.08), smoothstep(0.15, 0.55, f));
 		c = mix(c, vec3(1.0, 0.92, 0.55), smoothstep(0.65, 1.0, f));
@@ -83,14 +81,16 @@ void fragment() {
 		col = vec4(c, a);
 	} else {
 		// ── Locked ──
-		if (d < 0.0) {
-			float band = 1.0 - smoothstep(10.0, 13.0, -d);
+		// Dark glass inside; the hazard-striped band runs just outside the frame, so at the
+		// bottom it wraps the chip ports instead of hiding under them.
+		if (d < 13.0) {
+			float band = smoothstep(-1.0, 1.0, d);
 			float stripe = step(0.5, fract((p.x + p.y) / 22.0));
 			vec3 hazard = mix(vec3(0.05, 0.05, 0.06), vec3(1.0, 0.78, 0.15), stripe);
 			vec3 c = mix(vec3(0.03, 0.03, 0.06), hazard, band);
 			col = vec4(c, mix(0.72, 0.9, band));
 		}
-		float rim = exp(-abs(d) / 2.5);
+		float rim = exp(-abs(d - 13.0) / 2.5);
 		col = mix(col, vec4(1.0, 0.3, 0.3, 1.0), rim * 0.6);
 	}
 	COLOR = col;
