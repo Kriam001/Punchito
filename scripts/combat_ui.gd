@@ -147,10 +147,24 @@ func _on_reset_combat_button_pressed() -> void:
 	get_tree().reload_current_scene()
 
 
+# Debug panels (DebugCombatPanel): edit slots, statuses, slot statuses.
 func _on_add_slot_button_pressed() -> void:
-	var random_type = randi_range(0, Types.CardSlotType.size() - 1)
-	var slot = slot_manager.create_slot(random_type)
-	command_zone.add_slot_to_command_zone(slot)
+	_open_debug_panel(DebugCombatPanel.Mode.SLOTS)
+
+
+func _on_debug_status_button_pressed() -> void:
+	_open_debug_panel(DebugCombatPanel.Mode.STATUS)
+
+
+func _on_debug_slot_status_button_pressed() -> void:
+	_open_debug_panel(DebugCombatPanel.Mode.SLOT_STATUS)
+
+
+func _open_debug_panel(m: int) -> void:
+	var panel := DebugCombatPanel.new()
+	panel.mode = m
+	panel.combat_ui = self
+	add_child(panel)
 
 
 func _on_debug_add_card_button_pressed() -> void:

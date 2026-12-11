@@ -177,7 +177,7 @@ theme_type_variation = &"DebugButton"
 offset_top = 160.0
 offset_right = 128.0
 offset_bottom = 192.0
-text = "Add Slot"
+text = "Edit slots"
 
 [node name="DamageAndShieldButton" type="Button" parent="."]
 visible = false
@@ -257,6 +257,20 @@ offset_right = 141.0
 offset_bottom = 256.0
 text = "Add chip"
 
+[node name="DebugStatusButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
+offset_top = 256.0
+offset_right = 141.0
+offset_bottom = 288.0
+text = "Statuses"
+
+[node name="DebugSlotStatusButton" type="Button" parent="."]
+theme_type_variation = &"DebugButton"
+offset_top = 288.0
+offset_right = 141.0
+offset_bottom = 320.0
+text = "Slot statuses"
+
 [connection signal="pressed" from="DrawCardButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="ShuffleDeckButton" to="." method="_on_shuffle_deck_button_pressed"]
 [connection signal="pressed" from="CheckZIndexButton" to="HandZone" method="_on_check_z_index_pressed"]
@@ -269,3 +283,5 @@ text = "Add chip"
 [connection signal="pressed" from="PlayerAttackAnimationButton" to="Player" method="_on_player_attack_animation_button_pressed"]
 [connection signal="pressed" from="DebugAddCardButton" to="." method="_on_debug_add_card_button_pressed"]
 [connection signal="pressed" from="DebugAddChipButton" to="." method="_on_debug_add_chip_button_pressed"]
+[connection signal="pressed" from="DebugStatusButton" to="." method="_on_debug_status_button_pressed"]
+[connection signal="pressed" from="DebugSlotStatusButton" to="." method="_on_debug_slot_status_button_pressed"]

@@ -207,6 +207,14 @@ var normal_executions_per_turn: int = 1
 var _normal_executions_remaining: int = 1
 
 
+# Adds (or removes) GO uses per turn. The uses left this turn change at once too,
+# so a chip picked up mid-turn (Parallel Processor) can be used straight away.
+func change_executions_per_turn(delta: int) -> void:
+	normal_executions_per_turn = maxi(1, normal_executions_per_turn + delta)
+	_normal_executions_remaining = clampi(_normal_executions_remaining + delta, 0, normal_executions_per_turn)
+	executions_changed.emit(_normal_executions_remaining, normal_executions_per_turn)
+
+
 func reset_turn_executions() -> void:
 	_normal_executions_remaining = normal_executions_per_turn
 	executions_changed.emit(_normal_executions_remaining, normal_executions_per_turn)

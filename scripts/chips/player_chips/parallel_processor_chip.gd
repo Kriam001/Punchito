@@ -10,9 +10,9 @@ func _init() -> void:
 func on_equipped(_player: Player) -> void:
 	var score_manager = _player.get_parent().get_node_or_null("ScoreManager") as ScoreManager
 	if score_manager:
-		score_manager.normal_executions_per_turn += 1
+		score_manager.change_executions_per_turn(1)
 
 func on_removed(_player: Player) -> void:
 	var score_manager = _player.get_parent().get_node_or_null("ScoreManager") as ScoreManager
 	if score_manager:
-		score_manager.normal_executions_per_turn -= 1
+		score_manager.change_executions_per_turn(-1)
