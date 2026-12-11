@@ -2,12 +2,14 @@ extends Node2D
 class_name Card
 
 # Card layout (scenes/cards/card.tscn, 176×240, CardRoot centred at 88,120), top to bottom:
+#   CardTypeTab      built in code: capsule over the top edge, from the  → rarity
+#                    top-right corner: body part icons, then kind symbols (sword /
+#                    bulb / arrow / bolt). No text: those symbols always mean the
+#                    part and the kind, as in Chain {ARM}.
 #   CardFrame        Panel built in code: rounded border + background   → rarity
 #   CardNameBox      name                                               → rarity
-#   CardTypeBadge    built in code: Attack/Ability/Power symbol         → ring in rarity
 #   CardArtBox       animated backdrop (card_art shader)                → rarity
 #     └ CardArtIcon  illustration drawn in code (scripts/art)           → body part colour
-#   CardTypeBox      "Arm Attack" line                                  → rarity
 #   CardEffectBox    effect text                                        → rarity
 #   CardSlotBonusBox slot bonus text                                    → rarity
 # Colours live in CardStyle (scripts/cards/card_style.gd); update_card_display() applies them.
@@ -46,7 +48,7 @@ var is_split_second: bool = false  # Free execution: doesn't consume the normal 
 var is_echo: bool = false          # Executes an additional time at the end of the sequence.
 var is_unplayable: bool = false    # Can't be placed in any slot (Scrap cards); it just takes up room.
 
-# Kind of card, shown as a symbol under the name (see CardTypeBadge).
+# Kind of card, shown as a symbol in the capsule over the top edge (see CardTypeTab).
 # SCRAP: junk that hinders the player (Rusted scrap…). Enemies put it in the deck
 # with Deck.add_card_to_combat(); it never shows up in rewards or the shop.
 enum CardSubtype {ATTACK, ABILITY, POWER, SCRAP}  # ABILITY: temporary effects. POWER: permanent for the combat (with Purge).
@@ -109,8 +111,6 @@ var total_animation_time: float
 @onready var card_effect_box: ColorRect = $CardRoot/CardEffectBox
 @onready var card_slot_bonus_box: ColorRect = $CardRoot/CardSlotBonusBox
 @onready var card_slot_bonus_label: RichTextLabel = $CardRoot/CardSlotBonusBox/CardSlotBonusLabel
-@onready var card_type_box: ColorRect = $CardRoot/CardTypeBox
-@onready var card_type_label: Label = $CardRoot/CardTypeBox/CardTypeLabel
 @onready var _keyword_tooltip_panel: HBoxContainer = $CardRoot/KeywordTooltipContainer
 
 
@@ -379,15 +379,7 @@ func update_card_display():
 		card_effect_box.color = pal.panel
 	if card_slot_bonus_box:
 		card_slot_bonus_box.color = pal.panel
-	if card_type_box:
-		card_type_box.color = pal.panel
 
-	# Type line, e.g. "Arm Attack".
-	var type_name := CardStyle.part_name(card_type)
-	var subtype_name := CardStyle.subtype_name(card_subtype)
-	if card_type_label:
-		card_type_label.text = (type_name + " " + subtype_name) if not type_name.is_empty() else subtype_name
-		card_type_label.add_theme_font_size_override("font_size", UIConfig.CARD_TYPE_FONT_SIZE)
 
 	_frame_base_border = pal.accent
 	if _frame_style:
@@ -399,8 +391,9 @@ func update_card_display():
 		mat.set_shader_parameter("emblem", -1)   # The CardArtIcon draws the illustration.
 	if _art_icon:
 		_art_icon.setup(card_name, card_type, card_subtype, part_color)
-	if _type_badge:
-		_type_badge.setup(card_subtype, pal.accent, pal.panel)
+	if _type_tab:
+		_type_tab.setup([card_type], [card_subtype], pal.frame, pal.accent,
+			card_background.offset_top, card_background.offset_right)
 	if _chip_ports_view:
 		_chip_ports_view.setup(chip_ports, card_chips, pal.accent)
 
@@ -576,8 +569,7 @@ var _frame_style: StyleBoxFlat = null
 var _frame_base_border: Color = Color(0.5, 0.5, 0.6, 1.0)
 var _art_rect: ColorRect = null
 var _art_icon: CardArtIcon = null
-var _type_badge: CardTypeBadge = null
-const _BADGE_SIZE := 26.0
+var _type_tab: CardTypeTab = null
 
 
 # Builds the rounded frame (drawn behind the card boxes) and the animated
@@ -617,14 +609,11 @@ func _build_card_visuals() -> void:
 	_art_icon.size = card_art_box.size
 	card_art_box.add_child(_art_icon)
 
-	# Attack / Ability / Power symbol centred just under the name, over the top of the art.
-	_type_badge = CardTypeBadge.new()
-	_type_badge.name = "CardTypeBadge"
-	_type_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_type_badge.size = Vector2(_BADGE_SIZE, _BADGE_SIZE)
-	_type_badge.position = Vector2(-_BADGE_SIZE / 2.0, card_name_box.offset_bottom - 3.0)
-	card_root.add_child(_type_badge)
-	card_root.move_child(_type_badge, card_art_box.get_index() + 1)
+	# Body part + kind capsule over the top edge, behind the frame so it looks attached.
+	_type_tab = CardTypeTab.new()
+	_type_tab.name = "CardTypeTab"
+	card_root.add_child(_type_tab)
+	card_root.move_child(_type_tab, 0)
 
 	# Card chip ports on the left edge, from the top-left corner downwards.
 	_chip_ports_view = CardChipPorts.new()
@@ -638,6 +627,8 @@ func _apply_frame_state(border: Color, glow: Color, glow_size: int) -> void:
 	if not _frame_style:
 		return
 	_frame_style.border_color = border
+	if _type_tab:
+		_type_tab.set_border(border)   # The capsule follows the frame (hover, slot highlight).
 	_frame_style.shadow_color = glow
 	_frame_style.shadow_size = glow_size
 	_frame_style.shadow_offset = Vector2(0, 4) if glow.r + glow.g + glow.b < 0.1 else Vector2.ZERO

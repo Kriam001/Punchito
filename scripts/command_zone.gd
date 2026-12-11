@@ -12,7 +12,7 @@ var player: Player
 
 var max_spacing: float  = 400.0
 var command_zone_y: float
-var command_zone_y_offset: float = 20
+var command_zone_y_offset: float = -12   # Slots sit high: their chip ports and status badges go below them.
 var screen_margin: float = 20.0
 
 # Called when the node enters the scene tree for the first time.

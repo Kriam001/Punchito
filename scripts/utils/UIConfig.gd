@@ -16,7 +16,6 @@ const CARD_NAME_MAX_FONT_SIZE: int = 20
 const CARD_EFFECT_FONT_SIZE: int = 10
 
 # "Arm Attack" type/subtype strip.
-const CARD_TYPE_FONT_SIZE: int = 11
 
 
 # --- Chips ---

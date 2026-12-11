@@ -130,14 +130,14 @@ func _build_grid(cards: Array[Card]) -> void:
 	# Margin so the hover pop-out of the first row/column isn't clipped.
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 10)
-	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_top", 10 + int(CardTypeTab.HEIGHT))   # Room for the type capsule.
 	margin.add_theme_constant_override("margin_bottom", 10)
 	scroll.add_child(margin)
 
 	var grid := GridContainer.new()
 	grid.columns = GRID_COLUMNS
 	grid.add_theme_constant_override("h_separation", GRID_GAP)
-	grid.add_theme_constant_override("v_separation", GRID_GAP)
+	grid.add_theme_constant_override("v_separation", GRID_GAP + int(CardTypeTab.HEIGHT))   # The capsule sticks out above each card.
 	margin.add_child(grid)
 
 	for card in cards:

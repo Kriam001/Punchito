@@ -28,6 +28,10 @@ var port_count: int = 1
 
 var is_crossed: bool = false
 
+# Big body part icon (PartIcons) shown as a watermark in the slot. NOTHING shows none.
+var _type_icon: TextureRect = null
+const TYPE_ICON_SIZE := 116.0
+
 # Chip port UI nodes (built in _ready)
 var _chip_ports_header: Panel = null
 var _chip_ports_header_style: StyleBoxFlat = null
@@ -52,7 +56,7 @@ func _process(_delta: float) -> void:
 
 
 func update_slot_display() -> void:
-	slot_type_label.text = Types.CardSlotType.keys()[slot_type]
+	slot_type_label.text = ""   # The part is shown as an icon (_type_icon), never in letters.
 
 	# Set colors according to slot type so cards and slots share a palette
 	var main_color: Color
@@ -81,13 +85,10 @@ func update_slot_display() -> void:
 		slot_background2.color = Color(0, 0, 0, 0)
 	_update_slot_frame(main_color, dark_variant, light_variant)
 
-	# Type name shown as a faint watermark (cards placed on top cover it).
+	# Part icon shown as a faint watermark (cards placed on top cover it).
 	if slot_type_label:
 		slot_type_label.modulate = Color(1, 1, 1, 1)
-		slot_type_label.add_theme_color_override("font_color", Color(main_color, 0.45))
-		slot_type_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-		slot_type_label.add_theme_constant_override("outline_size", 4)
-		slot_type_label.add_theme_font_size_override("font_size", 26)
+		_update_type_icon()
 
 	# Update chip ports header color to match slot type if it exists
 	if _chip_ports_header:
@@ -103,6 +104,20 @@ func update_slot_display() -> void:
 
 var _slot_frame_style: StyleBoxFlat = null
 var _slot_inner_style: StyleBoxFlat = null
+
+
+func _update_type_icon() -> void:
+	if _type_icon == null:
+		_type_icon = TextureRect.new()
+		_type_icon.name = "SlotTypeIcon"
+		_type_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_type_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_type_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_type_icon.size = Vector2(TYPE_ICON_SIZE, TYPE_ICON_SIZE)
+		slot_type_label.add_child(_type_icon)
+	_type_icon.position = (slot_type_label.size - _type_icon.size) / 2.0
+	_type_icon.texture = PartIcons.texture(slot_type)   # null for NOTHING: empty slot.
+	_type_icon.modulate = Color(PartIcons.icon_color(slot_type), 0.45)
 
 
 func _update_slot_frame(main_color: Color, dark_variant: Color, light_variant: Color) -> void:
@@ -180,7 +195,7 @@ func update_upgrades_display() -> void:
 	_fx_power.visible = powered
 	_fx_lock.visible = locked
 	_lock_glyph.visible = locked
-	_lock_turns.visible = locked and disabled_turns > 0
+	_lock_turns.visible = false   # The turns left are shown in the lock badge, under the ports.
 	_lock_turns.text = "%d turn%s" % [disabled_turns, "" if disabled_turns == 1 else "s"]
 
 	for child in _badges.get_children():
@@ -192,6 +207,8 @@ func update_upgrades_display() -> void:
 		_badges.add_child(_make_badge("bolt", "x%d" % stacks if stacks > 1 else "", _POWER_COLOR))
 	if has_upgrade(Types.SlotUpgrade.REWIRED):
 		_badges.add_child(_make_badge("rewire", "%d" % rewired_turns, _REWIRE_COLOR))
+	if locked:
+		_badges.add_child(_make_badge("lock", "%d" % disabled_turns if disabled_turns > 0 else "", _LOCK_COLOR))
 
 	# The red X is only for "you can't drop a card here" while dragging; the padlock covers Disabled.
 	cross_overlay.visible = is_crossed
@@ -210,7 +227,7 @@ func _ensure_status_nodes() -> void:
 	_lock_glyph.position = Vector2(-50, -60)
 	_lock_glyph.size = Vector2(100, 100)
 	_lock_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lock_glyph.z_index = 111
+	_lock_glyph.z_index = 91
 	slot_root.add_child(_lock_glyph)
 
 	_lock_turns = Label.new()
@@ -222,7 +239,7 @@ func _ensure_status_nodes() -> void:
 	_lock_turns.add_theme_constant_override("outline_size", 5)
 	_lock_turns.add_theme_color_override("font_outline_color", Color(0.15, 0.0, 0.0))
 	_lock_turns.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lock_turns.z_index = 111
+	_lock_turns.z_index = 91
 	slot_root.add_child(_lock_turns)
 
 	_badges = HBoxContainer.new()
@@ -230,8 +247,9 @@ func _ensure_status_nodes() -> void:
 	_badges.add_theme_constant_override("separation", 6)
 	_badges.offset_left = -104.0
 	_badges.offset_right = 104.0
-	_badges.offset_top = 128.0 - 13.0
-	_badges.offset_bottom = 128.0 + 13.0
+	# Under the chip port strip: slot, then its ports, then its statuses.
+	_badges.offset_top = 128.0 + _PORT_STRIP_GAP + _PORT_STRIP_H + 3.0
+	_badges.offset_bottom = _badges.offset_top + _BADGE_ROW_H
 	_badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_badges.z_index = 112
 	slot_root.add_child(_badges)
@@ -242,13 +260,15 @@ func _make_status_fx(mode: int) -> ColorRect:
 	var mat := ShaderMaterial.new()
 	mat.shader = _STATUS_SHADER
 	mat.set_shader_parameter("mode", mode)
-	mat.set_shader_parameter("rect_size", _SLOT_SIZE)
+	# The effect wraps the slot AND its chip port strip, so it frames them from outside.
+	var fx_rect := _SLOT_SIZE + Vector2(0.0, _PORT_STRIP_GAP + _PORT_STRIP_H)
+	mat.set_shader_parameter("rect_size", fx_rect)
 	mat.set_shader_parameter("margin", _FX_MARGIN)
 	fx.material = mat
 	fx.position = -_SLOT_SIZE / 2.0 - Vector2(_FX_MARGIN, _FX_MARGIN)
-	fx.size = _SLOT_SIZE + Vector2(_FX_MARGIN, _FX_MARGIN) * 2.0
+	fx.size = fx_rect + Vector2(_FX_MARGIN, _FX_MARGIN) * 2.0
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fx.z_index = 110   # Above a card placed in the slot (cards use z_index 100).
+	fx.z_index = 90   # Under a card placed in the slot (cards use z_index 100): the card lies on top of the slot.
 	fx.visible = false
 	slot_root.add_child(fx)
 	return fx
@@ -463,8 +483,9 @@ func get_command_card() -> Card:
 
 # ── Chip Port UI ──────────────────────────────────────────────────────────────
 
-const _PORT_STRIP_H: float = 22.0   # height of the port strip above the slot
-const _PORT_STRIP_GAP: float = 2.0  # gap between strip bottom and slot top
+const _PORT_STRIP_H: float = 22.0   # height of the port strip below the slot
+const _PORT_STRIP_GAP: float = 0.0  # the strip is attached to the slot's bottom edge (chips sit in its ports)
+const _BADGE_ROW_H: float = 26.0    # status badges (burn, power, rewire, lock…) go under the strip
 
 func _build_chip_ports_ui() -> void:
 	# Compute slot-type-matched header color
@@ -483,10 +504,11 @@ func _build_chip_ports_ui() -> void:
 		1.0
 	)
 
-	# Slot top edge in SlotRoot local space is y = -128.
-	# Place the strip ABOVE that edge, so it never overlaps the card area.
-	var strip_bottom: float = -128.0 - _PORT_STRIP_GAP
-	var strip_top: float    = strip_bottom - _PORT_STRIP_H
+	# Slot bottom edge in SlotRoot local space is y = 128.
+	# The strip goes BELOW that edge: above it, the card's type capsule (CardTypeTab)
+	# sticks out, and a row of several ports would collide with it.
+	var strip_top: float    = 128.0 + _PORT_STRIP_GAP
+	var strip_bottom: float = strip_top + _PORT_STRIP_H
 
 	_chip_ports_header = Panel.new()
 	_chip_ports_header.offset_left   = -70.0
@@ -497,12 +519,13 @@ func _build_chip_ports_ui() -> void:
 	_chip_ports_header_style.bg_color = header_color
 	_chip_ports_header_style.set_border_width_all(1)
 	_chip_ports_header_style.border_color = Color(main_color, 0.45)
-	_chip_ports_header_style.corner_radius_top_left = 8
-	_chip_ports_header_style.corner_radius_top_right = 8
+	_chip_ports_header_style.corner_radius_bottom_left = 8
+	_chip_ports_header_style.corner_radius_bottom_right = 8
+
 	_chip_ports_header_style.anti_aliasing = true
 	_chip_ports_header.add_theme_stylebox_override("panel", _chip_ports_header_style)
 	_chip_ports_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_chip_ports_header.z_index = 5
+	_chip_ports_header.z_index = 92   # Above the slot effects (z 90), so plugged chips stay visible.
 	slot_root.add_child(_chip_ports_header)
 
 	# Row holding the port icons, centered inside the strip
@@ -514,7 +537,7 @@ func _build_chip_ports_ui() -> void:
 	_chip_ports_row.offset_bottom = strip_bottom
 	_chip_ports_row.add_theme_constant_override("separation", 4)
 	_chip_ports_row.mouse_filter = Control.MOUSE_FILTER_PASS
-	_chip_ports_row.z_index = 6
+	_chip_ports_row.z_index = 93
 	slot_root.add_child(_chip_ports_row)
 
 	_rebuild_port_visuals()
@@ -644,11 +667,10 @@ func _on_chip_port_hovered() -> void:
 	_chip_tooltip_desc.text = Keywords.apply_to_text(equipped_chip.description)
 	_build_slot_keyword_boxes(equipped_chip.description)
 	_chip_tooltip.reset_size()
-	# Position above the port strip (strip top = -128 - gap - strip_h)
-	var strip_top: float = -128.0 - _PORT_STRIP_GAP - _PORT_STRIP_H
+	# Position below the port strip and the status badges.
+	var below: float = 128.0 + _PORT_STRIP_GAP + _PORT_STRIP_H + 3.0 + _BADGE_ROW_H
 	var half_w: float = max(_chip_tooltip.get_minimum_size().x, 160.0) * 0.5
-	var tooltip_h: float = _chip_tooltip.get_minimum_size().y
-	_chip_tooltip.position = Vector2(-half_w, strip_top - tooltip_h - 4.0)
+	_chip_tooltip.position = Vector2(-half_w, below + 2.0)
 	_chip_tooltip.visible = true
 
 

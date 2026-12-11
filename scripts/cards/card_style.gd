@@ -3,7 +3,7 @@ class_name CardStyle
 
 # One place for how a card looks, so the card, the deck viewer and anything else agree:
 #   - body part (card_type)    → colour of the illustration only
-#   - kind     (card_subtype)  → symbol badge under the name (CardTypeBadge)
+#   - kind     (card_subtype)  → symbol in the capsule over the top edge (CardTypeTab)
 #   - rarity                   → colours of the card itself: frame, boxes, art backdrop
 
 

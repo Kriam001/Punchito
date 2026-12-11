@@ -64,14 +64,14 @@ func _build_ui() -> void:
 	# Margin so the hover pop-out and the plugged chips (left of the card) aren't clipped.
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_top", 10 + int(CardTypeTab.HEIGHT * CARD_SCALE))   # Type capsule.
 	margin.add_theme_constant_override("margin_bottom", 10)
 	scroll.add_child(margin)
 
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", GAP)
-	grid.add_theme_constant_override("v_separation", GAP)
+	grid.add_theme_constant_override("v_separation", GAP + int(CardTypeTab.HEIGHT * CARD_SCALE))
 	margin.add_child(grid)
 
 	var any_valid := false

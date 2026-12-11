@@ -72,7 +72,8 @@ func _build_ui() -> void:
 		card.scene_path = scene_path
 
 		var cell := Control.new()
-		cell.custom_minimum_size = Vector2(CARD_W, CARD_H)
+		var tab_h := CardTypeTab.HEIGHT * 0.75   # Room above the card for its type capsule.
+		cell.custom_minimum_size = Vector2(CARD_W, CARD_H + tab_h)
 		grid.add_child(cell)
 
 		# Scale the card to fit the cell.
@@ -81,7 +82,7 @@ func _build_ui() -> void:
 		card.scale = Vector2(scale_factor, scale_factor)
 		card.position = Vector2(
 			(CARD_W - card_native_size.x * scale_factor) / 2.0,
-			(CARD_H - card_native_size.y * scale_factor) / 2.0
+			(CARD_H - card_native_size.y * scale_factor) / 2.0 + tab_h
 		)
 		cell.add_child(card)
 		# Disable interaction after the card has entered the tree (@onready nodes are now set).
