@@ -5,8 +5,9 @@ var shield_animation: ShieldAnimation = ShieldAnimation.new()
 
 func _init():
 	card_name = "Iron guard"
-	effect_text = "Grants 6 shield.\nBuffer."
+	effect_text = "Grants {shield} shield.\nBuffer."
 	bonus_slot_effect = "Slot bonus: +2 shield."
+	slot_bonus_values = {"shield": 2}
 	shield = 6
 	is_buffered = true
 	card_type = Types.CardSlotType.ARM
@@ -14,7 +15,4 @@ func _init():
 	rarity = Card.Rarity.UNCOMMON
 
 func card_special_effect(_player: Player, _enemy: Enemy):
-	var amount: int = shield
-	if has_bonus():
-		amount += 2
-	await shield_animation.play(_player, amount)
+	await shield_animation.play(_player, get_value("shield"))

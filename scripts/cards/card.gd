@@ -144,9 +144,8 @@ func _process(_delta: float) -> void:
 		return
 	if is_dragging:
 		global_position = get_global_mouse_position() - drag_offset
-	# Live numbers: redraw the text when Strength, Momentum, Weakened… change them.
-	if _shown_hits_bonus != NO_HITS_KEY and is_node_ready() \
-			and _get_hits_display_key() != _shown_hits_bonus:
+	# Live values: redraw when a slot bonus, Strength, Exposed, the sequence… change them.
+	if is_node_ready() and _live_key != "" and _get_live_key() != _live_key:
 		update_card_display()
 
 
@@ -168,77 +167,207 @@ func get_strength_bonus(p: Player) -> int:
 	return bonus
 
 
-# ── Live numbers in the card text ────────────────────────────────────────────
-# Attack cards write their hits as a placeholder instead of a fixed number:
-#   {hits}      → damage + get_strength_bonus(player)
-#   {hits:11}   → 11 + get_strength_bonus(player) (another base, e.g. Haymaker's Finisher)
-# The number shown also goes through player.modify_attack_damage (Weakened).
-# It is painted green if it ends up higher than the base and red if lower, so the
-# player sees the character passive, Strength, Momentum and Weakened on the card.
-# Only the base hits use it: "+2 punches" bonuses are written as plain numbers.
-# Out of combat (shop, rewards, deck) there is no Player: only the passive counts.
-const NO_HITS_KEY := "-"
+# ── Card values: one calculation for the text and for the execution ─────────
+# Every number of a card (hits, shield, Strength, turns…) is a "value". The card's
+# text writes it as a placeholder, and card_special_effect asks get_value() for it,
+# so what the card says and what it does are always the same number.
+#   {hits}       → get_value("hits")        (base: damage)
+#   {shield}     → get_value("shield")      (base: shield)
+#   {name}       → get_value("name")        (base: base_values["name"])
+#   {hits:11}    → get_value("hits", 11)    (another base: Haymaker's Finisher…)
+# Names are lowercase; {ARM}, {LEG}… are part icons (PartIcons), not values.
+#
+# get_value adds, in this order:
+#   1. the base;
+#   2. flat extras: the card's extras that are active (slot bonus, Chain, Opener,
+#      Finisher, Node, Riposte…), the slot chip (Offensive Chip) and, for hits,
+#      the character passive, Strength and Momentum (get_strength_bonus);
+#   3. percentages, for hits only and only with the card in a slot: Weakened
+#      (rounded down), Exposed (rounded up)… through player.modify_attack_damage.
+# One value is for ONE execution: a powered slot or Empowered repeat it.
+#
+# Extras: slot_bonus_values = {"hits": 2} covers the usual "Slot bonus: +2 …".
+# Other conditions go in get_condition_extras(), made with extra(): for example
+#   extra("hits", 3, chained_after(Types.CardSlotType.ARM), "Chain")
+# The last argument is the effect text line it belongs to (the line that starts
+# with it): that line lights up while the extra is active. The slot bonus lights
+# the Slot bonus box. An extra with amount 0 only lights its line ("instead"
+# effects change the base in get_base() and light their line this way).
+# The sequence context (opener, finisher, previous card…) comes from the cards
+# now in the slots, so it is the same while placing cards and while executing.
+const LINE_SLOT := "slot"
 const HITS_UP_COLOR := "#7dff8a"
 const HITS_DOWN_COLOR := "#ff6b6b"
+const LIT_LINE_COLOR := "#ffe27a"
+const LIT_BONUS_COLOR := Color(1.0, 0.89, 0.48)
 # Chip icon shown before each card chip's text, tinted with the chip's colour.
 const CHIP_ICON_PATH := "res://sprites/ui/card_chip_icon.png"
 const CHIP_ICON_SIZE := 13
-var _shown_hits_bonus: String = NO_HITS_KEY
-var _hits_regex: RegEx = null
+var base_values: Dictionary = {}
+var slot_bonus_values: Dictionary = {}
+var _live_key: String = ""
+var _value_regex: RegEx = null
 
 
 func _get_player_for_display() -> Player:
 	return player if player != null and is_instance_valid(player) else null
 
 
-# The hits shown for a base number (placeholder value).
+# Base of a value before any extra. Override for "instead" effects (Haymaker).
+func get_base(stat: String) -> int:
+	match stat:
+		"hits":
+			return damage
+		"shield":
+			return shield
+	return int(base_values.get(stat, 0))
+
+
+# One flat extra of the card (see the comment above).
+func extra(stat: String, amount: int, active: bool, line: String) -> Dictionary:
+	return {"stat": stat, "amount": amount, "active": active, "line": line}
+
+
+# Conditional extras of the card besides the slot bonus. Override in the card.
+func get_condition_extras() -> Array:
+	return []
+
+
+func get_extras() -> Array:
+	var out: Array = []
+	var bonus := has_bonus()
+	for stat in slot_bonus_values:
+		out.append(extra(stat, slot_bonus_values[stat], bonus, LINE_SLOT))
+	out.append_array(get_condition_extras())
+	return out
+
+
+# The final number of a value for one execution (see the comment above).
+func get_value(stat: String, base_override: int = -1) -> int:
+	var v: int = base_override if base_override >= 0 else get_base(stat)
+	for e in get_extras():
+		if e.active and e.stat == stat:
+			v += e.amount
+	if current_slot != null and is_instance_valid(current_slot) and current_slot.equipped_chip:
+		v += current_slot.equipped_chip.get_card_value_bonus(self, stat)
+	if stat == "hits":
+		var p := _get_player_for_display()
+		v = maxi(0, v + get_strength_bonus(p))
+		# Percentages (Weakened, Exposed…) act on the final number, which is only
+		# known once the card is in a slot (slot bonus, chip, conditions): in the
+		# hand the card shows the base and the general flat extras only.
+		if p != null and current_slot != null:
+			v = p.modify_attack_damage(v)
+	return maxi(0, v)
+
+
+# Kept for older callers: the hits shown for a base number.
 func get_display_hits(base: int) -> int:
-	var p := _get_player_for_display()
-	var hits: int = base + get_strength_bonus(p)
-	if p != null:
-		hits = p.modify_attack_damage(hits)
-	return maxi(0, hits)
+	return get_value("hits", base)
 
 
-# Changes whenever the live numbers would change (NO_HITS_KEY if the text has none).
-func _get_hits_display_key() -> String:
-	if not effect_text.contains("{hits"):
-		return NO_HITS_KEY
-	var p := _get_player_for_display()
-	var weak_key: int = p.modify_attack_damage(100) if p != null else 100
-	# damage is in the key too: chips like Offensive Chip raise it for one execution
-	# and lower it again, and the text must follow both changes.
-	return "%d|%d|%d" % [damage, get_strength_bonus(p), weak_key]
+# ── Sequence context (the cards now in the slots, left to right) ──
+
+func _sequence_index() -> int:
+	if current_slot == null:
+		return -1
+	return get_sequence_cards().find(self)
 
 
-# effect_text with its placeholders replaced. colored: BBCode colours for changed numbers.
-func _fill_hits(text: String, colored: bool) -> String:
-	if not text.contains("{hits"):
+func in_opener() -> bool:
+	return _sequence_index() == 0
+
+
+func in_finisher() -> bool:
+	var i := _sequence_index()
+	return i >= 0 and i == count_sequence_cards() - 1
+
+
+func in_node() -> bool:
+	var i := _sequence_index()
+	return i > 0 and i < count_sequence_cards() - 1
+
+
+# The card right before this one in the sequence (Chain), or null.
+func previous_in_sequence() -> Card:
+	var i := _sequence_index()
+	return get_sequence_cards()[i - 1] if i > 0 else null
+
+
+func chained_after(t: int) -> bool:
+	var prev := previous_in_sequence()
+	return prev != null and prev.card_type == t
+
+
+# ── Text with live values ──
+
+# Changes whenever something shown on the card would change.
+func _get_live_key() -> String:
+	if not is_inside_tree():
+		return ""
+	var parts: Array = [has_bonus()]
+	for e in get_extras():
+		parts.append(e.active)
+	if effect_text.contains("{"):
+		if _value_regex == null:
+			_value_regex = RegEx.new()
+			_value_regex.compile("\\{([a-z_]+)(?::(\\d+))?\\}")
+		for m in _value_regex.search_all(effect_text):
+			parts.append(get_value(m.get_string(1), -1 if m.get_string(2).is_empty() else int(m.get_string(2))))
+	return str(parts)
+
+
+# text with its value placeholders replaced. colored: green / red when the number
+# differs from the printed base.
+func _fill_values(text: String, colored: bool) -> String:
+	if not text.contains("{"):
 		return text
-	if _hits_regex == null:
-		_hits_regex = RegEx.new()
-		_hits_regex.compile("\\{hits(?::(\\d+))?\\}")
+	if _value_regex == null:
+		_value_regex = RegEx.new()
+		_value_regex.compile("\\{([a-z_]+)(?::(\\d+))?\\}")
 	var result := ""
 	var last := 0
-	for m in _hits_regex.search_all(text):
-		var base: int = damage if m.get_string(1).is_empty() else int(m.get_string(1))
-		var shown := get_display_hits(base)
+	for m in _value_regex.search_all(text):
+		var stat := m.get_string(1)
+		var base: int = get_base(stat) if m.get_string(2).is_empty() else int(m.get_string(2))
+		var shown := get_value(stat, -1 if m.get_string(2).is_empty() else base)
 		var num := str(shown)
 		if colored and shown != base:
 			num = "[color=%s]%s[/color]" % [HITS_UP_COLOR if shown > base else HITS_DOWN_COLOR, num]
 		result += text.substr(last, m.get_start() - last) + num
 		last = m.get_end()
-		# "1 times" → "1 time" (e.g. a kick at 2 with Punchito's -1).
-		if shown == 1 and text.substr(last).begins_with(" times"):
-			result += " time"
-			last += 6
+		# "1 times" → "1 time", "1 turns" → "1 turn"…
+		if shown == 1:
+			for word in [" times", " turns", " cards"]:
+				if text.substr(last).begins_with(word):
+					result += word.substr(0, word.length() - 1)
+					last += word.length()
+					break
 	return result + text.substr(last)
+
+
+# Effect text lines that start with an active extra's line light up.
+func _lit_lines() -> Array:
+	var out: Array = []
+	for e in get_extras():
+		if e.active and e.line != LINE_SLOT:
+			out.append(e.line)
+	return out
 
 
 # The card's own text plus one line per card chip, as BBCode for a RichTextLabel:
 # keywords coloured, live numbers coloured and a chip icon before each chip's text.
 func get_effect_bbcode() -> String:
-	var t := _fill_hits(Keywords.apply_to_text(effect_text), true)
+	var lit := _lit_lines()
+	var lines: Array = []
+	for raw in effect_text.split("\n"):
+		var line := _fill_values(Keywords.apply_to_text(raw), true)
+		for tag in lit:
+			if raw.begins_with(tag):
+				line = "[color=%s]%s[/color]" % [LIT_LINE_COLOR, line]
+				break
+		lines.append(line)
+	var t := "\n".join(lines)
 	for chip in card_chips:
 		if chip == null or chip.card_text.is_empty():
 			continue
@@ -250,7 +379,7 @@ func get_effect_bbcode() -> String:
 
 # Same text without BBCode (for finding keywords, tooltips…).
 func get_effect_plain_text() -> String:
-	var t := _fill_hits(effect_text, false)
+	var t := _fill_values(effect_text, false)
 	for chip in card_chips:
 		if chip != null and not chip.card_text.is_empty():
 			t += "\n" + chip.card_text
@@ -360,7 +489,7 @@ func has_bonus() -> bool:
 func update_card_display():
 	name_label.text = card_name
 	adjust_font_for_label(name_label, card_name_box.size.x, card_name_box.size.y, UIConfig.CARD_NAME_MAX_FONT_SIZE)
-	_shown_hits_bonus = _get_hits_display_key()
+	_live_key = _get_live_key()
 	effect_label.text = "[center]" + get_effect_bbcode() + "[/center]"
 	effect_label.add_theme_font_size_override("normal_font_size", UIConfig.CARD_EFFECT_FONT_SIZE)
 	effect_label.meta_underlined = false
@@ -379,8 +508,10 @@ func update_card_display():
 		card_art_box.color = pal.panel
 	if card_effect_box:
 		card_effect_box.color = pal.panel
+	# The Slot bonus box lights up while the bonus is active.
+	var bonus_on := has_bonus() and not bonus_slot_effect.is_empty()
 	if card_slot_bonus_box:
-		card_slot_bonus_box.color = pal.panel
+		card_slot_bonus_box.color = pal.panel.lerp(LIT_BONUS_COLOR, 0.28) if bonus_on else pal.panel
 
 
 	_frame_base_border = pal.accent
@@ -403,7 +534,7 @@ func update_card_display():
 	name_label.modulate = Color(1, 1, 1, 1)
 	name_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	effect_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
-	card_slot_bonus_label.add_theme_color_override("default_color", Color(1, 1, 1, 1))
+	card_slot_bonus_label.add_theme_color_override("default_color", LIT_BONUS_COLOR if bonus_on else Color(1, 1, 1, 1))
 	
 	
 func _center_effect_label_vertically() -> void:

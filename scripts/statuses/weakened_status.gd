@@ -3,8 +3,8 @@ class_name WeakenedStatus
 
 # Weakened: the holder's attacks deal 25 % less, rounded down, for `duration` turns
 # (whatever the attack hits for: 10 → 7, 4 → 3).
-# Player: each execution of an attack card lands that many fewer hits (the
-# animations ask player.modify_attack_damage). Enemy: each attack deals less
+# Player: each execution of an attack card lands that many fewer hits
+# (Card.get_value asks player.modify_attack_damage, so the card text shows it). Enemy: each attack deals less
 # (Enemy.get_attack_damage, also shown in the intention).
 # It has no X: applying it again only keeps the longest duration.
 #   WeakenedStatus.new(2)  → 2 turns of the holder.

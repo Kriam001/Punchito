@@ -12,6 +12,12 @@ var blocks_debuffs: bool = false
 # Extra times a card executed in this slot triggers (multiplies with Empowered).
 var extra_executions: int = 0
 
+# Flat amount this chip adds to a value of the card placed in its slot
+# (Card.get_value: "hits", "shield"…). It shows on the card text while the card
+# sits in the slot, and it is what the card uses when it executes.
+func get_card_value_bonus(_card: Card, _stat: String) -> int:
+	return 0
+
 # Called when this chip is plugged into a slot.
 func on_slot_equipped(_slot: Slot) -> void:
 	pass

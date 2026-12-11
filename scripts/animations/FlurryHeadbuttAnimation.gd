@@ -13,7 +13,7 @@ class_name FlurryHeadbuttAnimation
 
 func play(player: Player, enemy: Enemy, params: Dictionary) -> void:
 	var damage: int = params.get("damage", 1)
-	damage = player.modify_attack_damage(damage)   # Weakened & co.
+	# The card already applied Weakened, Exposed… (Card.get_value): no change here.
 	var attack_distance: float = params.get("attack_distance", AnimationConfig.PUNCH_ATTACK_DISTANCE + 20.0)
 	var attack_speed: float = params.get("attack_speed", AnimationConfig.ATTACK_SPEED)
 	var hit_duration: float = params.get("hit_duration", AnimationConfig.HIT_DURATION)
