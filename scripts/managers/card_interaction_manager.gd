@@ -121,6 +121,12 @@ func _update_crossed_slots(card: Card) -> void:
 		slot.set_crossed(card.is_unplayable or slot.is_disabled() or short_circuit_blocked)
 
 
+# Global position that centres a card in a slot. Works in the slot's own space,
+# so it stays right when the command zone is scaled.
+func _card_pos_in_slot(slot: Slot, card_size: Vector2) -> Vector2:
+	return slot.to_global(slot.get_slot_size() / 2.0 - card_size / 2.0)
+
+
 func _clear_crossed_slots() -> void:
 	for slot in command_zone.get_slots_in_command_zone():
 		slot.set_crossed(false)
@@ -155,8 +161,8 @@ func _on_card_drag_ended(card: Card) -> void:
 			if card.current_slot != null:
 				# Slot → occupied Slot: swap both cards with animation
 				var source_slot: Slot = card.current_slot
-				var target_for_card: Vector2 = slot.global_position + (slot.get_slot_size() / 2.0) - (card_size / 2.0)
-				var target_for_displaced: Vector2 = source_slot.global_position + (source_slot.get_slot_size() / 2.0) - (card_size / 2.0)
+				var target_for_card: Vector2 = _card_pos_in_slot(slot, card_size)
+				var target_for_displaced: Vector2 = _card_pos_in_slot(source_slot, card_size)
 
 				card.reparent(slot)
 				card.z_index = 100
@@ -181,7 +187,7 @@ func _on_card_drag_ended(card: Card) -> void:
 				var pre_idx: int = hand_zone._pre_drag_child_index
 
 				card.reparent(slot)
-				card.global_position = slot.global_position + (slot.get_slot_size() / 2.0) - (card_size / 2.0)
+				card.global_position = _card_pos_in_slot(slot, card_size)
 				card.z_index = 100
 				card.current_slot = slot
 				slot.command_card = card
@@ -194,12 +200,12 @@ func _on_card_drag_ended(card: Card) -> void:
 				displaced_card.current_slot = null
 				# Place displaced card at the slot's position in hand_zone local space so
 				# update_hand_positions(0.2) below animates it flying from slot to hand
-				displaced_card.position = hand_zone.to_local(slot.global_position + slot.get_slot_size() / 2.0) - card_size / 2.0
+				displaced_card.position = hand_zone.to_local(slot.to_global(slot.get_slot_size() / 2.0)) - card_size / 2.0
 
 		else:
 			# Empty slot: place card normally
 			card.reparent(slot)
-			card.global_position = slot.global_position + (slot.get_slot_size() / 2.0) - (card_size / 2.0)
+			card.global_position = _card_pos_in_slot(slot, card_size)
 			card.z_index = 100
 			card.current_slot = slot
 			slot.command_card = card

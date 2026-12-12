@@ -441,7 +441,7 @@ func _remove_slot(slot: Slot) -> void:
 	var card := slot.get_command_card()
 	if card:
 		var hand: HandZone = combat_ui.get_node("HandZone")
-		var from := card.global_position + card.get_card_size() / 2.0
+		var from := card.global_position + card.get_card_screen_size() / 2.0
 		slot.command_card = null
 		card.current_slot = null
 		card.get_parent().remove_child(card)

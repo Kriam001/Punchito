@@ -40,9 +40,9 @@ texture = ExtResource("2_g2els")
 
 [node name="PlayerHealthBar" type="ProgressBar" parent="."]
 offset_left = -72.0
-offset_top = -88.0
+offset_top = 68.0
 offset_right = 72.0
-offset_bottom = -72.0
+offset_bottom = 84.0
 show_percentage = false
 metadata/_edit_group_ = true
 
@@ -52,23 +52,6 @@ offset_right = 144.0
 offset_bottom = 16.0
 theme_override_font_sizes/font_size = 8
 text = "30/30"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="PlayerShieldBar" type="ProgressBar" parent="."]
-offset_left = -72.0
-offset_top = -104.0
-offset_right = 72.0
-offset_bottom = -88.0
-show_percentage = false
-metadata/_edit_group_ = true
-
-[node name="PlayerShieldLabel" type="Label" parent="PlayerShieldBar"]
-layout_mode = 0
-offset_right = 144.0
-offset_bottom = 16.0
-theme_override_font_sizes/font_size = 8
-text = "0/30"
 horizontal_alignment = 1
 vertical_alignment = 1
 

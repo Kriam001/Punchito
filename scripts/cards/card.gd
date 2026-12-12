@@ -183,7 +183,7 @@ func get_strength_bonus(p: Player) -> int:
 #   {hits}       → get_value("hits")        (base: damage)
 #   {shield}     → get_value("shield")      (base: shield)
 #   {name}       → get_value("name")        (base: base_values["name"])
-#   {hits:11}    → get_value("hits", 11)    (another base: Haymaker's Finisher…)
+#   {momentum:3} → get_value("momentum", 3) (another base: Springboard's Opener…)
 # Names are lowercase; {ARM}, {LEG}… are part icons (PartIcons), not values.
 #
 # get_value adds, in this order:
@@ -227,14 +227,14 @@ var _line_states_ready := false
 var _shown_numbers: Dictionary = {}   # number position in the text → value shown
 var _pulses: Dictionary = {}          # "line:<tag>" / "num:<i>" → start (ms)
 var _pulse_end_ms: int = 0
-static var _last_bonus_sfx_ms: int = -1000
+static var _last_bonus_sfx_ms: Dictionary = {}   # sound → last time (ms)
 
 
 func _get_player_for_display() -> Player:
 	return player if player != null and is_instance_valid(player) else null
 
 
-# Base of a value before any extra. Override for "instead" effects (Haymaker).
+# Base of a value before any extra. Override for "instead" effects (Springboard).
 func get_base(stat: String) -> int:
 	match stat:
 		"hits":
@@ -411,12 +411,20 @@ func _update_line_states() -> void:
 				turned_off = true
 	_line_states = states
 	_line_states_ready = true
-	if (turned_on or turned_off) and is_inside_tree() and is_visible_in_tree():
-		# One sound at a time when several cards change together.
-		var now := Time.get_ticks_msec()
-		if now - _last_bonus_sfx_ms > 90:
-			_last_bonus_sfx_ms = now
-			AudioManager.play_sfx("bonus_on" if turned_on else "bonus_off")
+	if is_inside_tree() and is_visible_in_tree():
+		# When several cards change together: one "on" and one "off" at most
+		# (two equal sounds play once; the two different ones play together).
+		if turned_on:
+			_play_bonus_sfx("bonus_on")
+		if turned_off:
+			_play_bonus_sfx("bonus_off")
+
+
+static func _play_bonus_sfx(sound: String) -> void:
+	var now := Time.get_ticks_msec()
+	if now - int(_last_bonus_sfx_ms.get(sound, -1000)) > 90:
+		_last_bonus_sfx_ms[sound] = now
+		AudioManager.play_sfx(sound)
 
 
 func _start_pulse(key: String) -> void:
@@ -812,6 +820,12 @@ func adjust_font_for_label(label: Label, max_width: float, max_height: float, ma
 
 func get_card_position() -> Vector2:
 	return card_background.global_position
+
+
+# Size on screen: the hand and the command zone are drawn smaller (scale 0.8 in
+# combat_ui.tscn), so anything mixed with global positions must use this one.
+func get_card_screen_size() -> Vector2:
+	return get_card_size() * get_global_transform().get_scale().abs()
 	
 	
 # ── Card frame visuals ────────────────────────────────────────────────────────
@@ -931,7 +945,7 @@ func show_card_in_hand() -> void:
 	# the shown and rest positions).
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var card_bg_offset: Vector2 = card_background.global_position - global_position
-	var base_card_bg_bottom: float = initial_position_before_showing_card.y + card_bg_offset.y + get_card_size().y
+	var base_card_bg_bottom: float = initial_position_before_showing_card.y + card_bg_offset.y + get_card_screen_size().y
 	var overflow_bottom: float = base_card_bg_bottom - viewport_rect.end.y
 	var target_final_pos = initial_position_before_showing_card - Vector2(0, overflow_bottom * 1.1)
 	tween.tween_property(self , "global_position", target_final_pos, AnimationConfig.t(0.2))
@@ -989,7 +1003,7 @@ func start_drag(_mouse_pos: Vector2) -> void:
 	global_position = initial_position_before_showing_card
 	is_dragging = true
 	#drag_offset = mouse_pos - global_position
-	drag_offset = get_card_size() / 2
+	drag_offset = get_card_screen_size() / 2
 	z_index = 999
 	card_drag_started.emit(self )
 	

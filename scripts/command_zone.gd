@@ -104,7 +104,7 @@ func discard_command_cards() -> void:
 	for slot in slots:
 		var command_card = slot.get_command_card()
 		if command_card:
-			var from_center: Vector2 = command_card.global_position + command_card.get_card_size() / 2.0
+			var from_center: Vector2 = command_card.global_position + command_card.get_card_screen_size() / 2.0
 			slot.command_card = null
 			command_card.current_slot = null
 			if command_card.purge or command_card.combat_purge:

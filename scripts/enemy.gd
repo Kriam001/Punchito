@@ -22,7 +22,12 @@ var strength: int:
 # Statuses (buffs/debuffs). Same API as Player: add_status, remove_status,
 # has_status, get_status, get_status_stacks… (see scripts/statuses/status.gd).
 var statuses: StatusList = StatusList.new()
-var status_container: VBoxContainer
+var status_container: VBoxContainer   # the hovered status's panel (to the right)
+var status_icons: HBoxContainer       # one icon per status, under the health bar
+# Health bar, shield, statuses, name, intention and weakness stay still:
+# animations move only the body (sprite and shadow).
+var hud: Node2D
+var shield_badge: ShieldBadge
 # True while every hit of the current card execution is being evaded.
 var _evading_this_card: bool = false
 var pending_death: bool = false
@@ -70,8 +75,6 @@ var combo_tween: Tween
 
 @onready var enemy_health_bar: ProgressBar = $EnemyProgressBar
 @onready var enemy_health_label: Label = $EnemyProgressBar/EnemyHealthLabel
-@onready var enemy_shield_bar: ProgressBar = $EnemyShieldBar
-@onready var enemy_shield_label: Label = $EnemyShieldBar/EnemyShieldLabel
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 @onready var player: Player
 @onready var enemy_sprite: Sprite2D = $EnemySprite
@@ -79,6 +82,7 @@ const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
 func _ready() -> void:
 	enemy_original_position = global_position
+	_build_hud()
 	player = get_parent().get_node("Player")
 	weakness_combo_triggered.connect(_on_weakness_combo_triggered_chips)
 	set_enemy_initial_health()
@@ -87,6 +91,23 @@ func _ready() -> void:
 	_update_intention_display()
 	_build_weakness_badges()
 	_build_status_container()
+
+
+# Everything that is not the body goes in a top-level Hud at the enemy's fixed
+# place, so attacks, hits and buffs move only the sprite (and its shadow).
+# Above: weakness and stagger, intention, name. Below the feet: the health bar
+# with the shield stuck to its right, then the statuses.
+func _build_hud() -> void:
+	hud = Node2D.new()
+	hud.name = "Hud"
+	hud.top_level = true
+	add_child(hud)
+	hud.global_position = enemy_original_position
+	for n in [_weakness_bg, _weakness_label, _intention_bg, _intention_label, _name_label, combo_label, enemy_health_bar]:
+		n.reparent(hud, false)
+	shield_badge = ShieldBadge.new()
+	enemy_health_bar.add_child(shield_badge)
+	shield_badge.position = Vector2(enemy_health_bar.size.x - 3.0, (enemy_health_bar.size.y - ShieldBadge.SIZE.y) / 2.0)
 
 
 # ── Pattern helpers ───────────────────────────────────────────────────────────
@@ -133,7 +154,7 @@ func _build_weakness_badges() -> void:
 		badge.offset_bottom = badge.offset_top + WEAKNESS_ICON_SIZE
 		badge.modulate = _weakness_badge_color(slot_type, false)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(badge)
+		hud.add_child(badge)
 		_weakness_display_nodes.append(badge)
 		_combo_badge_labels.append(badge)
 		x_offset += WEAKNESS_ICON_SIZE + 8.0
@@ -145,7 +166,7 @@ func _build_weakness_badges() -> void:
 	_stagger_bar.offset_bottom = _weakness_bg.offset_bottom - 4.0
 	_stagger_bar.offset_top = _stagger_bar.offset_bottom - 6.0
 	_stagger_bar.step = stagger_per_combo / float(STAGGER_MAX)
-	add_child(_stagger_bar)
+	hud.add_child(_stagger_bar)
 	_weakness_display_nodes.append(_stagger_bar)
 
 
@@ -251,10 +272,10 @@ func _update_intention_display() -> void:
 # ── Shield display ────────────────────────────────────────────────────────────
 
 func _update_shield_display() -> void:
-	if not enemy_shield_bar:
+	if not shield_badge:
 		return
-	enemy_shield_bar.value = enemy_shield
-	UI_HELPER.update_bar_label(enemy_shield_label, enemy_shield, enemy_initial_hp, true)
+	shield_badge.set_amount(enemy_shield)
+	UI_HELPER.set_bar_shielded(enemy_health_bar, enemy_shield > 0)
 
 
 # ── Combat actions ────────────────────────────────────────────────────────────
@@ -417,7 +438,7 @@ func modify_incoming_attack_damage(amount: int) -> int:
 
 
 func refresh_statuses() -> void:
-	statuses.render(status_container)
+	statuses.render(status_container, status_icons)
 	# Momentum changes the attack shown in the intention.
 	_update_intention_display()
 
@@ -426,11 +447,17 @@ func refresh_statuses() -> void:
 func _build_status_container() -> void:
 	status_container = VBoxContainer.new()
 	status_container.name = "StatusContainer"
-	status_container.top_level = true
 	status_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status_container.add_theme_constant_override("separation", 3)
-	add_child(status_container)
-	status_container.global_position = enemy_original_position + Vector2(100, -104)
+	hud.add_child(status_container)
+	status_container.position = Vector2(100, -104)
+	# Status icons: under the health bar, left to right (StatusIcon).
+	status_icons = HBoxContainer.new()
+	status_icons.name = "StatusIcons"
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_icons.add_theme_constant_override("separation", 4)
+	hud.add_child(status_icons)
+	status_icons.position = Vector2(enemy_health_bar.position.x, enemy_health_bar.position.y + enemy_health_bar.size.y + 6.0)
 
 
 # Shield from a status or effect, with its visual (Plating…).
@@ -490,18 +517,13 @@ func set_enemy_initial_health():
 	enemy_health_bar.max_value = enemy_initial_hp
 	enemy_health_bar.value = enemy_current_hp
 	UI_HELPER.update_bar_label(enemy_health_label, enemy_current_hp, enemy_initial_hp)
-	UI_HELPER.style_bar(enemy_health_bar, Color(0.85, 0.18, 0.25))
+	UI_HELPER.style_bar(enemy_health_bar, UIHelper.HP_COLOR)
 	UI_HELPER.style_bar_label(enemy_health_label)
 
 
 func set_enemy_initial_shield() -> void:
 	enemy_shield = 0
-	enemy_shield_bar.max_value = enemy_initial_hp
-	enemy_shield_bar.value = 0
-	UI_HELPER.update_bar_label(enemy_shield_label, 0, enemy_initial_hp, true)
-
-	UI_HELPER.style_bar(enemy_shield_bar, Color(0.25, 0.65, 1.0), true)
-	UI_HELPER.style_bar_label(enemy_shield_label)
+	_update_shield_display()
 
 
 func enemy_take_damage(amount: int, shake_speed: float = 0.05) -> void:
@@ -610,22 +632,8 @@ func enemy_die() -> void:
 
 	tween.tween_property(enemy_sprite, "modulate:a", 0.0, duration)
 
-	if enemy_health_bar:
-		tween.tween_property(enemy_health_bar, "modulate:a", 0.0, duration)
-	if enemy_health_label:
-		tween.tween_property(enemy_health_label, "modulate:a", 0.0, duration)
-	if _intention_bg:
-		tween.tween_property(_intention_bg, "modulate:a", 0.0, duration)
-	if _intention_label:
-		tween.tween_property(_intention_label, "modulate:a", 0.0, duration)
-	if _name_label:
-		tween.tween_property(_name_label, "modulate:a", 0.0, duration)
-	if enemy_shield_bar:
-		tween.tween_property(enemy_shield_bar, "modulate:a", 0.0, duration)
-	for node in _weakness_display_nodes:
-		tween.tween_property(node, "modulate:a", 0.0, duration)
-	if status_container:
-		tween.tween_property(status_container, "modulate:a", 0.0, duration)
+	if hud:
+		tween.tween_property(hud, "modulate:a", 0.0, duration)
 
 	tween.tween_property(self, "position:y", 20.0, duration).as_relative()
 

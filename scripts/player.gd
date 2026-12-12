@@ -5,7 +5,6 @@ class_name Player
 var player_initial_hp: int = 30
 var player_current_hp: int
 var player_current_shield: int
-var player_max_shield: int = player_initial_hp
 
 var player_max_hand_cards: int = 10
 var player_max_slots: int = 5
@@ -16,10 +15,12 @@ var player_original_position: Vector2
 var tween: Tween
 
 @onready var player_health_bar: ProgressBar = $PlayerHealthBar
-@onready var player_shield_bar: ProgressBar = $PlayerShieldBar
 @onready var player_health_label: Label = $PlayerHealthBar/PlayerHealthLabel
-@onready var player_shield_label: Label = $PlayerShieldBar/PlayerShieldLabel
-@onready var status_container: VBoxContainer = $StatusContainer
+@onready var status_container: VBoxContainer = $StatusContainer   # the hovered status's panel (to the left)
+var status_icons: HBoxContainer   # one icon per status, under the health bar
+# Health bar, shield and statuses stay still: animations move only the body.
+var hud: Node2D
+var shield_badge: ShieldBadge
 @onready var player_sprite: Sprite2D = $PlayerSprite
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
@@ -47,11 +48,9 @@ signal chips_changed
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	player_original_position = global_position
+	_build_hud()
 	set_player_initial_health()
 	set_player_initial_shield()
-	# Pin the status container to the left of the player's fixed world position.
-	# top_level = true means it won't inherit the player's transform.
-	status_container.global_position = player_original_position + Vector2(-200, -104)
 	for chip_path in GameState.owned_chips:
 		equip_chip(load(chip_path).new())
 	if GameState.permanent_strength > 0:
@@ -63,29 +62,47 @@ func _process(_delta: float) -> void:
 	pass
 
 
+# Everything that is not the body goes in a top-level Hud at the player's fixed
+# place, so attacks, hits and buffs move only the sprite (and its shadow).
+# Below the feet: the health bar with the shield stuck to its right, then the
+# statuses. The hovered status's panel opens to the left.
+func _build_hud() -> void:
+	hud = Node2D.new()
+	hud.name = "Hud"
+	hud.top_level = true
+	add_child(hud)
+	hud.global_position = player_original_position
+	player_health_bar.reparent(hud, false)
+	status_container.top_level = false
+	status_container.reparent(hud, false)
+	status_container.position = Vector2(-200, -104)
+	shield_badge = ShieldBadge.new()
+	player_health_bar.add_child(shield_badge)
+	shield_badge.position = Vector2(player_health_bar.size.x - 3.0, (player_health_bar.size.y - ShieldBadge.SIZE.y) / 2.0)
+	status_icons = HBoxContainer.new()
+	status_icons.name = "StatusIcons"
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_icons.add_theme_constant_override("separation", 4)
+	hud.add_child(status_icons)
+	status_icons.position = Vector2(player_health_bar.position.x, player_health_bar.position.y + player_health_bar.size.y + 6.0)
+
+
 func set_player_initial_health():
 	# Max HP depends on the run's character (characters.gd).
 	player_initial_hp = GameState.get_player_max_hp()
-	player_max_shield = player_initial_hp
 	player_current_hp = GameState.player_hp if GameState.player_hp > 0 else player_initial_hp
 	player_health_bar.max_value = player_initial_hp
 	player_health_bar.value = player_current_hp
 	# Update numeric label (use helper)
 	UI_HELPER.update_bar_label(player_health_label, player_current_hp, player_initial_hp)
 	
-	UI_HELPER.style_bar(player_health_bar, Color(0.85, 0.18, 0.25))
+	UI_HELPER.style_bar(player_health_bar, UIHelper.HP_COLOR)
 	UI_HELPER.style_bar_label(player_health_label)
 	
 	
 func set_player_initial_shield() -> void:
 	player_current_shield = 0 # Comienza sin escudo
-	player_shield_bar.max_value = player_max_shield # Puedes cambiarlo después si quieres límite
-	player_shield_bar.value = player_current_shield
-	# Update numeric label (use helper, hide when zero)
-	UI_HELPER.update_bar_label(player_shield_label, player_current_shield, player_max_shield, true)
-
-	UI_HELPER.style_bar(player_shield_bar, Color(0.25, 0.65, 1.0), true)
-	UI_HELPER.style_bar_label(player_shield_label)
+	update_player_shield_display()
 	
 
 func player_take_damage(amount: int) -> void:
@@ -203,9 +220,7 @@ func remove_chip(chip_name: String) -> void:
 
 
 func player_add_shield(amount: int) -> void:
-	player_current_shield += amount
-	if player_current_shield > player_max_shield:
-		player_current_shield = player_max_shield
+	player_current_shield += amount   # No cap.
 	update_player_shield_display()
 
 
@@ -215,8 +230,8 @@ func update_player_hp_display() -> void:
 	GameState.player_hp = player_current_hp
 
 func update_player_shield_display() -> void:
-	player_shield_bar.value = player_current_shield
-	UI_HELPER.update_bar_label(player_shield_label, player_current_shield, player_max_shield, true)
+	shield_badge.set_amount(player_current_shield)
+	UI_HELPER.set_bar_shielded(player_health_bar, player_current_shield > 0)
 
 
 func player_shake_animation():
@@ -349,7 +364,7 @@ func refresh_statuses() -> void:
 
 
 func _update_status_display() -> void:
-	statuses.render(status_container)
+	statuses.render(status_container, status_icons)
 
 
 func _on_do_player_damage_button_pressed() -> void:

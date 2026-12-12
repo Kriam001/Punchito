@@ -201,14 +201,25 @@ func update_upgrades_display() -> void:
 	for child in _badges.get_children():
 		child.queue_free()
 	if burning:
-		_badges.add_child(_make_badge("flame", "x%d" % burn_amount, _BURN_COLOR))
+		_badges.add_child(_make_badge("flame", "x%d" % burn_amount, _BURN_COLOR,
+			"Burned x%d" % burn_amount,
+			"At the start of your turn, you take %d damage. It clears at the end of the turn if no card was executed here." % burn_amount))
 	if powered:
 		var stacks := upgrades.count(Types.SlotUpgrade.POWERED)
-		_badges.add_child(_make_badge("bolt", "x%d" % stacks if stacks > 1 else "", _POWER_COLOR))
+		_badges.add_child(_make_badge("bolt", "x%d" % stacks if stacks > 1 else "", _POWER_COLOR,
+			"Powered",
+			"The card executed here triggers one more time. Used up when that card runs."))
 	if has_upgrade(Types.SlotUpgrade.REWIRED):
-		_badges.add_child(_make_badge("rewire", "%d" % rewired_turns, _REWIRE_COLOR))
+		_badges.add_child(_make_badge("rewire", "%d" % rewired_turns, _REWIRE_COLOR,
+			"Rewired (%d)" % rewired_turns,
+			"This slot counts as a %s slot for %d more turn%s, so that part gets the slot bonus. Then it goes back to %s." % [
+				PartIcons.token(slot_type), rewired_turns, "" if rewired_turns == 1 else "s",
+				PartIcons.token(original_slot_type) if original_slot_type != Types.CardSlotType.NOTHING else "an empty slot"]))
 	if locked:
-		_badges.add_child(_make_badge("lock", "%d" % disabled_turns if disabled_turns > 0 else "", _LOCK_COLOR))
+		var lock_desc := "No card can be placed here for %d more turn%s." % [disabled_turns, "" if disabled_turns == 1 else "s"] \
+			if disabled_turns > 0 else "No card can be placed here."
+		_badges.add_child(_make_badge("lock", "%d" % disabled_turns if disabled_turns > 0 else "", _LOCK_COLOR,
+			"Disabled (%d)" % disabled_turns if disabled_turns > 0 else "Disabled", lock_desc))
 
 	# The red X is only for "you can't drop a card here" while dragging; the padlock covers Disabled.
 	cross_overlay.visible = is_crossed
@@ -250,7 +261,7 @@ func _ensure_status_nodes() -> void:
 	# Under the chip port strip: slot, then its ports, then its statuses.
 	_badges.offset_top = 128.0 + _PORT_STRIP_GAP + _PORT_STRIP_H + 3.0
 	_badges.offset_bottom = _badges.offset_top + _BADGE_ROW_H
-	_badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badges.mouse_filter = Control.MOUSE_FILTER_PASS   # badges show a tooltip on hover
 	_badges.z_index = 112
 	slot_root.add_child(_badges)
 
@@ -274,9 +285,14 @@ func _make_status_fx(mode: int) -> ColorRect:
 	return fx
 
 
-func _make_badge(kind: String, text: String, col: Color) -> PanelContainer:
+# A slot status badge. Hovering it shows a tooltip with what the status does.
+func _make_badge(kind: String, text: String, col: Color, title := "", desc := "") -> PanelContainer:
 	var badge := PanelContainer.new()
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if title != "":
+		badge.mouse_filter = Control.MOUSE_FILTER_STOP
+		badge.mouse_entered.connect(_show_badge_tooltip.bind(badge, title, desc, col))
+		badge.mouse_exited.connect(_hide_badge_tooltip)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.04, 0.04, 0.07, 0.95)
 	style.border_color = col
@@ -308,6 +324,63 @@ func _make_badge(kind: String, text: String, col: Color) -> PanelContainer:
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(lbl)
 	return badge
+
+
+var _badge_tooltip: PanelContainer = null
+
+# Tooltip of a slot status badge, above the badge row (over the slot's bottom),
+# in the same style as the keyword and status panels.
+func _show_badge_tooltip(badge: Control, title: String, desc: String, col: Color) -> void:
+	_hide_badge_tooltip()
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UIStyle.keyword_style(col))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.z_index = 500
+	panel.z_as_relative = false
+	var margin := MarginContainer.new()
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 6)
+	for side in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 3)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(margin)
+	var vbox := VBoxContainer.new()
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_theme_constant_override("separation", 1)
+	margin.add_child(vbox)
+	var title_lbl := Label.new()
+	title_lbl.text = title
+	title_lbl.add_theme_color_override("font_color", col)
+	title_lbl.add_theme_font_size_override("font_size", UIConfig.STATUS_TITLE_FONT_SIZE)
+	title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(title_lbl)
+	var desc_lbl := RichTextLabel.new()
+	desc_lbl.bbcode_enabled = true
+	desc_lbl.fit_content = true
+	desc_lbl.scroll_active = false
+	desc_lbl.custom_minimum_size = Vector2(170.0, 0.0)
+	desc_lbl.add_theme_font_size_override("normal_font_size", UIConfig.STATUS_DESC_FONT_SIZE)
+	desc_lbl.text = Keywords.apply_to_text(desc)   # {ARM}… become their icons
+	desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(desc_lbl)
+	slot_root.add_child(panel)
+	_badge_tooltip = panel
+	_place_badge_tooltip.call_deferred(badge)
+
+
+func _place_badge_tooltip(badge: Control) -> void:
+	if _badge_tooltip == null or not is_instance_valid(badge):
+		return
+	_badge_tooltip.reset_size()
+	var sz := _badge_tooltip.get_combined_minimum_size()
+	var bx := badge.position.x + _badges.offset_left + badge.size.x / 2.0
+	_badge_tooltip.position = Vector2(bx - sz.x / 2.0, _badges.offset_top - sz.y - 4.0)
+
+
+func _hide_badge_tooltip() -> void:
+	if _badge_tooltip and is_instance_valid(_badge_tooltip):
+		_badge_tooltip.queue_free()
+	_badge_tooltip = null
 
 
 # Small neon symbol for slot statuses (flame, bolt, padlock).
@@ -664,10 +737,11 @@ func _on_chip_port_hovered() -> void:
 	_chip_tooltip_desc.text = Keywords.apply_to_text(equipped_chip.description)
 	_build_slot_keyword_boxes(equipped_chip.description)
 	_chip_tooltip.reset_size()
-	# Position below the port strip and the status badges.
-	var below: float = 128.0 + _PORT_STRIP_GAP + _PORT_STRIP_H + 3.0 + _BADGE_ROW_H
+	# Above the slot (below it, it would leave the screen), clear of the card's
+	# type capsule that sticks out over the slot's top edge.
 	var half_w: float = max(_chip_tooltip.get_minimum_size().x, 160.0) * 0.5
-	_chip_tooltip.position = Vector2(-half_w, below + 2.0)
+	var h: float = _chip_tooltip.get_combined_minimum_size().y
+	_chip_tooltip.position = Vector2(-half_w, -_SLOT_SIZE.y / 2.0 - CardTypeTab.HEIGHT - 6.0 - h)
 	_chip_tooltip.visible = true
 
 
