@@ -10,9 +10,10 @@ var cards_in_discard_pile: Array[Card]
 var player: Player
 
 # Center of the discard pile visual — cards animate toward this point.
-const DISCARD_PILE_CENTER := Vector2(1180.0, 665.0)
+# The piles are drawn at 80 % (combat_ui.tscn): keep these in step with them.
+const DISCARD_PILE_CENTER := Vector2(1072.0, 676.0)
 # Center of the draw pile visual (cards are drawn from here).
-const DRAW_PILE_CENTER := Vector2(100.0, 665.0)
+const DRAW_PILE_CENTER := Vector2(208.0, 676.0)
 
 # Where add_card_to_combat puts a card.
 enum Pile { DRAW, DISCARD }

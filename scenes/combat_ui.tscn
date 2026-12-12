@@ -69,43 +69,51 @@ SlotScene = ExtResource("3_l7ixj")
 [node name="Deck" parent="." instance=ExtResource("2_gnqkr")]
 
 [node name="HandZone" parent="." instance=ExtResource("2_34x8n")]
+position = Vector2(128, 144)
+scale = Vector2(0.8, 0.8)
 
 [node name="CommandZone" parent="." instance=ExtResource("6_f0ldj")]
+position = Vector2(128, 128.8)
+scale = Vector2(0.8, 0.8)
 
 [node name="PileDisplays" type="Node" parent="."]
 
 [node name="DrawPile" type="Node" parent="PileDisplays"]
 
 [node name="DrawCardBorder" type="Panel" parent="PileDisplays/DrawPile"]
-offset_left = 65.0
-offset_top = 615.0
-offset_right = 135.0
-offset_bottom = 715.0
+offset_left = 180.0
+offset_top = 636.0
+offset_right = 250.0
+offset_bottom = 736.0
+scale = Vector2(0.8, 0.8)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pile")
 
 [node name="DrawCardInner" type="ColorRect" parent="PileDisplays/DrawPile"]
-offset_left = 68.0
-offset_top = 618.0
-offset_right = 132.0
-offset_bottom = 712.0
+offset_left = 182.4
+offset_top = 638.4
+offset_right = 246.4
+offset_bottom = 732.4
+scale = Vector2(0.8, 0.8)
 visible = false
 
 [node name="DrawTitleLabel" type="Label" parent="PileDisplays/DrawPile"]
-offset_left = 65.0
-offset_top = 618.0
-offset_right = 135.0
-offset_bottom = 635.0
+offset_left = 180.0
+offset_top = 638.4
+offset_right = 250.0
+offset_bottom = 655.4
+scale = Vector2(0.8, 0.8)
 theme_override_colors/font_color = Color(0.75, 0.8, 0.95, 1)
 theme_override_font_sizes/font_size = 11
 text = "DRAW"
 horizontal_alignment = 1
 
 [node name="DrawCountLabel" type="Label" parent="PileDisplays/DrawPile"]
-offset_left = 65.0
-offset_top = 645.0
-offset_right = 135.0
-offset_bottom = 695.0
+offset_left = 180.0
+offset_top = 660.0
+offset_right = 250.0
+offset_bottom = 710.0
+scale = Vector2(0.8, 0.8)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 30
@@ -116,35 +124,39 @@ vertical_alignment = 1
 [node name="DiscardPile" type="Node" parent="PileDisplays"]
 
 [node name="DiscardCardBorder" type="Panel" parent="PileDisplays/DiscardPile"]
-offset_left = 1145.0
-offset_top = 615.0
-offset_right = 1215.0
-offset_bottom = 715.0
+offset_left = 1044.0
+offset_top = 636.0
+offset_right = 1114.0
+offset_bottom = 736.0
+scale = Vector2(0.8, 0.8)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_discard")
 
 [node name="DiscardCardInner" type="ColorRect" parent="PileDisplays/DiscardPile"]
-offset_left = 1148.0
-offset_top = 618.0
-offset_right = 1212.0
-offset_bottom = 712.0
+offset_left = 1046.4
+offset_top = 638.4
+offset_right = 1110.4
+offset_bottom = 732.4
+scale = Vector2(0.8, 0.8)
 visible = false
 
 [node name="DiscardTitleLabel" type="Label" parent="PileDisplays/DiscardPile"]
-offset_left = 1145.0
-offset_top = 618.0
-offset_right = 1215.0
-offset_bottom = 635.0
+offset_left = 1044.0
+offset_top = 638.4
+offset_right = 1114.0
+offset_bottom = 655.4
+scale = Vector2(0.8, 0.8)
 theme_override_colors/font_color = Color(0.75, 0.8, 0.95, 1)
 theme_override_font_sizes/font_size = 11
 text = "DISCARD"
 horizontal_alignment = 1
 
 [node name="DiscardCountLabel" type="Label" parent="PileDisplays/DiscardPile"]
-offset_left = 1145.0
-offset_top = 645.0
-offset_right = 1215.0
-offset_bottom = 695.0
+offset_left = 1044.0
+offset_top = 660.0
+offset_right = 1114.0
+offset_bottom = 710.0
+scale = Vector2(0.8, 0.8)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 30
@@ -190,10 +202,11 @@ autowrap_mode = 2
 [node name="ProcessCommandsButton" type="Button" parent="."]
 theme_type_variation = &"GoButton"
 metadata/no_click_sfx = true
-offset_left = 1168.0
-offset_top = 384.0
-offset_right = 1264.0
-offset_bottom = 480.0
+offset_left = 1190.4
+offset_top = 393.2
+offset_right = 1286.4
+offset_bottom = 489.2
+scale = Vector2(0.8, 0.8)
 text = "GO"
 autowrap_mode = 2
 

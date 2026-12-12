@@ -115,16 +115,39 @@ func process_incoming_attack(holder: Node, attacker: Node) -> bool:
 	return true
 
 
-# Draws one panel per status into the container.
-func render(container: Container) -> void:
+# Draws the statuses. With icon_row: one icon per status in the row, left to
+# right (StatusIcon), and the container shows the panel of the hovered one only.
+# Without it: one panel per status in the container.
+func render(container: Container, icon_row: Container = null) -> void:
 	if container == null:
 		return
 	for child in container.get_children():
 		child.queue_free()
+	if icon_row == null:
+		for s in active:
+			container.add_child(_make_panel(s.get_title(), s.get_description(), s.color))
+		for s in pending:
+			container.add_child(_make_panel(s.status_name + " (next turn)", s.get_description(), s.color))
+		return
+	for child in icon_row.get_children():
+		child.queue_free()
 	for s in active:
-		container.add_child(_make_panel(s.get_title(), s.get_description(), s.color))
+		_add_icon(container, icon_row, s, false)
 	for s in pending:
-		container.add_child(_make_panel(s.status_name + " (next turn)", s.get_description(), s.color))
+		_add_icon(container, icon_row, s, true)
+
+
+static func _add_icon(container: Container, icon_row: Container, s: Status, is_pending: bool) -> void:
+	var icon := StatusIcon.make(s, is_pending)
+	icon_row.add_child(icon)
+	var title := s.status_name + " (next turn)" if is_pending else s.get_title()
+	icon.mouse_entered.connect(func() -> void:
+		for child in container.get_children():
+			child.queue_free()
+		container.add_child(_make_panel(title, s.get_description(), s.color)))
+	icon.mouse_exited.connect(func() -> void:
+		for child in container.get_children():
+			child.queue_free())
 
 
 static func _make_panel(title_text: String, desc_text: String, col: Color) -> PanelContainer:

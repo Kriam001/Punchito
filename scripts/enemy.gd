@@ -22,7 +22,8 @@ var strength: int:
 # Statuses (buffs/debuffs). Same API as Player: add_status, remove_status,
 # has_status, get_status, get_status_stacks… (see scripts/statuses/status.gd).
 var statuses: StatusList = StatusList.new()
-var status_container: VBoxContainer
+var status_container: VBoxContainer   # the hovered status's panel (to the right)
+var status_icons: HBoxContainer       # one icon per status, under the health bar
 # True while every hit of the current card execution is being evaded.
 var _evading_this_card: bool = false
 var pending_death: bool = false
@@ -417,7 +418,7 @@ func modify_incoming_attack_damage(amount: int) -> int:
 
 
 func refresh_statuses() -> void:
-	statuses.render(status_container)
+	statuses.render(status_container, status_icons)
 	# Momentum changes the attack shown in the intention.
 	_update_intention_display()
 
@@ -431,6 +432,14 @@ func _build_status_container() -> void:
 	status_container.add_theme_constant_override("separation", 3)
 	add_child(status_container)
 	status_container.global_position = enemy_original_position + Vector2(100, -104)
+	# Status icons: under the health bar, left to right (StatusIcon).
+	status_icons = HBoxContainer.new()
+	status_icons.name = "StatusIcons"
+	status_icons.top_level = true
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_icons.add_theme_constant_override("separation", 4)
+	add_child(status_icons)
+	status_icons.global_position = enemy_original_position + Vector2(-86, 56)   # Under the feet, clear of the art.
 
 
 # Shield from a status or effect, with its visual (Plating…).
@@ -626,6 +635,8 @@ func enemy_die() -> void:
 		tween.tween_property(node, "modulate:a", 0.0, duration)
 	if status_container:
 		tween.tween_property(status_container, "modulate:a", 0.0, duration)
+	if status_icons:
+		tween.parallel().tween_property(status_icons, "modulate:a", 0.0, duration)
 
 	tween.tween_property(self, "position:y", 20.0, duration).as_relative()
 

@@ -34,8 +34,9 @@ func _process(_delta: float) -> void:
 		return
 	var dragged: Card = card_interaction_manager.selected_card
 	if dragged and dragged.is_dragging:
-		var card_center_y := dragged.global_position.y + dragged.get_card_size().y / 2.0
-		var hand_center_y := background.global_position.y + background.size.y / 2.0
+		# In the hand's own space: the hand is drawn scaled (combat_ui.tscn).
+		var card_center_y := to_local(dragged.global_position).y + dragged.get_card_size().y / 2.0
+		var hand_center_y := background.position.y + background.size.y / 2.0
 		if abs(card_center_y - hand_center_y) <= background.size.y:
 			var new_index := _compute_insert_index(dragged)
 			if new_index != _drag_insert_index:
@@ -189,7 +190,7 @@ func restore_card_spread() -> void:
 func _compute_insert_index(dragged_card: Card) -> int:
 	var cards := get_undragged_cards_in_hand()
 	var card_width := dragged_card.get_card_size().x
-	var drag_center_x := dragged_card.global_position.x + card_width / 2.0
+	var drag_center_x := to_local(dragged_card.global_position).x + card_width / 2.0
 	for i in range(cards.size()):
 		var base_x: float = _base_x_positions.get(cards[i], cards[i].position.x)
 		if drag_center_x < base_x + card_width / 2.0:
@@ -343,7 +344,7 @@ func add_card_to_hand_animated(card: Card, from_center: Vector2) -> void:
 	card_added_to_hand.emit(card)
 	update_hand_positions()
 	var target_pos: Vector2 = card.position
-	card.position = from_center - card.get_card_size() / 2.0
+	card.position = to_local(from_center) - card.get_card_size() / 2.0   # from_center is global
 	card.z_index = 999
 	var t := create_tween()
 	t.set_trans(Tween.TRANS_SINE)

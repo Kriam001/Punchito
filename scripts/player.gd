@@ -19,7 +19,8 @@ var tween: Tween
 @onready var player_shield_bar: ProgressBar = $PlayerShieldBar
 @onready var player_health_label: Label = $PlayerHealthBar/PlayerHealthLabel
 @onready var player_shield_label: Label = $PlayerShieldBar/PlayerShieldLabel
-@onready var status_container: VBoxContainer = $StatusContainer
+@onready var status_container: VBoxContainer = $StatusContainer   # the hovered status's panel (to the left)
+var status_icons: HBoxContainer   # one icon per status, under the health bar
 @onready var player_sprite: Sprite2D = $PlayerSprite
 const UI_HELPER := preload("res://scripts/utils/ui_helper.gd")
 
@@ -52,6 +53,14 @@ func _ready() -> void:
 	# Pin the status container to the left of the player's fixed world position.
 	# top_level = true means it won't inherit the player's transform.
 	status_container.global_position = player_original_position + Vector2(-200, -104)
+	# Status icons: under the health bar, left to right (StatusIcon).
+	status_icons = HBoxContainer.new()
+	status_icons.name = "StatusIcons"
+	status_icons.top_level = true
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_icons.add_theme_constant_override("separation", 4)
+	add_child(status_icons)
+	status_icons.global_position = player_original_position + Vector2(-72, 56)   # Under the feet, clear of the art.
 	for chip_path in GameState.owned_chips:
 		equip_chip(load(chip_path).new())
 	if GameState.permanent_strength > 0:
@@ -349,7 +358,7 @@ func refresh_statuses() -> void:
 
 
 func _update_status_display() -> void:
-	statuses.render(status_container)
+	statuses.render(status_container, status_icons)
 
 
 func _on_do_player_damage_button_pressed() -> void:
