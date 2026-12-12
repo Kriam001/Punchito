@@ -46,3 +46,19 @@ static func style_bar_label(label: Label) -> void:
     label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
     label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
     label.add_theme_constant_override("outline_size", 3)
+
+
+const HP_COLOR := Color(0.85, 0.18, 0.25)
+const HP_SHIELDED_COLOR := Color(0.25, 0.6, 1.0)
+
+# The health bar turns blue while there is shield (ShieldBadge), as a sign that
+# the shield protects it; red otherwise.
+static func set_bar_shielded(bar: ProgressBar, shielded: bool) -> void:
+    if not bar:
+        return
+    var fill := bar.get_theme_stylebox("fill") as StyleBoxFlat
+    if fill == null:
+        return
+    var col := HP_SHIELDED_COLOR if shielded else HP_COLOR
+    fill.bg_color = col
+    fill.border_color = col.lightened(0.35)
