@@ -254,3 +254,19 @@ El usuario trabaja con una sesión por tema (enemigos, chips, mapa…), cada una
   - Detalles: un contador que sube durante el aluvión y se queda con el total; iconos de la barra de debilidad que se encienden al acabar la carta.
   - Recomendación: daño en lugar de "times", la carta como maniobra y el golpe final con nombre.
 - **Móvil:** quedan bandas negras a los lados en algunas pantallas. Se ofreció quitarlas, aún sin decidir.
+- **Ideas para hacerlo más divertido y rejugable** (propuestas del 12-12-2026, sin decidir). Orden sugerido para empezar: cartas propias de Marta y Miytko, chips que rompen reglas, mejorar cartas en la forja y niveles de dificultad. En paralelo, el golpe final con nombre y la predicción del GO.
+  - **Más divertido (cada turno, un pequeño puzle):**
+    - Sinergias de secuencia más fuertes: cartas que reaccionan a la de al lado o cambian la secuencia ("la siguiente se ejecuta dos veces", "copia el bonus de slot de la anterior", "si las 3 anteriores son de partes distintas…").
+    - Predecir el GO (ver arriba): con el total previsto, el jugador se atreve a experimentar.
+    - Golpe final con nombre (ver "Golpes, daño y maniobras"): impacto, sacudida y el combo débil encendiéndose en ese golpe.
+    - Enemigos que obligan a cambiar de plan: uno que cambia de debilidad a mitad del combate, otro que castiga el slot central, un jefe con un slot propio que mete sus cartas en la secuencia del jugador.
+    - Riesgo opcional: Sobrecarga (un GO extra a cambio de quemar un slot o recibir daño) o apostar (jugar a ciegas la carta de encima del mazo en un slot vacío).
+  - **Rejugable (cada partida, distinta):**
+    - Arquetipos por personaje, con mazo y cartas propias: Marta, patadas que encadenan y rompen escudo; Miytko, cabezazos que potencian slots; Punchito, ráfagas de puñetazos.
+    - Chips que rompen reglas, para tener builds: "los slots quemados hacen doble daño", "las Scrap se pueden jugar y hacen 3 de daño", "el primer slot siempre está potenciado, pero tienes un slot menos".
+    - Slots como parte del build: en la forja o en eventos, cambiar para siempre el tipo de un slot, ganar un sexto slot o slots con un efecto fijo (siempre potenciado…). Que el robot crezca es el tema del juego.
+    - Eventos en el mapa con pequeñas decisiones (un chatarrero que cambia una carta por dos Scrap y un chip, una máquina que mejora una carta a cambio de vida).
+    - Mejorar cartas: versión "+" en la forja o el descanso, como alternativa a curarse.
+    - Niveles de dificultad tras ganar (tipo Ascension): cada victoria desbloquea uno con una regla más dura (enemigos con escudo inicial, stagger de 3 combos…).
+    - Desbloqueos: cartas y chips que entran en el pool al cumplir retos ("gana con 5 slots quemados"); las primeras partidas son más sencillas.
+    - Más actos: 2 o 3 mapas seguidos, cada uno con su fondo, sus enemigos y su jefe, para que la partida tenga un arco y el build tiempo de despegar.
